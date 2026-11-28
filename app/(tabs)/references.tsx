@@ -375,7 +375,7 @@ export default function ReferencesScreen() {
       {/* Main Content with KeyboardAvoidingView */}
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+           behavior="padding"
         keyboardVerticalOffset={0}
       >
         {/* Content */}

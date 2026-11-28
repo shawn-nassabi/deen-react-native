@@ -434,7 +434,7 @@ export default function ChatScreen() {
 
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+           behavior="padding"
         keyboardVerticalOffset={0}
       >
         <FlatList
