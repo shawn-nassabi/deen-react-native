@@ -6,6 +6,10 @@ import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
 } from "@react-navigation/native";
+import {
+  Lora_400Regular_Italic,
+  Lora_500Medium_Italic,
+} from "@expo-google-fonts/lora";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
@@ -179,6 +183,8 @@ export default function RootLayout() {
     Montserrat_500Medium,
     Montserrat_600SemiBold,
     Montserrat_700Bold,
+    Lora_400Regular_Italic,
+    Lora_500Medium_Italic,
   });
 
   if (!loaded && !error) {

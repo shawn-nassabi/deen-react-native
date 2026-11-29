@@ -26,7 +26,10 @@ import {
   type ChatLanguage,
 } from "@/utils/chatLanguage";
 import { ERROR_MESSAGES, UI_CONSTANTS } from "@/utils/constants";
-import { consumePendingChatPrompt } from "@/utils/pendingChatPrompt";
+import {
+  consumePendingChatPrompt,
+  consumePendingChatSession,
+} from "@/utils/pendingChatPrompt";
 
 type ChatSelection = { text: string; context: string };
 
@@ -53,6 +56,7 @@ export function useChatController() {
   const [showSuggestions, setShowSuggestions] = useState(true);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipNextMessageLoadRef = useRef(false);
+  const initPromiseRef = useRef<Promise<void> | null>(null);
 
   const hasSelection = !!selection.text;
   const hasStartedChat = messages.some((message) => message.sender === "user");
@@ -91,7 +95,7 @@ export function useChatController() {
       }
     };
 
-    initialize();
+    initPromiseRef.current = initialize();
   }, []);
 
   useFocusEffect(
@@ -270,6 +274,26 @@ export function useChatController() {
       }
     },
     [isLoading]
+  );
+
+  // Open a saved chat picked outside this screen (e.g. Home sidebar). Waits
+  // for session initialization so a cold-start fresh session can't overwrite it.
+  useFocusEffect(
+    useCallback(() => {
+      const pendingSession = consumePendingChatSession();
+      if (!pendingSession) return;
+
+      let cancelled = false;
+      const openPendingSession = async () => {
+        await initPromiseRef.current?.catch(() => undefined);
+        if (!cancelled) await handleSelectChat(pendingSession);
+      };
+      openPendingSession();
+
+      return () => {
+        cancelled = true;
+      };
+    }, [handleSelectChat])
   );
 
   const handleSendMessage = useCallback(async () => {

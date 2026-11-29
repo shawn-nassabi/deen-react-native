@@ -28,3 +28,21 @@ export function consumePendingChatPrompt(): string | null {
   pendingPrompt = null;
   return value;
 }
+
+// ---- Pending saved-chat session ----
+// Same handoff pattern, used when a past chat is picked outside the Chat tab
+// (e.g. the Home sidebar). The Chat screen consumes it on focus and loads
+// that saved conversation.
+
+let pendingSessionId: string | null = null;
+
+export function setPendingChatSession(sessionId: string): void {
+  pendingSessionId = sessionId;
+}
+
+/** Read-and-clear, like consumePendingChatPrompt. */
+export function consumePendingChatSession(): string | null {
+  const value = pendingSessionId;
+  pendingSessionId = null;
+  return value;
+}
