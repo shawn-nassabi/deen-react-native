@@ -79,7 +79,6 @@ export default function SearchInput({
             {
               color: colors.text,
               textAlign: isRTL ? "right" : "left",
-              writingDirection: isRTL ? "rtl" : "ltr",
             },
           ]}
           placeholder={resolvedPlaceholder}

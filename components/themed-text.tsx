@@ -1,6 +1,7 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useThemeColor } from '@/hooks/use-theme-color';
+import { ARABIC_SAFE_TEXT, containsArabicScript } from '@/utils/textScript';
 
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
@@ -27,6 +28,8 @@ export function ThemedText({
         type === 'subtitle' ? styles.subtitle : undefined,
         type === 'link' ? styles.link : undefined,
         style,
+        // Letter spacing breaks the joins between Arabic-script letters.
+        containsArabicScript(rest.children) ? ARABIC_SAFE_TEXT : undefined,
       ]}
       {...rest}
     />
