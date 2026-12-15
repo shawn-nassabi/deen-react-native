@@ -22,7 +22,9 @@
     "networkError": "Unable to connect to the server. Please check your internet connection.",
     "sessionError": "There was an error with your chat session. Please try again.",
     "referencesFailed": "Failed to get references. Please try again.",
-    "rateLimited": "You're sending messages too quickly. Please wait a moment and try again."
+    "rateLimited": "You're sending messages too quickly. Please wait a moment and try again.",
+    "loadFailedTitle": "Couldn't load this",
+    "loadFailed": "Something went wrong on our end. Please try again."
   },
   "chat": {
     "title": "Deen Chat",

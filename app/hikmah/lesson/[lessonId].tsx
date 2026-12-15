@@ -35,6 +35,7 @@ import LessonPrimerPage from "@/components/hikmah/LessonPrimerPage";
 import LessonQuizPage from "@/components/hikmah/LessonQuizPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import LoadErrorState from "@/components/ui/LoadErrorState";
 
 export default function LessonReaderScreen() {
   const { lessonId, treeId } = useLocalSearchParams<{
@@ -43,6 +44,16 @@ export default function LessonReaderScreen() {
   }>();
   const router = useRouter();
   const colorScheme = useColorScheme();
+  // Deep links can open a lesson with no screen behind it; fall back to the tree.
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else if (treeId) {
+      router.replace({ pathname: "/hikmah/[treeId]", params: { treeId } });
+    } else {
+      router.replace("/(tabs)/hikmah");
+    }
+  };
   const colors = Colors[colorScheme];
   const { user } = useAuth();
   const userId = user?.id;
@@ -65,7 +76,8 @@ export default function LessonReaderScreen() {
   const [personalizedPrimerUnavailable, setPersonalizedPrimerUnavailable] =
     useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [modalVisible, setModalVisible] = useState(false);
 
   const [quizzesByContentId, setQuizzesByContentId] = useState<
@@ -86,7 +98,7 @@ export default function LessonReaderScreen() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    setError("");
+    setError(null);
 
     if (!lessonId || !treeId) return;
 
@@ -129,7 +141,7 @@ export default function LessonReaderScreen() {
       .catch((err) => {
         if (!mounted) return;
         console.error("Failed to load lesson content:", err);
-        setError(err?.message || "Failed to load lesson content.");
+        setError(err ?? new Error("Failed to load lesson content."));
       })
       .finally(() => {
         if (!mounted) return;
@@ -139,7 +151,7 @@ export default function LessonReaderScreen() {
     return () => {
       mounted = false;
     };
-  }, [lessonId, treeId, apiCode]);
+  }, [lessonId, treeId, apiCode, reloadKey]);
 
   // Load baseline + personalized primers for lesson page 1
   useEffect(() => {
@@ -438,15 +450,17 @@ export default function LessonReaderScreen() {
     return (
       <ThemedView style={styles.container}>
         <Stack.Screen options={{ headerShown: false }} />
-        <View style={styles.center}>
-          {loading ? (
+        {loading ? (
+          <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <ThemedText style={{ color: colors.textSecondary }}>
-              {error || "Unable to load lesson."}
-            </ThemedText>
-          )}
-        </View>
+          </View>
+        ) : (
+          <LoadErrorState
+            error={error}
+            onBack={handleBack}
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
+        )}
       </ThemedView>
     );
   }
