@@ -114,6 +114,7 @@ None yet.
 | 261214-fast | fast: Malay apiCode "malay" → "bahasa melayu" in utils/languageConfig.ts | 2026-12-14 | deeda9a | — |
 | 261214-fast2 | fast: localized rate-limit message for chat HTTP 429 (errors.rateLimited in 7 locales, isRateLimitError in utils/api.ts) | 2026-12-14 | 31414be | — |
 | 261214-ss8 | Reference Lookup notice for non-English/Arabic app languages: references are available in English and Arabic only (references.languageNotice in 7 locales; shown in empty state and above results in ReferencesContainer) | 2026-12-14 | 5c4295a | [261214-ss8-reference-lookup-notice-references-avail](./quick/261214-ss8-reference-lookup-notice-references-avail/) |
+| 261215-fast | fast: integration-test fixes (Sonnet/Haiku 5.5 in AI disclosure, error theme tokens, TFunction from i18next, showdown type shim) on fix/integration-test-findings | 2026-12-15 | e19c241 | — |
 
 ### Blockers/Concerns
 
