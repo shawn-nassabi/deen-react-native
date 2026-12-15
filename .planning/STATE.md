@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-14)
 Phase: —
 Plan: —
 Status: v1.0 milestone complete — archived 2026-04-14
-Last activity: 2026-05-21 - Completed quick task 260520-wmn: Render GFM markdown tables in chat WebView
+Last activity: 2026-12-14 - Completed quick task 261214-ss8: Reference Lookup notice (references in English and Arabic only)
 
 Progress: [██████████] 100%
 
@@ -113,6 +113,7 @@ None yet.
 | 260520-wmn | Render GFM markdown tables in chat WebView — ChatMessageWebView's showdown.Converter now constructs with `{ tables, simpleLineBreaks, strikethrough, tasklists, openLinksInNewWindow }: true`. Added inline `<style>` rules for `table`/`th`/`td` using `colors.border` + `colors.panel2` tokens, with `display: block; overflow-x: auto` for narrow bubbles and a subtle zebra-stripe via `${colors.panel2}55`. | 2026-05-21 | b5b17cd | [260520-wmn-render-gfm-markdown-tables-in-chat-webvi](./quick/260520-wmn-render-gfm-markdown-tables-in-chat-webvi/) |
 | 261214-fast | fast: Malay apiCode "malay" → "bahasa melayu" in utils/languageConfig.ts | 2026-12-14 | deeda9a | — |
 | 261214-fast2 | fast: localized rate-limit message for chat HTTP 429 (errors.rateLimited in 7 locales, isRateLimitError in utils/api.ts) | 2026-12-14 | 31414be | — |
+| 261214-ss8 | Reference Lookup notice for non-English/Arabic app languages: references are available in English and Arabic only (references.languageNotice in 7 locales; shown in empty state and above results in ReferencesContainer) | 2026-12-14 | 5c4295a | [261214-ss8-reference-lookup-notice-references-avail](./quick/261214-ss8-reference-lookup-notice-references-avail/) |
 
 ### Blockers/Concerns
 
