@@ -99,8 +99,29 @@ async function fetchWithRetry(
 
 // expo-secure-store has no web implementation (its native module is an empty
 // object there), so web builds keep the session in AsyncStorage (localStorage).
-const authStorage: SupportedStorage =
-  Platform.OS === "web" ? AsyncStorage : new LargeSecureStore();
+// Expo Router also renders web routes in Node (no `window`), where
+// AsyncStorage throws on localStorage access and takes the dev server down:
+// there, use throwaway in-memory storage and don't persist or refresh.
+const isServerRender = Platform.OS === "web" && typeof window === "undefined";
+
+function createMemoryStorage(): SupportedStorage {
+  const store = new Map<string, string>();
+  return {
+    getItem: async (key) => store.get(key) ?? null,
+    setItem: async (key, value) => {
+      store.set(key, value);
+    },
+    removeItem: async (key) => {
+      store.delete(key);
+    },
+  };
+}
+
+const authStorage: SupportedStorage = isServerRender
+  ? createMemoryStorage()
+  : Platform.OS === "web"
+    ? AsyncStorage
+    : new LargeSecureStore();
 
 export const supabase = createClient(
   CONFIG.SUPABASE_URL,
@@ -108,8 +129,8 @@ export const supabase = createClient(
   {
     auth: {
       storage: authStorage,
-      autoRefreshToken: true,
-      persistSession: true,
+      autoRefreshToken: !isServerRender,
+      persistSession: !isServerRender,
       detectSessionInUrl: false,
       flowType: "pkce",
     },
