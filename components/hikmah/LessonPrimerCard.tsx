@@ -5,6 +5,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface LessonPrimerCardProps {
   baselineBullets: string[];
@@ -23,12 +24,15 @@ function BulletList({
   bulletColor: string;
   textColor: string;
 }) {
+  // Primers come back in the app language; align bullets to its direction.
+  const { isRTL } = useLanguagePreference();
+  const textAlign = isRTL ? "right" : "left";
   return (
     <View style={styles.bulletList}>
       {items.map((item, index) => (
         <View style={styles.bulletRow} key={`${item}-${index}`}>
           <View style={[styles.bulletDot, { backgroundColor: bulletColor }]} />
-          <ThemedText style={[styles.bulletText, { color: textColor }]}>
+          <ThemedText style={[styles.bulletText, { color: textColor, textAlign }]}>
             {item}
           </ThemedText>
         </View>
@@ -48,6 +52,8 @@ export default function LessonPrimerCard({
   const colors = Colors[colorScheme];
   const [expanded, setExpanded] = useState(defaultExpanded);
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
+  const stateTextAlign = isRTL ? "right" : "left";
 
   useEffect(() => {
     setExpanded(defaultExpanded);
@@ -106,7 +112,7 @@ export default function LessonPrimerCard({
             </View>
 
             {personalizedLoading && personalizedBullets.length === 0 ? (
-              <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
+              <ThemedText style={[styles.stateText, { color: colors.textSecondary, textAlign: stateTextAlign }]}>
                 {t("hikmah.personalizedLoading")}
               </ThemedText>
             ) : null}
@@ -120,7 +126,7 @@ export default function LessonPrimerCard({
             ) : null}
 
             {shouldShowFallback ? (
-              <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
+              <ThemedText style={[styles.stateText, { color: colors.textSecondary, textAlign: stateTextAlign }]}>
                 {t("hikmah.personalizedNone")}
               </ThemedText>
             ) : null}

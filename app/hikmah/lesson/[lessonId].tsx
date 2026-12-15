@@ -172,7 +172,7 @@ export default function LessonReaderScreen() {
     setPersonalizedPrimerLoading(Boolean(userId));
     setPersonalizedPrimerUnavailable(!userId);
 
-    getBaselinePrimer(parsedLessonId)
+    getBaselinePrimer(parsedLessonId, { language: apiCode })
       .then((data) => {
         if (!mounted) return;
         setBaselinePrimerBullets(data?.baseline_bullets ?? []);
@@ -205,6 +205,7 @@ export default function LessonReaderScreen() {
         user_id: userId,
         lesson_id: parsedLessonId,
         filter: true,
+        language: apiCode,
       },
       {
         onBullet: ({ content }) => {
@@ -243,7 +244,7 @@ export default function LessonReaderScreen() {
       mounted = false;
       abortController.abort();
     };
-  }, [lessonId, userId]);
+  }, [lessonId, userId, apiCode]);
 
   // Sort lessons for next/prev logic
   const sortedLessons = useMemo(() => {

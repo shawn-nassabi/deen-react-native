@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { elaborateSelectionStream, ElaborationPayload } from "@/utils/api";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import Markdown from "react-native-markdown-display";
 
 interface ElaborationModalProps {
@@ -45,6 +46,9 @@ export default function ElaborationModal({
   const colors = Colors[colorScheme];
   const { user } = useAuth();
   const { t } = useTranslation();
+  // Answers come back in the app language; align them to its direction.
+  const { apiCode, isRTL } = useLanguagePreference();
+  const textAlign = isRTL ? "right" : "left";
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
@@ -120,6 +124,7 @@ export default function ElaborationModal({
       lesson_name: lessonTitle,
       lesson_summary: lessonSummary,
       user_id: userId,
+      language: apiCode,
     };
 
     try {
@@ -243,8 +248,17 @@ export default function ElaborationModal({
               </View>
               <Markdown
                 style={{
-                  body: { color: colors.text, fontSize: 16, lineHeight: 24 },
-                  paragraph: { marginBottom: 12 },
+                  body: {
+                    color: colors.text,
+                    fontSize: 16,
+                    lineHeight: 24,
+                    textAlign,
+                  },
+                  paragraph: { marginBottom: 12, textAlign },
+                  heading1: { textAlign },
+                  heading2: { textAlign },
+                  heading3: { textAlign },
+                  list_item: { textAlign },
                 }}
               >
                 {response}
