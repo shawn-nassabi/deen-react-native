@@ -505,6 +505,7 @@ export default function LessonReaderScreen() {
           <LessonPrimerPage
             lessonTitle={lesson.title}
             baselineBullets={baselinePrimerBullets}
+            baselineLoading={baselinePrimerLoading}
             personalizedBullets={personalizedPrimerBullets}
             personalizedLoading={personalizedPrimerLoading}
             personalizedUnavailable={personalizedPrimerUnavailable}

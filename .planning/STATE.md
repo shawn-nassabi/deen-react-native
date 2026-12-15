@@ -116,7 +116,7 @@ None yet.
 | 261214-ss8 | Reference Lookup notice for non-English/Arabic app languages: references are available in English and Arabic only (references.languageNotice in 7 locales; shown in empty state and above results in ReferencesContainer) | 2026-12-14 | 5c4295a | [261214-ss8-reference-lookup-notice-references-avail](./quick/261214-ss8-reference-lookup-notice-references-avail/) |
 | 261215-fast | fast: integration-test fixes (Sonnet/Haiku 5.5 in AI disclosure, error theme tokens, TFunction from i18next, showdown type shim) on fix/integration-test-findings | 2026-12-15 | e19c241 | — |
 | 261215-fast2 | fast: iOS integration-test fixes round 2 on fix/integration-test-findings — LoadErrorState (back/retry) for lesson/tree/Hikmah tab, lesson language param + lesson/primer/Ask Deen i18n, Ask Deen sheet keyboard offset + clear input, RTL WebViews, web Supabase storage fallback, RTL search field, Arabic-safe letterSpacing in ThemedText, Ask Deen keyboard-height padding, web SSR storage guard | 2026-12-15 | 4c8b018, 3bc4a03, 224b14f, 064849d, c62063a, da88997, c5fdc61 | — |
-| 261215-fast3 | fast: DEE-63 frontend — send app language to baseline primer (?language), personalized primer stream and Ask Deen elaborate (body `language`); refetch primers on language change; RTL alignment for primer bullets and Ask Deen markdown | 2026-12-15 | (this commit) | — |
+| 261215-fast3 | fast: DEE-63 frontend — send app language to baseline primer (?language), personalized primer stream and Ask Deen elaborate (body `language`); refetch primers on language change; RTL alignment for primer bullets and Ask Deen markdown; baseline primer loading state (hikmah.baselineLoading) | 2026-12-15 | 20d2c92, (next) | — |
 
 ### Blockers/Concerns
 

@@ -223,6 +223,7 @@
     "primerCardTitle": "LESSON PRIMER",
     "personalizedTitle": "PERSONALIZED FOR YOU",
     "personalizedLoading": "Preparing personalized primers...",
+    "baselineLoading": "Preparing lesson primer...",
     "personalizedNone": "No recommended personalized primers for this lesson.",
     "askIntro": "Ask a question about this lesson or ask for an elaboration on a specific concept.",
     "selectedText": "SELECTED TEXT",

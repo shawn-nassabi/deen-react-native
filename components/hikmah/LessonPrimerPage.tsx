@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 interface LessonPrimerPageProps {
   lessonTitle: string;
   baselineBullets: string[];
+  baselineLoading: boolean;
   personalizedBullets: string[];
   personalizedLoading: boolean;
   personalizedUnavailable: boolean;
@@ -26,6 +27,7 @@ interface LessonPrimerPageProps {
 export default function LessonPrimerPage({
   lessonTitle,
   baselineBullets,
+  baselineLoading,
   personalizedBullets,
   personalizedLoading,
   personalizedUnavailable,
@@ -114,6 +116,7 @@ export default function LessonPrimerPage({
       >
         <LessonPrimerCard
           baselineBullets={baselineBullets}
+          baselineLoading={baselineLoading}
           personalizedBullets={personalizedBullets}
           personalizedLoading={personalizedLoading}
           personalizedUnavailable={personalizedUnavailable}

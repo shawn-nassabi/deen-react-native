@@ -9,6 +9,7 @@ import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface LessonPrimerCardProps {
   baselineBullets: string[];
+  baselineLoading: boolean;
   personalizedBullets: string[];
   personalizedLoading: boolean;
   personalizedUnavailable: boolean;
@@ -43,6 +44,7 @@ function BulletList({
 
 export default function LessonPrimerCard({
   baselineBullets,
+  baselineLoading,
   personalizedBullets,
   personalizedLoading,
   personalizedUnavailable,
@@ -97,6 +99,12 @@ export default function LessonPrimerCard({
 
       {expanded ? (
         <View style={styles.body}>
+          {/* First view in a new language translates on demand (~5 s). */}
+          {baselineLoading && baselineBullets.length === 0 ? (
+            <ThemedText style={[styles.stateText, { color: colors.textSecondary, textAlign: stateTextAlign }]}>
+              {t("hikmah.baselineLoading")}
+            </ThemedText>
+          ) : null}
           <BulletList
             items={baselineBullets}
             bulletColor={colors.primary}
