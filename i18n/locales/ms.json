@@ -21,7 +21,8 @@
     "chatFailed": "Mohon maaf, saya menghadapi masalah untuk membalas sekarang. Sila cuba lagi sebentar.",
     "networkError": "Tidak dapat berhubung dengan pelayan. Sila semak sambungan internet anda.",
     "sessionError": "Terdapat ralat pada sesi chat anda. Sila cuba lagi.",
-    "referencesFailed": "Gagal mendapatkan rujukan. Sila cuba lagi."
+    "referencesFailed": "Gagal mendapatkan rujukan. Sila cuba lagi.",
+    "rateLimited": "Anda menghantar mesej terlalu pantas. Sila tunggu sebentar dan cuba lagi."
   },
   "chat": {
     "title": "Deen Chat",

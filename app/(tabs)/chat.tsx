@@ -18,6 +18,7 @@ import { useStreamingText } from "@/hooks/useStreamingText";
 import {
   fetchSavedChatDetail,
   getOrCreateSessionId,
+  isRateLimitError,
   sendChatMessage,
   startNewConversation,
 } from "@/utils/api";
@@ -28,7 +29,7 @@ import {
   purgeExpiredSessions,
   type Message,
 } from "@/utils/chatStorage";
-import { ERROR_MESSAGES, UI_CONSTANTS } from "@/utils/constants";
+import { UI_CONSTANTS } from "@/utils/constants";
 import { LANGUAGES, getLanguageConfig, type LanguageCode } from "@/utils/languageConfig";
 import { consumePendingChatPrompt } from "@/utils/pendingChatPrompt";
 import { Ionicons } from "@expo/vector-icons";
@@ -191,6 +192,14 @@ export default function ChatScreen() {
   const isAuthenticated = authStatus === "signedIn";
   const { apiCode } = useLanguagePreference();
   const { t } = useTranslation();
+
+  // The backend rate-limits chat per user (HTTP 429): tell the user to wait
+  // instead of showing the generic failure message.
+  const chatErrorText = useCallback(
+    (error: unknown) =>
+      isRateLimitError(error) ? t("errors.rateLimited") : t("errors.chatFailed"),
+    [t]
+  );
 
   const headerPaddingTop = Math.max(
     insets.top + 12,
@@ -467,7 +476,7 @@ export default function ChatScreen() {
             const lastIndex = updated.length - 1;
             updated[lastIndex] = {
               sender: "bot",
-              text: ERROR_MESSAGES.CHAT_FAILED,
+              text: chatErrorText(error),
             };
             return updated;
           });
@@ -487,12 +496,12 @@ export default function ChatScreen() {
         const lastIndex = updated.length - 1;
         updated[lastIndex] = {
           sender: "bot",
-          text: ERROR_MESSAGES.CHAT_FAILED,
+          text: chatErrorText(error),
         };
         return updated;
       });
     }
-  }, [input, sessionId, apiCode, isLoading]);
+  }, [input, sessionId, apiCode, isLoading, chatErrorText]);
 
   const renderMessage = useCallback(({ item, index }: { item: Message; index: number }) => {
     if (

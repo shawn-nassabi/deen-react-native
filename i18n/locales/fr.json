@@ -21,7 +21,8 @@
     "chatFailed": "Je suis désolé, mais j'ai du mal à répondre en ce moment. Veuillez réessayer dans un instant.",
     "networkError": "Impossible de se connecter au serveur. Veuillez vérifier votre connexion internet.",
     "sessionError": "Une erreur s'est produite avec votre session de chat. Veuillez réessayer.",
-    "referencesFailed": "Impossible d'obtenir les références. Veuillez réessayer."
+    "referencesFailed": "Impossible d'obtenir les références. Veuillez réessayer.",
+    "rateLimited": "Vous envoyez des messages trop rapidement. Veuillez patienter un instant et réessayer."
   },
   "chat": {
     "title": "Deen Chat",

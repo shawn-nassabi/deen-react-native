@@ -21,7 +21,8 @@
     "chatFailed": "Es tut mir leid, ich habe gerade Schwierigkeiten zu antworten. Bitte versuche es in einem Moment erneut.",
     "networkError": "Verbindung zum Server nicht möglich. Bitte überprüfe deine Internetverbindung.",
     "sessionError": "Es gab einen Fehler mit deiner Chat-Sitzung. Bitte versuche es erneut.",
-    "referencesFailed": "Quellen konnten nicht abgerufen werden. Bitte versuche es erneut."
+    "referencesFailed": "Quellen konnten nicht abgerufen werden. Bitte versuche es erneut.",
+    "rateLimited": "Du sendest Nachrichten zu schnell. Bitte warte einen Moment und versuche es erneut."
   },
   "chat": {
     "title": "Deen Chat",

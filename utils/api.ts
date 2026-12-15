@@ -282,6 +282,14 @@ export async function sendChatMessageStream(
 }
 
 /**
+ * True when a chat request was rejected by the backend's per-user rate limit.
+ * The chat clients reject with `Error("HTTP <status>: <body>")`.
+ */
+export function isRateLimitError(error: unknown): boolean {
+  return error instanceof Error && /^HTTP 429\b/.test(error.message);
+}
+
+/**
  * Send a chat message with automatic parsing and TRUE streaming via the
  * agentic SSE endpoint (/chat/stream/agentic).
  * Text appears progressively as response_chunk events arrive.
