@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  KeyboardAvoidingView,
+  LayoutAnimation,
   Platform,
   Keyboard,
   Image,
@@ -51,16 +51,31 @@ export default function ElaborationModal({
   const [error, setError] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
-  const headerRef = useRef<View>(null);
-  // A pageSheet modal starts below the top of the window, but
-  // KeyboardAvoidingView measures itself relative to the sheet. Offset by the
-  // sheet's window position so the input clears the keyboard.
-  const [keyboardOffset, setKeyboardOffset] = useState(0);
-  const measureSheetOffset = () => {
-    headerRef.current?.measureInWindow((_x, y) => {
-      if (Number.isFinite(y) && y >= 0) setKeyboardOffset(y);
+  // The pageSheet reaches the bottom of the screen, so on iOS the keyboard
+  // overlaps it by exactly its own height. Pad by that height directly:
+  // KeyboardAvoidingView mis-measures inside a pageSheet (it sees the sheet's
+  // coordinates, not the window's) and left the input half covered.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return; // Android resizes the window itself
+    const animate = (duration: number) =>
+      LayoutAnimation.configureNext({
+        duration: duration > 10 ? duration : 250,
+        update: { type: LayoutAnimation.Types.keyboard },
+      });
+    const showSub = Keyboard.addListener("keyboardWillShow", (e) => {
+      animate(e.duration);
+      setKeyboardHeight(e.endCoordinates.height);
     });
-  };
+    const hideSub = Keyboard.addListener("keyboardWillHide", (e) => {
+      animate(e.duration);
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (visible) {
@@ -139,18 +154,14 @@ export default function ElaborationModal({
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
-      onShow={measureSheetOffset}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={keyboardOffset}
-        style={[styles.container, { backgroundColor: colors.background }]}
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: colors.background, paddingBottom: keyboardHeight },
+        ]}
       >
-        <View
-          ref={headerRef}
-          onLayout={measureSheetOffset}
-          style={[styles.header, { borderBottomColor: colors.border }]}
-        >
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <ThemedText type="subtitle">{t("chat.askDeen")}</ThemedText>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={colors.text} />
@@ -267,6 +278,8 @@ export default function ElaborationModal({
             style={[
               styles.inputContainer,
               { borderTopColor: colors.border, backgroundColor: colors.panel },
+              // Home-indicator padding isn't needed while the keyboard is up.
+              keyboardHeight > 0 && styles.inputContainerKeyboardOpen,
             ]}
           >
             <TextInput
@@ -316,7 +329,7 @@ export default function ElaborationModal({
             </TouchableOpacity>
           </View>
         )}
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -384,6 +397,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-end",
     gap: 12,
+  },
+  inputContainerKeyboardOpen: {
+    paddingBottom: 12,
   },
   input: {
     flex: 1,
