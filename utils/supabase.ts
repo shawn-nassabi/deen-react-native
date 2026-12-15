@@ -11,8 +11,9 @@
 
 import { CONFIG } from "@/utils/config";
 import { createClient, type SupportedStorage } from "@supabase/supabase-js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 
 // ---- LargeSecureStore ----
 
@@ -96,12 +97,17 @@ async function fetchWithRetry(
 
 // ---- Supabase singleton ----
 
+// expo-secure-store has no web implementation (its native module is an empty
+// object there), so web builds keep the session in AsyncStorage (localStorage).
+const authStorage: SupportedStorage =
+  Platform.OS === "web" ? AsyncStorage : new LargeSecureStore();
+
 export const supabase = createClient(
   CONFIG.SUPABASE_URL,
   CONFIG.SUPABASE_PUBLISHABLE_KEY,
   {
     auth: {
-      storage: new LargeSecureStore(),
+      storage: authStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

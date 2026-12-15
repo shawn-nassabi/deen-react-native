@@ -17,6 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface SearchInputProps {
   value: string;
@@ -40,6 +41,7 @@ export default function SearchInput({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const resolvedPlaceholder = placeholder ?? t("references.placeholder");
   const inputRef = useRef<TextInput>(null);
 
@@ -76,6 +78,8 @@ export default function SearchInput({
             styles.input,
             {
               color: colors.text,
+              textAlign: isRTL ? "right" : "left",
+              writingDirection: isRTL ? "rtl" : "ltr",
             },
           ]}
           placeholder={resolvedPlaceholder}
