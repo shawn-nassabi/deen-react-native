@@ -19,7 +19,7 @@ export const LANGUAGES: LanguageConfig[] = [
   { code: "fa", name: "Farsi",         nativeName: "فارسی",      rtl: true,  apiCode: "farsi"   },
   { code: "ur", name: "Urdu",          nativeName: "اردو",       rtl: true,  apiCode: "urdu"    },
   { code: "de", name: "German",        nativeName: "Deutsch",   rtl: false, apiCode: "german"  },
-  { code: "ms", name: "Bahasa Melayu", nativeName: "Melayu",    rtl: false, apiCode: "malay"   },
+  { code: "ms", name: "Bahasa Melayu", nativeName: "Melayu",    rtl: false, apiCode: "bahasa melayu" },
   { code: "fr", name: "French",        nativeName: "Français",  rtl: false, apiCode: "french"  },
 ];
 
