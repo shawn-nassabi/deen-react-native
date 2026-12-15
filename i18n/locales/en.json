@@ -225,7 +225,8 @@
     "topResults": "Top {{count}} results",
     "noShiaRefs": "No Shia references found",
     "noSunniRefs": "No Sunni references found",
-    "found": "{{count}} found"
+    "found": "{{count}} found",
+    "languageNotice": "References are currently available in English and Arabic only."
   },
   "home": {
     "joinVision": "Join the Vision",

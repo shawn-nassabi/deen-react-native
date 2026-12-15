@@ -225,7 +225,8 @@
     "topResults": "أفضل {{count}} نتائج",
     "noShiaRefs": "لا توجد مراجع شيعية",
     "noSunniRefs": "لا توجد مراجع سنية",
-    "found": "{{count}} موجود"
+    "found": "{{count}} موجود",
+    "languageNotice": "المراجع متوفرة حاليًا باللغتين الإنجليزية والعربية فقط."
   },
   "home": {
     "joinVision": "انضم إلى الرؤية",

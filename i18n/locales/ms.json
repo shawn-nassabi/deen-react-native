@@ -225,7 +225,8 @@
     "topResults": "{{count}} hasil teratas",
     "noShiaRefs": "Tiada rujukan Syiah ditemui",
     "noSunniRefs": "Tiada rujukan Sunni ditemui",
-    "found": "{{count}} ditemui"
+    "found": "{{count}} ditemui",
+    "languageNotice": "Rujukan buat masa ini hanya tersedia dalam bahasa Inggeris dan Arab."
   },
   "home": {
     "joinVision": "Sertai Visi",

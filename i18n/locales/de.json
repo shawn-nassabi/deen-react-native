@@ -225,7 +225,8 @@
     "topResults": "Top {{count}} Ergebnisse",
     "noShiaRefs": "Keine schiitischen Quellen gefunden",
     "noSunniRefs": "Keine sunnitischen Quellen gefunden",
-    "found": "{{count}} gefunden"
+    "found": "{{count}} gefunden",
+    "languageNotice": "Quellen sind derzeit nur auf Englisch und Arabisch verfügbar."
   },
   "home": {
     "joinVision": "Der Vision beitreten",

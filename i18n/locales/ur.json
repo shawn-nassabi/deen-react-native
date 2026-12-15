@@ -225,7 +225,8 @@
     "topResults": "{{count}} بہترین نتائج",
     "noShiaRefs": "کوئی شیعہ حوالہ نہیں ملا",
     "noSunniRefs": "کوئی سنی حوالہ نہیں ملا",
-    "found": "{{count}} ملے"
+    "found": "{{count}} ملے",
+    "languageNotice": "حوالہ جات فی الحال صرف انگریزی اور عربی میں دستیاب ہیں۔"
   },
   "home": {
     "joinVision": "وژن میں شامل ہوں",

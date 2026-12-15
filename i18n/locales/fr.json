@@ -225,7 +225,8 @@
     "topResults": "Top {{count}} résultats",
     "noShiaRefs": "Aucune référence chiite trouvée",
     "noSunniRefs": "Aucune référence sunnite trouvée",
-    "found": "{{count}} trouvé"
+    "found": "{{count}} trouvé",
+    "languageNotice": "Les références sont actuellement disponibles uniquement en anglais et en arabe."
   },
   "home": {
     "joinVision": "Rejoindre la vision",
