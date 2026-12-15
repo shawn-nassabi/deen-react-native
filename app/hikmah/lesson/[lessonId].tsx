@@ -36,6 +36,7 @@ import LessonQuizPage from "@/components/hikmah/LessonQuizPage";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import LoadErrorState from "@/components/ui/LoadErrorState";
+import { useTranslation } from "react-i18next";
 
 export default function LessonReaderScreen() {
   const { lessonId, treeId } = useLocalSearchParams<{
@@ -58,6 +59,7 @@ export default function LessonReaderScreen() {
   const { user } = useAuth();
   const userId = user?.id;
   const { apiCode } = useLanguagePreference();
+  const { t } = useTranslation();
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [tree, setTree] = useState<HikmahTree | null>(null);
@@ -103,7 +105,7 @@ export default function LessonReaderScreen() {
     if (!lessonId || !treeId) return;
 
     Promise.all([
-      getLessonById(lessonId),
+      getLessonById(lessonId, { language: apiCode }),
       getHikmahTree(treeId, { language: apiCode }),
       getLessonsByTreeId(Number(treeId), { limit: 200, language: apiCode }),
       getLessonContent(Number(lessonId), { limit: 500, language: apiCode }),
@@ -486,8 +488,10 @@ export default function LessonReaderScreen() {
             {lesson.title}
           </ThemedText>
           <ThemedText style={{ fontSize: 10, color: colors.textSecondary }}>
-            Page {Math.min(currentPageIndex + 1, Math.max(totalPages, 1))} of{" "}
-            {Math.max(totalPages, 1)}
+            {t("hikmah.pageOf", {
+              current: Math.min(currentPageIndex + 1, Math.max(totalPages, 1)),
+              total: Math.max(totalPages, 1),
+            })}
           </ThemedText>
         </View>
 
@@ -522,7 +526,7 @@ export default function LessonReaderScreen() {
         ) : (
           <View style={styles.center}>
             <ThemedText style={{ color: colors.textSecondary }}>
-              Content coming soon...
+              {t("hikmah.contentComingSoon")}
             </ThemedText>
           </View>
         )}
@@ -591,7 +595,7 @@ export default function LessonReaderScreen() {
                     fontSize: 12,
                   }}
                 >
-                  {done ? "Completed" : "Mark Complete"}
+                  {done ? t("hikmah.markedComplete") : t("hikmah.markComplete")}
                 </ThemedText>
               </TouchableOpacity>
             ) : (
@@ -660,7 +664,7 @@ export default function LessonReaderScreen() {
               color: hasSelection ? colors.primary : colors.text,
             }}
           >
-            {hasSelection ? "Ask Deen" : "Ask Deen"}
+            {t("chat.askDeen")}
           </ThemedText>
         </TouchableOpacity>
       ) : null}

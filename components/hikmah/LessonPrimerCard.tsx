@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useTranslation } from "react-i18next";
 
 interface LessonPrimerCardProps {
   baselineBullets: string[];
@@ -46,6 +47,7 @@ export default function LessonPrimerCard({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const { t } = useTranslation();
 
   useEffect(() => {
     setExpanded(defaultExpanded);
@@ -76,7 +78,7 @@ export default function LessonPrimerCard({
         <View style={styles.headerLabel}>
           <Ionicons name="sparkles-outline" size={16} color={colors.primary} />
           <ThemedText style={[styles.headerText, { color: colors.primary }]}>
-            LESSON PRIMER
+            {t("hikmah.primerCardTitle")}
           </ThemedText>
         </View>
 
@@ -99,13 +101,13 @@ export default function LessonPrimerCard({
             <View style={styles.subHeader}>
               <Ionicons name="person-outline" size={15} color={colors.primary} />
               <ThemedText style={[styles.subHeaderText, { color: colors.primary }]}>
-                PERSONALIZED FOR YOU
+                {t("hikmah.personalizedTitle")}
               </ThemedText>
             </View>
 
             {personalizedLoading && personalizedBullets.length === 0 ? (
               <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-                Preparing personalized primers...
+                {t("hikmah.personalizedLoading")}
               </ThemedText>
             ) : null}
 
@@ -119,7 +121,7 @@ export default function LessonPrimerCard({
 
             {shouldShowFallback ? (
               <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-                No recommended personalized primers for this lesson.
+                {t("hikmah.personalizedNone")}
               </ThemedText>
             ) : null}
           </View>
