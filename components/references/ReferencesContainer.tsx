@@ -7,6 +7,8 @@
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -43,6 +45,31 @@ export default function ReferencesContainer({
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { languageCode } = useLanguagePreference();
+
+  // Reference corpus is only available in English and Arabic
+  const showNotice = languageCode !== "en" && languageCode !== "ar";
+
+  const renderLanguageNotice = (extraStyle?: object) => (
+    <View
+      style={[
+        styles.languageNotice,
+        { backgroundColor: colors.panel2, borderColor: colors.border },
+        extraStyle,
+      ]}
+    >
+      <Ionicons
+        name="information-circle-outline"
+        size={16}
+        color={colors.textSecondary}
+      />
+      <ThemedText
+        style={[styles.languageNoticeText, { color: colors.textSecondary }]}
+      >
+        {t("references.languageNotice")}
+      </ThemedText>
+    </View>
+  );
 
   // Tab state: 'shia' or 'sunni'
   const [activeTab, setActiveTab] = useState<"shia" | "sunni">("shia");
@@ -126,6 +153,7 @@ export default function ReferencesContainer({
           >
             {t("references.lookupSubtitle")}
           </ThemedText>
+          {showNotice && renderLanguageNotice({ marginTop: 16, marginBottom: 0 })}
         </View>
       </TouchableWithoutFeedback>
     );
@@ -200,6 +228,8 @@ export default function ReferencesContainer({
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
+      {showNotice && renderLanguageNotice()}
+
       {/* Query Display */}
       <View
         style={[
@@ -381,6 +411,20 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     width: "100%",
+  },
+  languageNotice: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  languageNoticeText: {
+    fontSize: 13,
+    lineHeight: 18,
+    flex: 1,
   },
   queryCard: {
     padding: 16,
