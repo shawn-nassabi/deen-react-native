@@ -21,6 +21,7 @@ import { elaborateSelectionStream, ElaborationPayload } from "@/utils/api";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 import Markdown from "react-native-markdown-display";
 
 interface ElaborationModalProps {
@@ -48,7 +49,7 @@ export default function ElaborationModal({
   const { t } = useTranslation();
   // Answers come back in the app language; align them to its direction.
   const { apiCode, isRTL } = useLanguagePreference();
-  const textAlign = isRTL ? "right" : "left";
+  const textAlign = startTextAlign(isRTL);
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
@@ -194,11 +195,12 @@ export default function ElaborationModal({
                   fontSize: 12,
                   color: colors.textSecondary,
                   marginBottom: 4,
+                  textAlign,
                 }}
               >
                 {t("hikmah.selectedText")}
               </ThemedText>
-              <ThemedText style={{ fontStyle: "italic", color: colors.text }}>
+              <ThemedText style={{ fontStyle: "italic", color: colors.text, textAlign }}>
                 {`"${initialQuery}"`}
               </ThemedText>
             </View>
@@ -281,7 +283,7 @@ export default function ElaborationModal({
                 { backgroundColor: colors.errorBackground },
               ]}
             >
-              <ThemedText style={{ color: colors.error }}>{error}</ThemedText>
+              <ThemedText style={{ color: colors.error, textAlign }}>{error}</ThemedText>
             </View>
           ) : null}
         </ScrollView>

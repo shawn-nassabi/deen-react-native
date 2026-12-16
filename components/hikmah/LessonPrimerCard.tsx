@@ -6,6 +6,7 @@ import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTranslation } from "react-i18next";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 
 interface LessonPrimerCardProps {
   baselineBullets: string[];
@@ -27,7 +28,7 @@ function BulletList({
 }) {
   // Primers come back in the app language; align bullets to its direction.
   const { isRTL } = useLanguagePreference();
-  const textAlign = isRTL ? "right" : "left";
+  const textAlign = startTextAlign(isRTL);
   return (
     <View style={styles.bulletList}>
       {items.map((item, index) => (
@@ -55,7 +56,7 @@ export default function LessonPrimerCard({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const { t } = useTranslation();
   const { isRTL } = useLanguagePreference();
-  const stateTextAlign = isRTL ? "right" : "left";
+  const stateTextAlign = startTextAlign(isRTL);
 
   useEffect(() => {
     setExpanded(defaultExpanded);
