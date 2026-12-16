@@ -70,6 +70,7 @@
     "languageDescription": "اختر لغتك المفضلة",
     "appearance": "المظهر",
     "appearanceDescription": "اختر كيف يبدو دين",
+    "languageRestartNote": "يُعاد تشغيل التطبيق عند التبديل بين اللغات التي تُكتب من اليسار إلى اليمين ومن اليمين إلى اليسار.",
     "themeSystem": "تلقائي",
     "themeSystemDescription": "مطابقة إعدادات الجهاز",
     "themeLight": "فاتح",

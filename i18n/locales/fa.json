@@ -70,6 +70,7 @@
     "languageDescription": "زبان مورد نظر خود را انتخاب کنید",
     "appearance": "ظاهر",
     "appearanceDescription": "نحوه نمایش دین را انتخاب کنید",
+    "languageRestartNote": "با جابه‌جایی بین زبان‌های چپ‌به‌راست و راست‌به‌چپ، برنامه دوباره راه‌اندازی می‌شود.",
     "themeSystem": "خودکار",
     "themeSystemDescription": "مطابق تنظیمات دستگاه",
     "themeLight": "روشن",

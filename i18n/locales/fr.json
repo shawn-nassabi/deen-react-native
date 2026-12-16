@@ -70,6 +70,7 @@
     "languageDescription": "Choisissez votre langue préférée",
     "appearance": "Apparence",
     "appearanceDescription": "Choisissez l'apparence de Deen",
+    "languageRestartNote": "L'application redémarre lorsque vous passez d'une langue écrite de gauche à droite à une langue écrite de droite à gauche, et inversement.",
     "themeSystem": "Système",
     "themeSystemDescription": "Suivre les paramètres de l'appareil",
     "themeLight": "Clair",

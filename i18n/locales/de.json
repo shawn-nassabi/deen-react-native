@@ -70,6 +70,7 @@
     "languageDescription": "Wähle deine bevorzugte Sprache",
     "appearance": "Erscheinungsbild",
     "appearanceDescription": "Wähle aus, wie Deen aussieht",
+    "languageRestartNote": "Beim Wechsel zwischen Sprachen mit Links-nach-rechts- und Rechts-nach-links-Schrift wird die App neu gestartet.",
     "themeSystem": "System",
     "themeSystemDescription": "Geräteeinstellungen folgen",
     "themeLight": "Hell",

@@ -70,6 +70,7 @@
     "languageDescription": "Choose your preferred language",
     "appearance": "Appearance",
     "appearanceDescription": "Choose how Deen looks to you",
+    "languageRestartNote": "Switching between left-to-right and right-to-left languages restarts the app.",
     "themeSystem": "System",
     "themeSystemDescription": "Match device settings",
     "themeLight": "Light",

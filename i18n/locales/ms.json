@@ -70,6 +70,7 @@
     "languageDescription": "Pilih bahasa pilihan anda",
     "appearance": "Penampilan",
     "appearanceDescription": "Pilih cara Deen kelihatan kepada anda",
+    "languageRestartNote": "Aplikasi akan dimulakan semula apabila bertukar antara bahasa kiri-ke-kanan dan kanan-ke-kiri.",
     "themeSystem": "Sistem",
     "themeSystemDescription": "Ikut tetapan peranti",
     "themeLight": "Terang",

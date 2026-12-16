@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useThemePreference } from "@/hooks/use-theme-preference";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
@@ -12,6 +13,7 @@ import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { deleteAccount } from "@/utils/api";
 import { EXTERNAL_URLS } from "@/utils/constants";
+import { LANGUAGES, getLanguageConfig } from "@/utils/languageConfig";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -24,6 +26,10 @@ export default function SettingsScreen() {
   const [authError, setAuthError] = React.useState<string | null>(null);
   const [authBusy, setAuthBusy] = React.useState(false);
   const [deleteLoading, setDeleteLoading] = React.useState(false);
+  const { languageCode, isRTL, setLanguage } = useLanguagePreference();
+  const [isLangOpen, setIsLangOpen] = React.useState(false);
+  const currentLang = getLanguageConfig(languageCode);
+  const textAlign = isRTL ? "right" : "left";
 
   const themeOptions = [
     {
@@ -67,6 +73,109 @@ export default function SettingsScreen() {
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
       >
+        <ThemedView style={styles.section}>
+          <ThemedText type="subtitle" style={styles.sectionTitle}>
+            {t("settings.language")}
+          </ThemedText>
+          <ThemedText
+            style={[styles.sectionDescription, { color: colors.textSecondary }]}
+          >
+            {t("settings.languageDescription")}
+          </ThemedText>
+
+          <View
+            style={[
+              styles.infoCard,
+              { backgroundColor: colors.panel, borderColor: colors.border, padding: 0 },
+            ]}
+          >
+            <TouchableOpacity
+              style={styles.legalRow}
+              onPress={() => setIsLangOpen((prev) => !prev)}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isLangOpen }}
+            >
+              <View style={styles.infoRow}>
+                <Ionicons
+                  name="language-outline"
+                  size={18}
+                  color={colors.muted}
+                  style={styles.infoIcon}
+                />
+                <ThemedText style={styles.legalRowLabel}>
+                  {t("settings.language")}
+                </ThemedText>
+              </View>
+              <View style={styles.infoRow}>
+                <ThemedText
+                  style={[styles.langCurrentValue, { color: colors.textSecondary }]}
+                >
+                  {currentLang.nativeName}
+                </ThemedText>
+                <Ionicons
+                  name={isLangOpen ? "chevron-up" : "chevron-down"}
+                  size={16}
+                  color={colors.muted}
+                />
+              </View>
+            </TouchableOpacity>
+
+            {isLangOpen
+              ? LANGUAGES.map((lang) => {
+                  const selected = languageCode === lang.code;
+                  return (
+                    <React.Fragment key={lang.code}>
+                      <View style={[styles.legalDivider, { borderTopColor: colors.border }]} />
+                      <TouchableOpacity
+                        style={[
+                          styles.legalRow,
+                          selected && { backgroundColor: colors.primary + "18" },
+                        ]}
+                        onPress={() => {
+                          setIsLangOpen(false);
+                          if (!selected) setLanguage(lang.code);
+                        }}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                      >
+                        <View style={styles.optionContent}>
+                          <ThemedText
+                            type="defaultSemiBold"
+                            style={[styles.langOptionNative, { textAlign }]}
+                          >
+                            {lang.nativeName}
+                          </ThemedText>
+                          <ThemedText
+                            style={[
+                              styles.optionDescription,
+                              { color: colors.textSecondary, textAlign },
+                            ]}
+                          >
+                            {lang.name}
+                          </ThemedText>
+                        </View>
+                        {selected ? (
+                          <Ionicons name="checkmark" size={18} color={colors.primary} />
+                        ) : null}
+                      </TouchableOpacity>
+                    </React.Fragment>
+                  );
+                })
+              : null}
+          </View>
+
+          <ThemedText
+            style={[
+              styles.langRestartNote,
+              { color: colors.textSecondary, textAlign },
+            ]}
+          >
+            {t("settings.languageRestartNote")}
+          </ThemedText>
+        </ThemedView>
+
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
             {t("settings.appearance")}
@@ -432,6 +541,18 @@ const styles = StyleSheet.create({
   },
   legalRowLabel: {
     fontSize: 15,
+  },
+  langCurrentValue: {
+    fontSize: 15,
+    marginRight: 6,
+  },
+  langOptionNative: {
+    fontSize: 16,
+    marginBottom: 2,
+  },
+  langRestartNote: {
+    fontSize: 12,
+    marginTop: 8,
   },
   legalDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
