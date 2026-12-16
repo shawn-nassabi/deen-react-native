@@ -22,7 +22,9 @@
     "networkError": "Verbindung zum Server nicht möglich. Bitte überprüfe deine Internetverbindung.",
     "sessionError": "Es gab einen Fehler mit deiner Chat-Sitzung. Bitte versuche es erneut.",
     "referencesFailed": "Quellen konnten nicht abgerufen werden. Bitte versuche es erneut.",
-    "rateLimited": "Du sendest Nachrichten zu schnell. Bitte warte einen Moment und versuche es erneut."
+    "rateLimited": "Du sendest Nachrichten zu schnell. Bitte warte einen Moment und versuche es erneut.",
+    "loadFailedTitle": "Laden fehlgeschlagen",
+    "loadFailed": "Bei uns ist etwas schiefgelaufen. Bitte versuch es noch einmal."
   },
   "chat": {
     "title": "Deen Chat",
@@ -68,6 +70,7 @@
     "languageDescription": "Wähle deine bevorzugte Sprache",
     "appearance": "Erscheinungsbild",
     "appearanceDescription": "Wähle aus, wie Deen aussieht",
+    "languageRestartNote": "Beim Wechsel zwischen Sprachen mit Links-nach-rechts- und Rechts-nach-links-Schrift wird die App neu gestartet.",
     "themeSystem": "System",
     "themeSystemDescription": "Geräteeinstellungen folgen",
     "themeLight": "Hell",
@@ -210,7 +213,24 @@
     "minRead": "{{min}} Min. Lesezeit",
     "questionOf": "Frage {{current}} von {{total}}",
     "noQuestions": "Keine Fragen für diese Seite.",
-    "explanation": "Erklärung"
+    "explanation": "Erklärung",
+    "pageOf": "Seite {{current}} von {{total}}",
+    "contentComingSoon": "Inhalt folgt in Kürze...",
+    "markComplete": "Als erledigt markieren",
+    "markedComplete": "Erledigt",
+    "primerHeading": "Bevor du anfängst",
+    "primerSubtitle": "Kurze Einführung zu {{title}}",
+    "primerHint": "Du kannst auch den Weiter-Pfeil unten verwenden.",
+    "primerCardTitle": "LEKTIONSEINSTIEG",
+    "personalizedTitle": "FÜR DICH PERSONALISIERT",
+    "personalizedLoading": "Personalisierte Einstiege werden vorbereitet...",
+    "baselineLoading": "Lektionseinstieg wird vorbereitet...",
+    "personalizedNone": "Für diese Lektion gibt es keine empfohlenen personalisierten Einstiege.",
+    "askIntro": "Stell eine Frage zu dieser Lektion oder bitte um eine Erklärung zu einem bestimmten Begriff.",
+    "selectedText": "AUSGEWÄHLTER TEXT",
+    "deenAi": "Deen AI",
+    "elaborationFailed": "Leider konnte ich gerade keine Antwort abrufen. Bitte versuch es noch einmal.",
+    "signInAgain": "Bitte melde dich erneut an, um fortzufahren."
   },
   "references": {
     "title": "Quellen",

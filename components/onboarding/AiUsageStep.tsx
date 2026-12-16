@@ -34,7 +34,7 @@ const SECTIONS = [
   {
     icon: "cloud-outline" as const,
     title: "AI provider: Anthropic (Claude)",
-    body: "Deen uses Anthropic's Claude AI models to power its chat assistant, personalized learning, and lesson primers.\n\nModels used: Claude Sonnet 4.6 (primary) and Claude Haiku 4.5 (lightweight tasks).",
+    body: "Deen uses Anthropic's Claude AI models to power its chat assistant, personalized learning, and lesson primers.\n\nModels used: Claude Sonnet 5.5 (primary) and Claude Haiku 5.5 (lightweight tasks).",
   },
   {
     icon: "send-outline" as const,

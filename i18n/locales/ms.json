@@ -22,7 +22,9 @@
     "networkError": "Tidak dapat berhubung dengan pelayan. Sila semak sambungan internet anda.",
     "sessionError": "Terdapat ralat pada sesi chat anda. Sila cuba lagi.",
     "referencesFailed": "Gagal mendapatkan rujukan. Sila cuba lagi.",
-    "rateLimited": "Anda menghantar mesej terlalu pantas. Sila tunggu sebentar dan cuba lagi."
+    "rateLimited": "Anda menghantar mesej terlalu pantas. Sila tunggu sebentar dan cuba lagi.",
+    "loadFailedTitle": "Tidak dapat dimuatkan",
+    "loadFailed": "Berlaku masalah di pihak kami. Sila cuba lagi."
   },
   "chat": {
     "title": "Deen Chat",
@@ -68,6 +70,7 @@
     "languageDescription": "Pilih bahasa pilihan anda",
     "appearance": "Penampilan",
     "appearanceDescription": "Pilih cara Deen kelihatan kepada anda",
+    "languageRestartNote": "Aplikasi akan dimulakan semula apabila bertukar antara bahasa kiri-ke-kanan dan kanan-ke-kiri.",
     "themeSystem": "Sistem",
     "themeSystemDescription": "Ikut tetapan peranti",
     "themeLight": "Terang",
@@ -210,7 +213,24 @@
     "minRead": "{{min}} min baca",
     "questionOf": "Soalan {{current}} daripada {{total}}",
     "noQuestions": "Tiada soalan untuk halaman ini.",
-    "explanation": "Penjelasan"
+    "explanation": "Penjelasan",
+    "pageOf": "Halaman {{current}} daripada {{total}}",
+    "contentComingSoon": "Kandungan akan datang...",
+    "markComplete": "Tandakan Selesai",
+    "markedComplete": "Selesai",
+    "primerHeading": "Sebelum anda bermula",
+    "primerSubtitle": "Panduan ringkas untuk {{title}}",
+    "primerHint": "Anda juga boleh menggunakan anak panah seterusnya di bawah.",
+    "primerCardTitle": "PENGENALAN PELAJARAN",
+    "personalizedTitle": "DIPERIBADIKAN UNTUK ANDA",
+    "personalizedLoading": "Menyediakan pengenalan peribadi...",
+    "baselineLoading": "Menyediakan pengenalan pelajaran...",
+    "personalizedNone": "Tiada pengenalan peribadi yang disyorkan untuk pelajaran ini.",
+    "askIntro": "Tanya soalan tentang pelajaran ini atau minta penjelasan tentang konsep tertentu.",
+    "selectedText": "TEKS DIPILIH",
+    "deenAi": "Deen AI",
+    "elaborationFailed": "Maaf, saya tidak dapat memperoleh jawapan sekarang. Sila cuba lagi.",
+    "signInAgain": "Sila log masuk semula untuk meneruskan."
   },
   "references": {
     "title": "Rujukan",

@@ -11,8 +11,9 @@
 
 import { CONFIG } from "@/utils/config";
 import { createClient, type SupportedStorage } from "@supabase/supabase-js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 
 // ---- LargeSecureStore ----
 
@@ -96,14 +97,40 @@ async function fetchWithRetry(
 
 // ---- Supabase singleton ----
 
+// expo-secure-store has no web implementation (its native module is an empty
+// object there), so web builds keep the session in AsyncStorage (localStorage).
+// Expo Router also renders web routes in Node (no `window`), where
+// AsyncStorage throws on localStorage access and takes the dev server down:
+// there, use throwaway in-memory storage and don't persist or refresh.
+const isServerRender = Platform.OS === "web" && typeof window === "undefined";
+
+function createMemoryStorage(): SupportedStorage {
+  const store = new Map<string, string>();
+  return {
+    getItem: async (key) => store.get(key) ?? null,
+    setItem: async (key, value) => {
+      store.set(key, value);
+    },
+    removeItem: async (key) => {
+      store.delete(key);
+    },
+  };
+}
+
+const authStorage: SupportedStorage = isServerRender
+  ? createMemoryStorage()
+  : Platform.OS === "web"
+    ? AsyncStorage
+    : new LargeSecureStore();
+
 export const supabase = createClient(
   CONFIG.SUPABASE_URL,
   CONFIG.SUPABASE_PUBLISHABLE_KEY,
   {
     auth: {
-      storage: new LargeSecureStore(),
-      autoRefreshToken: true,
-      persistSession: true,
+      storage: authStorage,
+      autoRefreshToken: !isServerRender,
+      persistSession: !isServerRender,
       detectSessionInUrl: false,
       flowType: "pkce",
     },

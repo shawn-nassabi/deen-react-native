@@ -3,6 +3,7 @@ import { WebView, WebViewMessageEvent } from "react-native-webview";
 import showdown from "showdown";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface LessonContentWebViewProps {
   markdown: string;
@@ -15,6 +16,9 @@ export default function LessonContentWebView({
 }: LessonContentWebViewProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  // Lessons are fetched in the app language, so its direction is the content's.
+  const { isRTL } = useLanguagePreference();
+  const dir = isRTL ? "rtl" : "ltr";
   const webViewRef = useRef<WebView>(null);
 
   // Convert markdown to HTML
@@ -23,7 +27,7 @@ export default function LessonContentWebView({
 
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html dir="${dir}">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <style>
@@ -36,7 +40,10 @@ export default function LessonContentWebView({
             margin: 0;
             font-size: 18px;
             line-height: 1.6;
+            direction: ${dir};
+            text-align: start;
           }
+          ul, ol { padding-inline-start: 28px; padding-inline-end: 0; }
           h1, h2, h3, h4, h5, h6 { color: ${colors.text}; margin-top: 1.5em; margin-bottom: 0.5em; }
           h1 { font-size: 24px; }
           h2 { font-size: 22px; }
@@ -44,7 +51,7 @@ export default function LessonContentWebView({
           p { margin-bottom: 16px; }
           blockquote {
             background-color: ${colors.panel2};
-            border-left: 4px solid ${colors.primary};
+            border-inline-start: 4px solid ${colors.primary};
             margin: 0;
             padding: 12px 16px;
             border-radius: 8px;

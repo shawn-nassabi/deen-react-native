@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-  KeyboardAvoidingView,
+  LayoutAnimation,
   Platform,
   Keyboard,
   Image,
@@ -20,6 +20,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { elaborateSelectionStream, ElaborationPayload } from "@/utils/api";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 import Markdown from "react-native-markdown-display";
 
 interface ElaborationModalProps {
@@ -45,12 +47,40 @@ export default function ElaborationModal({
   const colors = Colors[colorScheme];
   const { user } = useAuth();
   const { t } = useTranslation();
+  // Answers come back in the app language; align them to its direction.
+  const { apiCode, isRTL } = useLanguagePreference();
+  const textAlign = startTextAlign(isRTL);
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const abortControllerRef = useRef<AbortController | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
+  // The pageSheet reaches the bottom of the screen, so on iOS the keyboard
+  // overlaps it by exactly its own height. Pad by that height directly:
+  // KeyboardAvoidingView mis-measures inside a pageSheet (it sees the sheet's
+  // coordinates, not the window's) and left the input half covered.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return; // Android resizes the window itself
+    const animate = (duration: number) =>
+      LayoutAnimation.configureNext({
+        duration: duration > 10 ? duration : 250,
+        update: { type: LayoutAnimation.Types.keyboard },
+      });
+    const showSub = Keyboard.addListener("keyboardWillShow", (e) => {
+      animate(e.duration);
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener("keyboardWillHide", (e) => {
+      animate(e.duration);
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (visible) {
@@ -84,7 +114,7 @@ export default function ElaborationModal({
     const userId = user?.id;
     if (!userId) {
       setLoading(false);
-      setError("Please sign in again to continue.");
+      setError(t("hikmah.signInAgain"));
       return;
     }
 
@@ -95,6 +125,7 @@ export default function ElaborationModal({
       lesson_name: lessonTitle,
       lesson_summary: lessonSummary,
       user_id: userId,
+      language: apiCode,
     };
 
     try {
@@ -108,9 +139,7 @@ export default function ElaborationModal({
     } catch (err: any) {
       if (!err.message?.includes("aborted")) {
         console.error("Elaboration failed:", err);
-        setError(
-          "Sorry, I couldn't get an answer right now. Please try again."
-        );
+        setError(t("hikmah.elaborationFailed"));
       }
     } finally {
       setLoading(false);
@@ -132,12 +161,14 @@ export default function ElaborationModal({
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={[styles.container, { backgroundColor: colors.background }]}
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: colors.background, paddingBottom: keyboardHeight },
+        ]}
       >
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
-          <ThemedText type="subtitle">Ask Deen</ThemedText>
+          <ThemedText type="subtitle">{t("chat.askDeen")}</ThemedText>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <Ionicons name="close" size={24} color={colors.text} />
           </TouchableOpacity>
@@ -164,11 +195,12 @@ export default function ElaborationModal({
                   fontSize: 12,
                   color: colors.textSecondary,
                   marginBottom: 4,
+                  textAlign,
                 }}
               >
-                SELECTED TEXT
+                {t("hikmah.selectedText")}
               </ThemedText>
-              <ThemedText style={{ fontStyle: "italic", color: colors.text }}>
+              <ThemedText style={{ fontStyle: "italic", color: colors.text, textAlign }}>
                 {`"${initialQuery}"`}
               </ThemedText>
             </View>
@@ -179,8 +211,7 @@ export default function ElaborationModal({
             <View style={[styles.intro, { backgroundColor: colors.panel }]}>
               <Ionicons name="sparkles" size={24} color={colors.primary} />
               <ThemedText style={{ textAlign: "center", marginTop: 12 }}>
-                Ask a question about this lesson or ask for an elaboration on a
-                specific concept.
+                {t("hikmah.askIntro")}
               </ThemedText>
             </View>
           )}
@@ -192,7 +223,7 @@ export default function ElaborationModal({
               <ThemedText
                 style={{ marginTop: 16, color: colors.textSecondary }}
               >
-                Thinking...
+                {t("chat.thinking")}
               </ThemedText>
             </View>
           )}
@@ -215,12 +246,21 @@ export default function ElaborationModal({
                     resizeMode="contain"
                   />
                 </View>
-                <ThemedText type="defaultSemiBold">Deen AI</ThemedText>
+                <ThemedText type="defaultSemiBold">{t("hikmah.deenAi")}</ThemedText>
               </View>
               <Markdown
                 style={{
-                  body: { color: colors.text, fontSize: 16, lineHeight: 24 },
-                  paragraph: { marginBottom: 12 },
+                  body: {
+                    color: colors.text,
+                    fontSize: 16,
+                    lineHeight: 24,
+                    textAlign,
+                  },
+                  paragraph: { marginBottom: 12, textAlign },
+                  heading1: { textAlign },
+                  heading2: { textAlign },
+                  heading3: { textAlign },
+                  list_item: { textAlign },
                 }}
               >
                 {response}
@@ -243,7 +283,7 @@ export default function ElaborationModal({
                 { backgroundColor: colors.errorBackground },
               ]}
             >
-              <ThemedText style={{ color: colors.error }}>{error}</ThemedText>
+              <ThemedText style={{ color: colors.error, textAlign }}>{error}</ThemedText>
             </View>
           ) : null}
         </ScrollView>
@@ -254,6 +294,8 @@ export default function ElaborationModal({
             style={[
               styles.inputContainer,
               { borderTopColor: colors.border, backgroundColor: colors.panel },
+              // Home-indicator padding isn't needed while the keyboard is up.
+              keyboardHeight > 0 && styles.inputContainerKeyboardOpen,
             ]}
           >
             <TextInput
@@ -282,7 +324,11 @@ export default function ElaborationModal({
                 },
               ]}
               disabled={!query.trim() || loading}
-              onPress={() => handleAsk(query)}
+              onPress={() => {
+                const text = query;
+                setQuery("");
+                handleAsk(text);
+              }}
             >
               {loading ? (
                 <ActivityIndicator
@@ -299,7 +345,7 @@ export default function ElaborationModal({
             </TouchableOpacity>
           </View>
         )}
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -367,6 +413,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-end",
     gap: 12,
+  },
+  inputContainerKeyboardOpen: {
+    paddingBottom: 12,
   },
   input: {
     flex: 1,

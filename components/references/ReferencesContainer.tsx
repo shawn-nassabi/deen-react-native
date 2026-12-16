@@ -6,6 +6,7 @@
 
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
+import { ARABIC_SAFE_TEXT, containsArabicScript } from "@/utils/textScript";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { Ionicons } from "@expo/vector-icons";
@@ -237,7 +238,13 @@ export default function ReferencesContainer({
           { backgroundColor: colors.panel2, borderColor: colors.border },
         ]}
       >
-        <Text style={[styles.queryLabel, { color: colors.primary }]}>
+        <Text
+          style={[
+            styles.queryLabel,
+            { color: colors.primary },
+            containsArabicScript(t("references.yourSearch")) && ARABIC_SAFE_TEXT,
+          ]}
+        >
           {t("references.yourSearch")}
         </Text>
         <ThemedText style={[styles.queryText, { color: colors.text }]}>
