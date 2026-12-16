@@ -14,6 +14,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { deleteAccount } from "@/utils/api";
 import { EXTERNAL_URLS } from "@/utils/constants";
 import { LANGUAGES, getLanguageConfig } from "@/utils/languageConfig";
+import { startTextAlign } from "@/utils/textAlign";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function SettingsScreen() {
   const { languageCode, isRTL, setLanguage } = useLanguagePreference();
   const [isLangOpen, setIsLangOpen] = React.useState(false);
   const currentLang = getLanguageConfig(languageCode);
-  const textAlign = isRTL ? "right" : "left";
+  const textAlign = startTextAlign(isRTL);
 
   const themeOptions = [
     {
@@ -74,11 +75,11 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
+          <ThemedText type="subtitle" style={[styles.sectionTitle, { textAlign }]}>
             {t("settings.language")}
           </ThemedText>
           <ThemedText
-            style={[styles.sectionDescription, { color: colors.textSecondary }]}
+            style={[styles.sectionDescription, { color: colors.textSecondary, textAlign }]}
           >
             {t("settings.languageDescription")}
           </ThemedText>
@@ -177,11 +178,11 @@ export default function SettingsScreen() {
         </ThemedView>
 
         <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
+          <ThemedText type="subtitle" style={[styles.sectionTitle, { textAlign }]}>
             {t("settings.appearance")}
           </ThemedText>
           <ThemedText
-            style={[styles.sectionDescription, { color: colors.textSecondary }]}
+            style={[styles.sectionDescription, { color: colors.textSecondary, textAlign }]}
           >
             {t("settings.appearanceDescription")}
           </ThemedText>
@@ -205,13 +206,13 @@ export default function SettingsScreen() {
                 activeOpacity={0.7}
               >
                 <View style={styles.optionContent}>
-                  <ThemedText type="defaultSemiBold" style={styles.optionLabel}>
+                  <ThemedText type="defaultSemiBold" style={[styles.optionLabel, { textAlign }]}>
                     {option.label}
                   </ThemedText>
                   <ThemedText
                     style={[
                       styles.optionDescription,
-                      { color: colors.textSecondary },
+                      { color: colors.textSecondary, textAlign },
                     ]}
                   >
                     {option.description}
@@ -233,11 +234,11 @@ export default function SettingsScreen() {
         </ThemedView>
 
         <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
+          <ThemedText type="subtitle" style={[styles.sectionTitle, { textAlign }]}>
             {t("settings.account")}
           </ThemedText>
           <ThemedText
-            style={[styles.sectionDescription, { color: colors.textSecondary }]}
+            style={[styles.sectionDescription, { color: colors.textSecondary, textAlign }]}
           >
             {t("settings.accountDescription")}
           </ThemedText>
@@ -281,7 +282,7 @@ export default function SettingsScreen() {
             ) : null}
 
             {authError ? (
-              <ThemedText style={[styles.versionText, { color: "#ef4444" }]}>
+              <ThemedText style={[styles.versionText, { color: "#ef4444", textAlign }]}>
                 {t("settings.errorLabel")} {authError}
               </ThemedText>
             ) : null}
@@ -372,11 +373,11 @@ export default function SettingsScreen() {
         </ThemedView>
 
         <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
+          <ThemedText type="subtitle" style={[styles.sectionTitle, { textAlign }]}>
             {t("settings.legal")}
           </ThemedText>
           <ThemedText
-            style={[styles.sectionDescription, { color: colors.textSecondary }]}
+            style={[styles.sectionDescription, { color: colors.textSecondary, textAlign }]}
           >
             {t("settings.legalDescription")}
           </ThemedText>
