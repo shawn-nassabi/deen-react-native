@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   ActivityIndicator,
@@ -53,6 +54,7 @@ const themeOptions: {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { themePreference, setThemePreference } = useThemePreference();
   const { user, signOut } = useAuth();
   const colorScheme = useColorScheme();
@@ -383,7 +385,7 @@ export default function SettingsScreen() {
         style={[styles.header, { paddingTop: Math.max(insets.top, 12) + 8 }]}
       >
         <ThemedText type="title" style={styles.headerTitle}>
-          Settings
+          {t("settings.title")}
         </ThemedText>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -404,12 +406,12 @@ export default function SettingsScreen() {
       >
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Appearance
+            {t("settings.appearance")}
           </ThemedText>
           <ThemedText
             style={[styles.sectionDescription, { color: colors.textSecondary }]}
           >
-            Choose how Deen looks to you
+            {t("settings.appearanceDescription")}
           </ThemedText>
 
           <View style={styles.optionsContainer}>
@@ -460,12 +462,12 @@ export default function SettingsScreen() {
 
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Account
+            {t("settings.account")}
           </ThemedText>
           <ThemedText
             style={[styles.sectionDescription, { color: colors.textSecondary }]}
           >
-            Manage your account
+            {t("settings.accountDescription")}
           </ThemedText>
 
           <View
@@ -510,7 +512,7 @@ export default function SettingsScreen() {
 
             {authError ? (
               <ThemedText style={[styles.versionText, { color: colors.error }]}>
-                Auth error: {authError}
+                {t("settings.errorLabel")} {authError}
               </ThemedText>
             ) : null}
           </View>
@@ -528,9 +530,7 @@ export default function SettingsScreen() {
               activeOpacity={0.8}
               disabled={authBusy}
             >
-              <ThemedText style={styles.primaryButtonText}>
-                Sign out
-              </ThemedText>
+              <ThemedText style={styles.primaryButtonText}>{t("settings.signOut")}</ThemedText>
             </TouchableOpacity>
 
             <View
@@ -552,9 +552,7 @@ export default function SettingsScreen() {
               {deleteLoading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <ThemedText style={styles.primaryButtonText}>
-                  Delete Account
-                </ThemedText>
+                <ThemedText style={styles.primaryButtonText}>{t("settings.deleteAccount")}</ThemedText>
               )}
             </TouchableOpacity>
           </View>
@@ -562,12 +560,12 @@ export default function SettingsScreen() {
 
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Legal
+            {t("settings.legal")}
           </ThemedText>
           <ThemedText
             style={[styles.sectionDescription, { color: colors.textSecondary }]}
           >
-            Policies and terms
+            {t("settings.legalDescription")}
           </ThemedText>
 
           <View

@@ -38,6 +38,7 @@ import LessonPrimerPage from "@/components/hikmah/LessonPrimerPage";
 import LessonQuizPage from "@/components/hikmah/LessonQuizPage";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 export default function LessonReaderScreen() {
   const { lessonId, treeId } = useLocalSearchParams<{
@@ -50,6 +51,7 @@ export default function LessonReaderScreen() {
   const { width, isDesktop, readingMaxWidth } = useResponsiveLayout();
   const { user } = useAuth();
   const userId = user?.id;
+  const { apiCode } = useLanguagePreference();
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [tree, setTree] = useState<HikmahTree | null>(null);
@@ -125,9 +127,9 @@ export default function LessonReaderScreen() {
         }
 
         const [tr, ls, content] = await Promise.all([
-          getHikmahTree(resolvedTreeId),
-          getLessonsByTreeId(Number(resolvedTreeId), { limit: 200 }),
-          getLessonContent(Number(lessonId), { limit: 500 }),
+          getHikmahTree(resolvedTreeId, { language: apiCode }),
+          getLessonsByTreeId(Number(resolvedTreeId), { limit: 200, language: apiCode }),
+          getLessonContent(Number(lessonId), { limit: 500, language: apiCode }),
         ]);
 
         if (!mounted) return;
@@ -145,7 +147,7 @@ export default function LessonReaderScreen() {
         // Fetch quizzes for all pages in parallel; failures are non-fatal
         const quizResults = await Promise.all(
           sortedPages.map((page) =>
-            getLessonPageQuizQuestions(page.id).catch((err) => {
+            getLessonPageQuizQuestions(page.id, { language: apiCode }).catch((err) => {
               console.warn(`Quiz fetch failed for page ${page.id}:`, err);
               return { lesson_content_id: page.id, questions: [] as QuizQuestionResponse[] };
             })
@@ -172,7 +174,7 @@ export default function LessonReaderScreen() {
     return () => {
       mounted = false;
     };
-  }, [lessonId, treeId]);
+  }, [lessonId, treeId, apiCode]);
 
   // Load baseline + personalized primers for lesson page 1
   useEffect(() => {

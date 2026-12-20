@@ -1,17 +1,20 @@
-export type ChatLanguage = "english" | "arabic" | "french" | "urdu" | "farsi";
+import { LANGUAGES, type LanguageCode } from "@/utils/languageConfig";
 
-export const CHAT_LANGUAGES: { value: ChatLanguage; label: string }[] = [
-  { value: "english", label: "English" },
-  { value: "arabic", label: "العربية" },
-  { value: "french", label: "Français" },
-  { value: "urdu", label: "اردو" },
-  { value: "farsi", label: "فارسی" },
-];
+// Chat language follows the app-wide language preference; values are the
+// backend `language` field (apiCode) for each supported app language.
+export type ChatLanguage = string;
 
-export const DEFAULT_LANGUAGE: ChatLanguage = "english";
+export const CHAT_LANGUAGES: { value: ChatLanguage; label: string }[] =
+  LANGUAGES.map((lang) => ({ value: lang.apiCode, label: lang.nativeName }));
 
 export function getChatLanguageLabel(language: ChatLanguage) {
   return (
     CHAT_LANGUAGES.find((item) => item.value === language)?.label ?? language
   );
+}
+
+export function languageCodeForChatLanguage(
+  language: ChatLanguage
+): LanguageCode | undefined {
+  return LANGUAGES.find((lang) => lang.apiCode === language)?.code;
 }

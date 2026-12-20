@@ -4,6 +4,7 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   StyleSheet,
   Platform,
@@ -42,6 +43,7 @@ const webInputFocusReset = Platform.select({
 
 export default function ReferencesScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { isWeb, isDesktop, pagePadding, contentMaxWidth, readingMaxWidth } =
@@ -366,7 +368,7 @@ export default function ReferencesScreen() {
               style={styles.headerLogo}
             />
             <ThemedText type="subtitle" style={styles.headerTitle}>
-              References
+              {t("references.title")}
             </ThemedText>
           </View>
         </View>

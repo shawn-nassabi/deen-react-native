@@ -5,27 +5,25 @@ import { useStreamingText } from "@/hooks/useStreamingText";
 import {
   fetchSavedChatDetail,
   getOrCreateSessionId,
+  isRateLimitError,
   sendChatMessage,
   startNewConversation,
 } from "@/utils/api";
 import {
   clearMessages,
-  getChatLanguage,
-  getLastChatLanguage,
   loadMessages,
   purgeExpiredSessions,
   saveMessages,
-  setChatLanguage,
-  setLastChatLanguage,
   type Message,
 } from "@/utils/chatStorage";
+import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import {
-  CHAT_LANGUAGES,
-  DEFAULT_LANGUAGE,
   getChatLanguageLabel,
+  languageCodeForChatLanguage,
   type ChatLanguage,
 } from "@/utils/chatLanguage";
-import { ERROR_MESSAGES, UI_CONSTANTS } from "@/utils/constants";
+import { UI_CONSTANTS } from "@/utils/constants";
 import {
   consumePendingChatPrompt,
   consumePendingChatSession,
@@ -45,8 +43,15 @@ export function useChatController() {
   const [statusMessage, setStatusMessage] = useState("Thinking...");
   const [isNewChatLoading, setIsNewChatLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [selectedLanguage, setSelectedLanguage] =
-    useState<ChatLanguage>(DEFAULT_LANGUAGE);
+  const { t } = useTranslation();
+  const { apiCode: selectedLanguage, setLanguage } = useLanguagePreference();
+  // The backend rate-limits chat per user (HTTP 429): tell the user to wait
+  // instead of showing the generic failure message.
+  const chatErrorText = useCallback(
+    (error: unknown) =>
+      isRateLimitError(error) ? t("errors.rateLimited") : t("errors.chatFailed"),
+    [t]
+  );
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
   const [inputFocusRequest, setInputFocusRequest] = useState(0);
   const [selection, setSelection] = useState<ChatSelection>({
@@ -148,34 +153,6 @@ export function useChatController() {
   useEffect(() => {
     if (!sessionId) return;
 
-    let isCancelled = false;
-
-    const loadInitialLanguage = async () => {
-      const sessionLanguage = (await getChatLanguage(sessionId)) as
-        | ChatLanguage
-        | null;
-      const lastLanguage = (await getLastChatLanguage()) as ChatLanguage | null;
-      const resolved = sessionLanguage || lastLanguage || DEFAULT_LANGUAGE;
-
-      if (!isCancelled) {
-        setSelectedLanguage(resolved);
-      }
-
-      if (!sessionLanguage) {
-        await setChatLanguage(sessionId, resolved);
-      }
-    };
-
-    loadInitialLanguage();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [sessionId]);
-
-  useEffect(() => {
-    if (!sessionId) return;
-
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
     }
@@ -208,15 +185,11 @@ export function useChatController() {
     async (language: ChatLanguage) => {
       if (!canSelectLanguage) return;
 
-      setSelectedLanguage(language);
       setIsLanguageModalVisible(false);
-
-      await setLastChatLanguage(language);
-      if (sessionId) {
-        await setChatLanguage(sessionId, language);
-      }
+      const code = languageCodeForChatLanguage(language);
+      if (code) await setLanguage(code);
     },
-    [canSelectLanguage, sessionId]
+    [canSelectLanguage, setLanguage]
   );
 
   const handleNewChat = useCallback(async () => {
@@ -236,10 +209,6 @@ export function useChatController() {
       setShowSuggestions(true);
       setSelection({ text: "", context: "" });
 
-      const lastLanguage = (await getLastChatLanguage()) as ChatLanguage | null;
-      const resolved = lastLanguage || DEFAULT_LANGUAGE;
-      setSelectedLanguage(resolved);
-      await setChatLanguage(newId, resolved);
     } catch (e) {
       console.error("❌ Failed to start new chat:", e);
     } finally {
@@ -342,7 +311,7 @@ export function useChatController() {
             const lastIndex = updated.length - 1;
             updated[lastIndex] = {
               sender: "bot",
-              text: ERROR_MESSAGES.CHAT_FAILED,
+              text: chatErrorText(error),
             };
             return updated;
           });
@@ -361,12 +330,12 @@ export function useChatController() {
         const lastIndex = updated.length - 1;
         updated[lastIndex] = {
           sender: "bot",
-          text: ERROR_MESSAGES.CHAT_FAILED,
+          text: chatErrorText(error),
         };
         return updated;
       });
     }
-  }, [input, sessionId, selectedLanguage, isLoading]);
+  }, [input, sessionId, selectedLanguage, isLoading, chatErrorText]);
 
   const handleGlobalTextInput = useCallback((text: string) => {
     setInput((prev) => `${prev}${text}`);
@@ -404,5 +373,4 @@ export function useChatController() {
   };
 }
 
-export { CHAT_LANGUAGES };
 export type { ChatLanguage };

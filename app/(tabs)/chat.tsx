@@ -4,6 +4,7 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dimensions,
   FlatList,
@@ -55,6 +56,7 @@ export default function ChatScreen() {
 
   const { status: authStatus } = useAuth();
   const isAuthenticated = authStatus === "signedIn";
+  const { t } = useTranslation();
 
   const {
     canSelectLanguage,
@@ -426,10 +428,11 @@ export default function ChatScreen() {
               style={styles.headerLogo}
             />
             <ThemedText type="subtitle" style={styles.headerTitle}>
-              Deen Chat
+              {t("chat.title")}
             </ThemedText>
           </View>
         </View>
+
       </PlatformBlurView>
 
       <KeyboardAvoidingView
@@ -600,5 +603,47 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     marginBottom: 10,
+  },
+  langDropdownWrapper: {
+    width: "100%",
+    paddingHorizontal: 16,
+    marginBottom: 4,
+    zIndex: 10,
+  },
+  langDropdownTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  langDropdownValue: {
+    flex: 1,
+    fontSize: 14,
+  },
+  langDropdownList: {
+    marginTop: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  langDropdownItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  langDropdownItemText: {
+    flex: 1,
+  },
+  langDropdownNative: {
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  langDropdownEnglish: {
+    fontSize: 12,
+    marginTop: 1,
   },
 });

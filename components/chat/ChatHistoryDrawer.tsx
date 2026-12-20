@@ -16,10 +16,13 @@ import {
 } from "react-native";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import {
   fetchSavedChats,
   type SavedChatListItem,
@@ -29,7 +32,7 @@ const DRAWER_MAX_WIDTH = 320;
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const DRAWER_WIDTH = Math.min(SCREEN_WIDTH * 0.82, DRAWER_MAX_WIDTH);
 
-function formatRelativeTime(dateStr: string): string {
+function formatRelativeTime(dateStr: string, t: TFunction): string {
   try {
     const date = new Date(dateStr);
     const now = new Date();
@@ -38,11 +41,11 @@ function formatRelativeTime(dateStr: string): string {
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
 
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffMins < 1) return t("chat.justNow");
+    if (diffMins < 60) return t("chat.minutesAgo", { count: diffMins });
+    if (diffHours < 24) return t("chat.hoursAgo", { count: diffHours });
+    if (diffDays === 1) return t("chat.yesterday");
+    if (diffDays < 7) return t("chat.daysAgo", { count: diffDays });
 
     return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   } catch {
@@ -79,12 +82,22 @@ export default function ChatHistoryDrawer({
   title = "Chat History",
   topOffset = 0,
 }: Props) {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const insets = useSafeAreaInsets();
+  const { isRTL } = useLanguagePreference();
 
-  const translateX = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
+  const translateX = useRef(new Animated.Value(isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
+
+  // Keep translateX parked at the correct off-screen position when isRTL changes
+  // (e.g., during an in-session language switch before the required restart).
+  useEffect(() => {
+    if (!visible) {
+      translateX.setValue(isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH);
+    }
+  }, [isRTL, visible, translateX]);
 
   const [chats, setChats] = useState<SavedChatListItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -126,7 +139,7 @@ export default function ChatHistoryDrawer({
     } else {
       Animated.parallel([
         Animated.spring(translateX, {
-          toValue: -DRAWER_WIDTH,
+          toValue: isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH,
           useNativeDriver: true,
           damping: 22,
           stiffness: 200,
@@ -140,7 +153,7 @@ export default function ChatHistoryDrawer({
         if (finished) setIsVisible(false);
       });
     }
-  }, [visible, loadChats, translateX, overlayOpacity]);
+  }, [visible, isRTL, loadChats, translateX, overlayOpacity]);
 
   const handleSelectChat = useCallback(
     (sessionId: string) => {
@@ -179,11 +192,11 @@ export default function ChatHistoryDrawer({
                 { color: isActive ? colors.primary : colors.text },
               ]}
             >
-              {item.title || "Untitled Chat"}
+              {item.title || t("chat.untitledChat")}
             </ThemedText>
             <View style={styles.chatItemMeta}>
               <ThemedText style={[styles.chatItemTime, { color: colors.muted }]}>
-                {formatRelativeTime(item.last_message_at)}
+                {formatRelativeTime(item.last_message_at, t)}
               </ThemedText>
               <View
                 style={[
@@ -205,7 +218,7 @@ export default function ChatHistoryDrawer({
         </TouchableOpacity>
       );
     },
-    [activeSessionId, colors, handleSelectChat, isLoadingChat]
+    [activeSessionId, colors, handleSelectChat, isLoadingChat, t]
   );
 
   const renderListContent = () => {
@@ -214,7 +227,7 @@ export default function ChatHistoryDrawer({
         <View style={styles.centeredState}>
           <Ionicons name="lock-closed-outline" size={36} color={colors.muted} />
           <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-            Sign in to view your chat history
+            {t("chat.signInForHistory")}
           </ThemedText>
         </View>
       );
@@ -233,7 +246,7 @@ export default function ChatHistoryDrawer({
         <View style={styles.centeredState}>
           <Ionicons name="cloud-offline-outline" size={36} color={colors.muted} />
           <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-            Failed to load history
+            {t("chat.failedToLoadHistory")}
           </ThemedText>
           <TouchableOpacity
             style={[styles.retryButton, { borderColor: colors.border }]}
@@ -241,7 +254,7 @@ export default function ChatHistoryDrawer({
             activeOpacity={0.7}
           >
             <ThemedText style={[styles.retryText, { color: colors.primary }]}>
-              Retry
+              {t("chat.retry")}
             </ThemedText>
           </TouchableOpacity>
         </View>
@@ -253,10 +266,10 @@ export default function ChatHistoryDrawer({
         <View style={styles.centeredState}>
           <Ionicons name="chatbubble-outline" size={36} color={colors.muted} />
           <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-            No saved chats yet
+            {t("chat.noSavedChats")}
           </ThemedText>
           <ThemedText style={[styles.stateSubText, { color: colors.muted }]}>
-            Start a conversation and it will appear here
+            {t("chat.noSavedChatsHint")}
           </ThemedText>
         </View>
       );
@@ -300,6 +313,7 @@ export default function ChatHistoryDrawer({
         style={[
           styles.drawer,
           isInline && styles.inlineDrawer,
+          isRTL ? styles.drawerRTL : styles.drawerLTR,
           {
             width: DRAWER_WIDTH,
             transform: [{ translateX }],
@@ -359,7 +373,7 @@ export default function ChatHistoryDrawer({
             >
               <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
               <ThemedText style={[styles.newChatRowText, { color: colors.primary }]}>
-                New Chat
+                {t("chat.newChatFull")}
               </ThemedText>
             </TouchableOpacity>
           ) : null}
@@ -380,14 +394,21 @@ const styles = StyleSheet.create({
   drawer: {
     position: "absolute",
     top: 0,
-    left: 0,
     bottom: 0,
     overflow: "hidden",
+  },
+  drawerLTR: {
+    left: 0,
     borderRightWidth: 1,
     borderRightColor: "rgba(0,0,0,0.08)",
   },
   inlineDrawer: {
     zIndex: 12,
+  },
+  drawerRTL: {
+    right: 0,
+    borderLeftWidth: 1,
+    borderLeftColor: "rgba(0,0,0,0.08)",
   },
   drawerInner: {
     flex: 1,

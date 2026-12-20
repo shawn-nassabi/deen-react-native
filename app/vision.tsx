@@ -24,6 +24,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useTranslation } from "react-i18next";
+
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -80,6 +82,7 @@ function Pillar({
 
 export default function VisionScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const insets = useSafeAreaInsets();
@@ -173,7 +176,7 @@ export default function VisionScreen() {
             >
               <Ionicons name="shield-checkmark" size={13} color="#fff" />
               <ThemedText style={styles.heroBadgeText}>
-                501(c)(3) Non-Profit
+                {t("vision.badge")}
               </ThemedText>
             </Animated.View>
 
@@ -181,7 +184,7 @@ export default function VisionScreen() {
               <ThemedText
                 style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}
               >
-                Our Vision
+                {t("vision.title")}
               </ThemedText>
             </Animated.View>
 
@@ -192,8 +195,7 @@ export default function VisionScreen() {
                   isDesktop && styles.heroSubtitleDesktop,
                 ]}
               >
-                Making authentic Islamic knowledge accessible to everyone,
-                everywhere.
+                {t("vision.heroSubtitle")}
               </ThemedText>
             </Animated.View>
 
@@ -211,7 +213,7 @@ export default function VisionScreen() {
                 <ThemedText
                   style={[styles.heroDonatePillText, { color: colors.primary }]}
                 >
-                  Support The Deen Foundation
+                  {t("vision.supportButton")}
                 </ThemedText>
                 <Ionicons
                   name="arrow-forward"
@@ -233,7 +235,7 @@ export default function VisionScreen() {
         >
           <Animated.View entering={FadeInUp.delay(420).duration(500)}>
             <ThemedText style={[styles.eyebrow, { color: colors.primary }]}>
-              Our Mission
+              {t("vision.missionEyebrow")}
             </ThemedText>
             <ThemedText
               style={[
@@ -241,7 +243,7 @@ export default function VisionScreen() {
                 isDesktop && styles.sectionHeadingDesktop,
               ]}
             >
-              Knowledge that moves with you.
+              {t("vision.missionHeading")}
             </ThemedText>
             <ThemedText
               style={[
@@ -250,11 +252,7 @@ export default function VisionScreen() {
                 { color: colors.textSecondary },
               ]}
             >
-              The Deen Foundation is a registered 501(c)(3) non-profit
-              revolutionizing Islamic education with technology grounded in
-              tradition. The beauty of the teachings of the Ahlul Bayt should
-              never be more than a question away — whether you&apos;re a
-              lifelong student or taking your very first step.
+              {t("vision.missionBody")}
             </ThemedText>
           </Animated.View>
         </View>
@@ -263,24 +261,24 @@ export default function VisionScreen() {
         <View style={[styles.section, isDesktop && styles.pillarsSectionDesktop]}>
           <Pillar
             icon="sparkles"
-            title="Rooted in tradition"
-            description="Guided by classical scholarship, reviewed by qualified teachers."
+            title={t("vision.pillar1Title")}
+            description={t("vision.pillar1Description")}
             delay={500}
             colors={colors}
             isDesktop={isDesktop}
           />
           <Pillar
             icon="globe-outline"
-            title="Accessible to all"
-            description="Free for everyone, everywhere."
+            title={t("vision.pillar2Title")}
+            description={t("vision.pillar2Description")}
             delay={580}
             colors={colors}
             isDesktop={isDesktop}
           />
           <Pillar
             icon="heart-circle-outline"
-            title="Independent & mission-driven"
-            description="The Deen Foundation is donor-funded so it can serve the community free of commercial pressure."
+            title={t("vision.pillar3Title")}
+            description={t("vision.pillar3Description")}
             delay={660}
             colors={colors}
             isDesktop={isDesktop}
@@ -305,7 +303,7 @@ export default function VisionScreen() {
           <ThemedText
             style={[styles.ctaHeading, isDesktop && styles.ctaHeadingDesktop]}
           >
-            Support authentic Shia Islamic education.
+            {t("vision.ctaHeading")}
           </ThemedText>
           <ThemedText
             style={[
@@ -314,8 +312,7 @@ export default function VisionScreen() {
               { color: colors.textSecondary },
             ]}
           >
-            Your tax-deductible gift to The Deen Foundation supports authentic
-            Shia Islamic education and our vision to combat misinformation.
+            {t("vision.ctaBody")}
           </ThemedText>
 
           <AnimatedTouchable
@@ -335,7 +332,7 @@ export default function VisionScreen() {
             >
               <Ionicons name="heart" size={20} color="#fff" />
               <ThemedText style={styles.ctaText}>
-                Support The Deen Foundation
+                {t("vision.supportButton")}
               </ThemedText>
               <Ionicons name="arrow-forward" size={18} color="#fff" />
             </LinearGradient>
