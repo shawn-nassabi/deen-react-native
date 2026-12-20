@@ -129,7 +129,12 @@
     "errorEmailInUse": "An account with this email already exists. Try signing in.",
     "errorWeakPassword": "Password must be at least 6 characters.",
     "errorPasswordMismatch": "Passwords do not match.",
-    "errorInvalidEmail": "Please enter a valid email address."
+    "errorInvalidEmail": "Please enter a valid email address.",
+    "orContinueWith": "or",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
+    "socialComingSoonTitle": "Coming soon",
+    "socialComingSoonBody": "Signing in with Google and Apple will be available soon. For now, please use your email and password."
   },
   "onboarding": {
     "tradition": {

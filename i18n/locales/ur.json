@@ -129,7 +129,12 @@
     "errorEmailInUse": "اس ای میل سے پہلے سے اکاؤنٹ موجود ہے۔ سائن ان کریں۔",
     "errorWeakPassword": "پاس ورڈ کم از کم ۶ حروف کا ہونا چاہیے۔",
     "errorPasswordMismatch": "پاس ورڈ مطابقت نہیں رکھتے۔",
-    "errorInvalidEmail": "براہ کرم ایک درست ای میل پتہ درج کریں۔"
+    "errorInvalidEmail": "براہ کرم ایک درست ای میل پتہ درج کریں۔",
+    "orContinueWith": "یا",
+    "continueWithGoogle": "Google کے ساتھ جاری رکھیں",
+    "continueWithApple": "Apple کے ساتھ جاری رکھیں",
+    "socialComingSoonTitle": "جلد آرہا ہے",
+    "socialComingSoonBody": "Google اور Apple کے ذریعے سائن ان جلد دستیاب ہوگا۔ فی الحال براہ کرم اپنا ای میل اور پاس ورڈ استعمال کریں۔"
   },
   "onboarding": {
     "tradition": {

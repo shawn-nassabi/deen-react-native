@@ -129,7 +129,12 @@
     "errorEmailInUse": "Un compte avec cet e-mail existe déjà. Essayez de vous connecter.",
     "errorWeakPassword": "Le mot de passe doit contenir au moins 6 caractères.",
     "errorPasswordMismatch": "Les mots de passe ne correspondent pas.",
-    "errorInvalidEmail": "Veuillez entrer une adresse e-mail valide."
+    "errorInvalidEmail": "Veuillez entrer une adresse e-mail valide.",
+    "orContinueWith": "ou",
+    "continueWithGoogle": "Continuer avec Google",
+    "continueWithApple": "Continuer avec Apple",
+    "socialComingSoonTitle": "Bientôt disponible",
+    "socialComingSoonBody": "La connexion avec Google et Apple sera bientôt disponible. Pour l’instant, veuillez utiliser votre e-mail et votre mot de passe."
   },
   "onboarding": {
     "tradition": {

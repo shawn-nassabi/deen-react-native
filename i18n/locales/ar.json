@@ -129,7 +129,12 @@
     "errorEmailInUse": "يوجد حساب بهذا البريد الإلكتروني بالفعل. حاول تسجيل الدخول.",
     "errorWeakPassword": "يجب أن تحتوي كلمة المرور على 6 أحرف على الأقل.",
     "errorPasswordMismatch": "كلمتا المرور غير متطابقتين.",
-    "errorInvalidEmail": "يرجى إدخال بريد إلكتروني صحيح."
+    "errorInvalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
+    "orContinueWith": "أو",
+    "continueWithGoogle": "المتابعة باستخدام Google",
+    "continueWithApple": "المتابعة باستخدام Apple",
+    "socialComingSoonTitle": "قريبًا",
+    "socialComingSoonBody": "سيتوفر تسجيل الدخول باستخدام Google وApple قريبًا. في الوقت الحالي، يرجى استخدام بريدك الإلكتروني وكلمة المرور."
   },
   "onboarding": {
     "tradition": {

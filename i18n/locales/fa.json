@@ -129,7 +129,12 @@
     "errorEmailInUse": "حسابی با این ایمیل از قبل وجود دارد. سعی کنید وارد شوید.",
     "errorWeakPassword": "رمز عبور باید حداقل ۶ کاراکتر داشته باشد.",
     "errorPasswordMismatch": "رمزهای عبور مطابقت ندارند.",
-    "errorInvalidEmail": "لطفاً یک آدرس ایمیل معتبر وارد کنید."
+    "errorInvalidEmail": "لطفاً یک آدرس ایمیل معتبر وارد کنید.",
+    "orContinueWith": "یا",
+    "continueWithGoogle": "ادامه با Google",
+    "continueWithApple": "ادامه با Apple",
+    "socialComingSoonTitle": "به‌زودی",
+    "socialComingSoonBody": "ورود با Google و Apple به‌زودی فعال می‌شود. فعلاً لطفاً از ایمیل و رمز عبور خود استفاده کنید."
   },
   "onboarding": {
     "tradition": {

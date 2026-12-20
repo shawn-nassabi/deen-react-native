@@ -129,7 +129,12 @@
     "errorEmailInUse": "Akaun dengan e-mel ini sudah wujud. Cuba log masuk.",
     "errorWeakPassword": "Kata laluan mesti sekurang-kurangnya 6 aksara.",
     "errorPasswordMismatch": "Kata laluan tidak sepadan.",
-    "errorInvalidEmail": "Sila masukkan alamat e-mel yang sah."
+    "errorInvalidEmail": "Sila masukkan alamat e-mel yang sah.",
+    "orContinueWith": "atau",
+    "continueWithGoogle": "Teruskan dengan Google",
+    "continueWithApple": "Teruskan dengan Apple",
+    "socialComingSoonTitle": "Akan datang",
+    "socialComingSoonBody": "Log masuk dengan Google dan Apple akan tersedia tidak lama lagi. Buat masa ini, sila gunakan e-mel dan kata laluan anda."
   },
   "onboarding": {
     "tradition": {

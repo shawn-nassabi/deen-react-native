@@ -129,7 +129,12 @@
     "errorEmailInUse": "Ein Konto mit dieser E-Mail existiert bereits. Versuche dich anzumelden.",
     "errorWeakPassword": "Das Passwort muss mindestens 6 Zeichen lang sein.",
     "errorPasswordMismatch": "Passwörter stimmen nicht überein.",
-    "errorInvalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein."
+    "errorInvalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "orContinueWith": "oder",
+    "continueWithGoogle": "Weiter mit Google",
+    "continueWithApple": "Weiter mit Apple",
+    "socialComingSoonTitle": "Demnächst verfügbar",
+    "socialComingSoonBody": "Die Anmeldung mit Google und Apple ist bald verfügbar. Bitte verwende vorerst deine E-Mail-Adresse und dein Passwort."
   },
   "onboarding": {
     "tradition": {

@@ -18,6 +18,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ThemedView } from "@/components/themed-view";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { ThemedText } from "@/components/themed-text";
 import { useAuth } from "@/hooks/useAuth";
 import { Colors } from "@/constants/theme";
@@ -260,6 +261,8 @@ export default function SignUpScreen() {
                     <ThemedText style={styles.buttonText}>{t("auth.signUp")}</ThemedText>
                   )}
                 </TouchableOpacity>
+
+                <SocialSignInButtons disabled={busy} />
 
                 {/* Links row */}
                 <View style={styles.linksRow}>
