@@ -3,15 +3,26 @@
  */
 
 import { Ionicons } from "@expo/vector-icons";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import ReferencesHome from "@/components/references/ReferencesHome";
+import GlassSurface from "@/components/ui/GlassSurface";
+import { getTabBarClearance } from "@/components/navigation/tabBarMetrics";
+import {
+  addReferenceSearch,
+  clearReferenceHistory,
+  loadReferenceHistory,
+  type ReferenceSearchEntry,
+} from "@/utils/referenceHistory";
 import {
   StyleSheet,
+  Text,
   Platform,
   View,
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  ScrollView,
   TextInput,
   TouchableOpacity,
   type TextStyle,
@@ -20,6 +31,10 @@ import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { WebBackHomeButton } from "@/components/ui/WebBackHomeButton";
 import WebAppHeader from "@/components/ui/WebAppHeader";
 import { Colors } from "@/constants/theme";
+import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
+import { DeenType } from "@/constants/deenTheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { LinearGradient } from "expo-linear-gradient";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { searchReferences } from "@/utils/api";
 import { ERROR_MESSAGES } from "@/utils/constants";
@@ -46,6 +61,7 @@ export default function ReferencesScreen() {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const deen = useDeenTheme();
   const { isWeb, isDesktop, pagePadding, contentMaxWidth, readingMaxWidth } =
     useResponsiveLayout();
   const blurIntensity = Platform.OS === "android" ? 120 : 60;
@@ -63,22 +79,34 @@ export default function ReferencesScreen() {
     useState<(typeof WEB_RESULT_LIMITS)[number]>(10);
   const webInputRef = useRef<TextInput>(null);
 
-  const handleSearch = useCallback(async () => {
-    if (!query.trim()) return;
+  const [history, setHistory] = useState<ReferenceSearchEntry[]>([]);
 
-    console.log(`🔍 User searching: "${query.substring(0, 50)}..."`);
+  useEffect(() => {
+    loadReferenceHistory().then(setHistory);
+  }, []);
+
+  const handleSearch = useCallback(async (override?: string) => {
+    const q = (typeof override === "string" ? override : query).trim();
+    if (!q) return;
+
+    console.log(`🔍 User searching: "${q.substring(0, 50)}..."`);
 
     // Dismiss keyboard after search
     Keyboard.dismiss();
 
-    setSubmittedQuery(query);
+    setQuery(q);
+    setSubmittedQuery(q);
     setSearchPerformed(true);
     setIsLoading(true);
     setResults(null);
 
+    let resultCount: number | null = null;
     try {
-      const data = await searchReferences(query);
+      const data = await searchReferences(q);
       setResults(data.response);
+      resultCount =
+        (Array.isArray(data.response?.shia) ? data.response.shia.length : 0) +
+        (Array.isArray(data.response?.sunni) ? data.response.sunni.length : 0);
       console.log(`✅ Reference search completed successfully`);
     } catch (error) {
       console.error("❌ Reference search failed:", error);
@@ -88,7 +116,22 @@ export default function ReferencesScreen() {
     } finally {
       setIsLoading(false);
     }
+    setHistory(
+      await addReferenceSearch({ query: q, resultCount, searchedAt: Date.now() })
+    );
   }, [query]);
+
+  const handleClearHistory = useCallback(async () => {
+    await clearReferenceHistory();
+    setHistory([]);
+  }, []);
+
+  const handleBackToLibrary = useCallback(() => {
+    Keyboard.dismiss();
+    setSearchPerformed(false);
+    setResults(null);
+    setQuery("");
+  }, []);
 
   const handleGlobalTextInput = useCallback((text: string) => {
     setQuery((prev) => `${prev}${text}`);
@@ -203,7 +246,7 @@ export default function ReferencesScreen() {
                 accessibilityRole="button"
                 activeOpacity={0.78}
                 disabled={searchDisabled}
-                onPress={handleSearch}
+                onPress={() => handleSearch()}
                 style={[
                   styles.webSendButton,
                   {
@@ -337,82 +380,154 @@ export default function ReferencesScreen() {
     );
   }
 
+  const tabBarClearance = getTabBarClearance(insets.bottom);
+  const searchBar = (
+    <View style={styles.topSearch}>
+      <SearchInput
+        value={query}
+        onChange={setQuery}
+        onSubmit={handleSearch}
+        isLoading={isLoading}
+        focusRequest={inputFocusRequest}
+        placeholder={t("library.searchPlaceholder")}
+      />
+    </View>
+  );
+
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <PlatformBlurView
-        intensity={blurIntensity}
-        tint={colorScheme === "dark" ? "dark" : "light"}
-        style={[
-          styles.header,
-          {
-            borderBottomColor: colors.border,
-            paddingTop: headerPaddingTop,
-            backgroundColor: headerOverlayColor,
-          },
-        ]}
-        onLayout={({ nativeEvent }) =>
-          setHeaderHeight(nativeEvent.layout.height)
-        }
-      >
-        <View
-          style={[
-            styles.headerContent,
-            isDesktop && { maxWidth: contentMaxWidth, alignSelf: "center", width: "100%" },
-          ]}
-        >
+    <View style={[styles.container, { backgroundColor: deen.bg }]}>
+      <AtmosphereBackground variant="quiet" />
+      {/* Header: no slab; a clipped copy of the glow keeps it seamless while
+          content scrolls beneath, and a short fade softens the edge. */}
+      <View style={[styles.header, { paddingTop: headerPaddingTop }]} pointerEvents="box-none">
+        <View pointerEvents="none" style={styles.headerClip}>
+          <AtmosphereBackground variant="quiet" />
+        </View>
+        <LinearGradient
+          pointerEvents="none"
+          colors={[deen.bg + "D9", deen.bg + "00"]}
+          style={styles.headerFade}
+        />
+        <View style={styles.headerContent}>
           <View style={styles.headerLeft}>
-            <WebBackHomeButton />
-            <Image
-              source={require("@/assets/images/deen-logo-icon.png")}
-              style={styles.headerLogo}
-            />
-            <ThemedText type="subtitle" style={styles.headerTitle}>
-              {t("references.title")}
-            </ThemedText>
+            {searchPerformed ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t("library.backToLibrary")}
+                onPress={handleBackToLibrary}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                style={styles.backButton}
+              >
+                <Ionicons name="chevron-back" size={22} color={deen.accent} />
+                <Text style={[styles.backText, { color: deen.accent }]}>
+                  {t("library.backToLibrary")}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <>
+                <Image
+                  source={require("@/assets/images/deen-logo-icon.png")}
+                  style={[styles.headerLogo, { tintColor: deen.logo }]}
+                />
+                <Text style={[styles.brandText, { color: deen.logo }]}>deen</Text>
+              </>
+            )}
           </View>
         </View>
-      </PlatformBlurView>
+      </View>
 
-      {/* Main Content with KeyboardAvoidingView */}
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
-           behavior="padding"
+        behavior="padding"
         keyboardVerticalOffset={0}
       >
-        {/* Content */}
-        <View style={[styles.content, { paddingHorizontal: pagePadding }]}>
-          <ReferencesContainer
-            results={results}
-            isLoading={isLoading}
-            searchPerformed={searchPerformed}
-            submittedQuery={submittedQuery}
-            bottomPadding={bottomPadding}
-            topPadding={contentTopOffset}
-          />
-        </View>
-
-        {/* Input at bottom */}
-        <View
-          style={[
-            styles.inputContainer,
-            isDesktop && { maxWidth: readingMaxWidth, alignSelf: "center", width: "100%" },
-          ]}
-        >
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            onSubmit={handleSearch}
-            isLoading={isLoading}
-            focusRequest={inputFocusRequest}
-          />
-        </View>
+        {searchPerformed ? (
+          <View style={styles.resultsWrap}>
+            <View style={{ paddingTop: headerPaddingTop + 52 }}>{searchBar}</View>
+            <View style={[styles.content, { paddingHorizontal: pagePadding }]}>
+              <ReferencesContainer
+                results={results}
+                isLoading={isLoading}
+                searchPerformed={searchPerformed}
+                submittedQuery={submittedQuery}
+                bottomPadding={tabBarClearance}
+                topPadding={8}
+              />
+            </View>
+          </View>
+        ) : (
+          <ScrollView
+            contentContainerStyle={{
+              paddingTop: headerPaddingTop + 60,
+              paddingBottom: tabBarClearance,
+              paddingHorizontal: 20,
+            }}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={[styles.libraryTitle, { color: deen.heading }]} accessibilityRole="header">{t("library.title")}</Text>
+            <Text style={[styles.librarySubtitle, { color: deen.textSecondary }]}>{t("library.subtitle")}</Text>
+            <View style={styles.librarySearch}>{searchBar}</View>
+            <ReferencesHome
+              history={history}
+              onSearch={handleSearch}
+              onClearHistory={handleClearHistory}
+            />
+          </ScrollView>
+        )}
       </KeyboardAvoidingView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  topSearch: {
+    paddingHorizontal: 8,
+  },
+  resultsWrap: {
+    flex: 1,
+  },
+  librarySearch: {
+    marginHorizontal: -12,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  libraryTitle: {
+    ...DeenType.display,
+    fontSize: 28,
+    lineHeight: 33,
+  },
+  librarySubtitle: {
+    ...DeenType.body,
+    fontSize: 15,
+    marginTop: 4,
+  },
+  brandText: {
+    fontSize: 21,
+    fontWeight: "500",
+    letterSpacing: -0.3,
+  },
+  headerClip: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: "hidden",
+  },
+  headerFade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: -20,
+    height: 20,
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+  },
+  backText: {
+    fontSize: 17,
+    fontWeight: "600",
+  },
   container: {
     flex: 1,
   },

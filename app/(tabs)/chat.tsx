@@ -11,13 +11,18 @@ import {
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  LayoutAnimation,
   Modal,
   Platform,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
+import { setStatusBarStyle } from "expo-status-bar";
+import { useFocusEffect } from "expo-router";
 
 import ChatEmptyState from "@/components/chat/ChatEmptyState";
 import ChatHistoryDrawer from "@/components/chat/ChatHistoryDrawer";
@@ -26,9 +31,12 @@ import ChatMessage from "@/components/chat/ChatMessage";
 import ChatWebScreen from "@/components/chat/ChatWebScreen";
 import ElaborationModal from "@/components/hikmah/ElaborationModal";
 import { ThemedText } from "@/components/themed-text";
-import LoadingIndicator from "@/components/ui/LoadingIndicator";
-import PlatformBlurView from "@/components/ui/PlatformBlurView";
+import ThinkingIndicator from "@/components/chat/ThinkingIndicator";
+import ChatWelcome from "@/components/chat/ChatWelcome";
+import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { WebBackHomeButton } from "@/components/ui/WebBackHomeButton";
+import { getTabBarClearance } from "@/components/navigation/tabBarMetrics";
 import { Colors } from "@/constants/theme";
 import { useChatController } from "@/hooks/useChatController";
 import { useAuth } from "@/hooks/useAuth";
@@ -41,7 +49,8 @@ import { CHAT_LANGUAGES } from "@/utils/chatLanguage";
 // Estimated input container height for padding calculations
 const INPUT_CONTAINER_HEIGHT = 70;
 const HEADER_HORIZONTAL_PADDING = 20;
-const HEADER_BOTTOM_PADDING = 12;
+const HEADER_BOTTOM_PADDING = 14;
+const HEADER_HEIGHT = 40;
 const HEADER_ACTION_HIT_SLOP = { top: 12, right: 12, bottom: 12, left: 12 };
 
 export default function ChatScreen() {
@@ -50,9 +59,7 @@ export default function ChatScreen() {
   const colors = Colors[colorScheme];
   const { isWeb, isDesktop, pagePadding, contentMaxWidth, readingMaxWidth } =
     useResponsiveLayout();
-  const blurIntensity = Platform.OS === "android" ? 120 : 60;
-  const headerOverlayColor =
-    colorScheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.65)";
+  const deen = useDeenTheme();
 
   const { status: authStatus } = useAuth();
   const isAuthenticated = authStatus === "signedIn";
@@ -87,29 +94,61 @@ export default function ChatScreen() {
     statusMessage,
   } = useChatController();
 
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle(deen.statusBar);
+      return () => setStatusBarStyle("auto");
+    }, [deen.statusBar])
+  );
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isElaborationModalVisible, setIsElaborationModalVisible] =
     useState(false);
   const flatListRef = useRef<FlatList<Message>>(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  // How much of the screen the keyboard covers, measured from where it starts.
+  const [keyboardInset, setKeyboardInset] = useState(0);
+  // The mobile tab bar floats over the bottom of the screen, so the input sits
+  // above it. While typing, the keyboard covers the tab bar and the input only
+  // needs a small gap above the keyboard.
+  const tabBarClearance = isWeb ? 0 : getTabBarClearance(insets.bottom, 8);
+  const inputBottomGap = isKeyboardVisible ? 0 : tabBarClearance;
 
-  const headerPaddingTop = Math.max(
-    insets.top + 12,
-    Platform.OS === "ios" ? 64 : 32
-  );
-  const messagesPaddingTop = headerPaddingTop + 56;
+  const headerPaddingTop = insets.top + 4;
+  const messagesPaddingTop = headerPaddingTop + HEADER_HEIGHT + 8;
 
   useEffect(() => {
     const showEvent =
       Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
 
-    const showSub = Keyboard.addListener(showEvent, () => {
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      // Move the composer in step with the keyboard (KeyboardAvoidingView
+      // animates the same frame), so nothing jumps.
+      LayoutAnimation.configureNext(
+        LayoutAnimation.create(e.duration || 250, LayoutAnimation.Types.keyboard, "opacity")
+      );
+      setIsKeyboardVisible(true);
+      setKeyboardInset(
+        Math.max(0, Dimensions.get("window").height - e.endCoordinates.screenY)
+      );
       setTimeout(() => {
         flatListRef.current?.scrollToEnd({ animated: true });
       }, 100);
     });
+    const hideSub = Keyboard.addListener(hideEvent, (e) => {
+      LayoutAnimation.configureNext(
+        LayoutAnimation.create(e.duration || 250, LayoutAnimation.Types.keyboard, "opacity")
+      );
+      setIsKeyboardVisible(false);
+      setKeyboardInset(0);
+    });
 
     return () => {
       showSub.remove();
+      hideSub.remove();
     };
   }, []);
 
@@ -179,15 +218,29 @@ export default function ChatScreen() {
     ]
   );
 
-  const bottomPadding = INPUT_CONTAINER_HEIGHT + insets.bottom + 16;
+  // The list already ends where the composer begins (they are stacked), so
+  // it only needs a little breathing room of its own.
+  const bottomPadding = 20;
   const screenHeight = Dimensions.get("window").height;
   const emptyStateHeight = Math.max(
     0,
-    screenHeight - messagesPaddingTop - bottomPadding - INPUT_CONTAINER_HEIGHT
+    screenHeight - messagesPaddingTop - bottomPadding - INPUT_CONTAINER_HEIGHT - inputBottomGap
   );
 
   const emptyComponent = useMemo(() => {
     if (isLoading && messages.length === 0) return null;
+
+    if (!isWeb) {
+      return (
+        <ChatWelcome
+          showSuggestions={showSuggestions}
+          onQuestionClick={handleSuggestedQuestion}
+          showLanguageSelector={canSelectLanguage}
+          selectedLanguageLabel={selectedLanguageLabel}
+          onPressLanguageSelector={handleOpenLanguagePicker}
+        />
+      );
+    }
 
     return (
       <ChatEmptyState
@@ -224,6 +277,7 @@ export default function ChatScreen() {
     handleSuggestedQuestion,
     isLanguageModalVisible,
     isLoading,
+    isWeb,
     messages.length,
     selectedLanguage,
     selectedLanguageLabel,
@@ -244,20 +298,10 @@ export default function ChatScreen() {
           },
         ]}
       >
-        <View
-          style={[
-            styles.loadingBox,
-            {
-              backgroundColor: colors.panel,
-              borderColor: colors.border,
-            },
-          ]}
-        >
-          <LoadingIndicator message={statusMessage} />
-        </View>
+        <ThinkingIndicator message={statusMessage} />
       </View>
     );
-  }, [colors.border, colors.panel, isDesktop, isLoading, readingMaxWidth, statusMessage]);
+  }, [isDesktop, isLoading, readingMaxWidth, statusMessage]);
 
   const askDeenFab = hasSelection ? (
     <TouchableOpacity
@@ -268,7 +312,7 @@ export default function ChatScreen() {
         {
           backgroundColor: colors.panel,
           borderColor: colors.primary,
-          bottom: INPUT_CONTAINER_HEIGHT + insets.bottom + 12,
+          bottom: INPUT_CONTAINER_HEIGHT + inputBottomGap + 12,
           shadowColor: colors.primary,
         },
       ]}
@@ -337,7 +381,7 @@ export default function ChatScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: deen.bg }]}>
       <Modal
         transparent
         animationType="fade"
@@ -396,48 +440,67 @@ export default function ChatScreen() {
         </View>
       </Modal>
 
-      <PlatformBlurView
-        intensity={blurIntensity}
-        tint={colorScheme === "dark" ? "dark" : "light"}
-        style={[
-          styles.header,
-          {
-            backgroundColor: headerOverlayColor,
-            borderBottomColor: colors.border,
-            paddingTop: headerPaddingTop,
-          },
-        ]}
-      >
+      <AtmosphereBackground variant="quiet" />
+
+      {/* Header: no slab or divider; the list fades out beneath it. */}
+      <View style={[styles.header, { paddingTop: insets.top + 4 }]} pointerEvents="box-none">
+        {/* The same glow, clipped to the header, so scrolled text slides under
+            an opaque but seamless top; a short fade softens the edge below. */}
+        <View pointerEvents="none" style={styles.headerClip}>
+          <AtmosphereBackground variant="quiet" />
+        </View>
+        <LinearGradient
+          pointerEvents="none"
+          colors={[deen.bg + "D9", deen.bg + "00"]}
+          style={styles.headerFade}
+        />
         <View
           style={[
             styles.headerContent,
             isDesktop && { alignSelf: "center", maxWidth: readingMaxWidth },
           ]}
         >
-          <View style={styles.headerLeft}>
+          <View style={styles.headerSide}>
             <WebBackHomeButton />
             <TouchableOpacity
               hitSlop={HEADER_ACTION_HIT_SLOP}
               onPress={() => setIsDrawerOpen((prev) => !prev)}
-              activeOpacity={0.7}
+              activeOpacity={0.6}
+              accessibilityRole="button"
+              accessibilityLabel="Chat history"
             >
-              <Ionicons name="menu" size={22} color={colors.text} />
+              <Ionicons name="menu" size={22} color={deen.text} />
             </TouchableOpacity>
+          </View>
+          <View style={styles.headerCenter} accessibilityRole="header">
             <Image
               source={require("@/assets/images/deen-logo-icon.png")}
-              style={styles.headerLogo}
+              style={[styles.headerLogo, { tintColor: deen.logo }]}
             />
-            <ThemedText type="subtitle" style={styles.headerTitle}>
-              {t("chat.title")}
-            </ThemedText>
+            <Text style={[styles.headerTitle, { color: deen.text }]}>Chat</Text>
+          </View>
+          <View style={[styles.headerSide, styles.headerSideRight]}>
+            <TouchableOpacity
+              hitSlop={HEADER_ACTION_HIT_SLOP}
+              onPress={handleNewChat}
+              disabled={isNewChatLoading || messages.length === 0}
+              activeOpacity={0.6}
+              accessibilityRole="button"
+              accessibilityLabel="New conversation"
+              style={{ opacity: messages.length === 0 ? 0.35 : 1 }}
+            >
+              <Ionicons name="create-outline" size={21} color={deen.text} />
+            </TouchableOpacity>
           </View>
         </View>
-
-      </PlatformBlurView>
+      </View>
 
       <KeyboardAvoidingView
-        style={styles.keyboardAvoid}
-           behavior="padding"
+        style={[
+          styles.keyboardAvoid,
+          Platform.OS === "ios" && { paddingBottom: keyboardInset },
+        ]}
+        behavior={Platform.OS === "ios" ? undefined : "padding"}
         keyboardVerticalOffset={0}
       >
         <FlatList
@@ -453,6 +516,8 @@ export default function ChatScreen() {
             },
           ]}
           ListEmptyComponent={emptyComponent}
+          // The empty welcome screen stays still; scrolling starts with messages.
+          scrollEnabled={messages.length > 0}
           ListFooterComponent={renderFooter}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -462,6 +527,7 @@ export default function ChatScreen() {
         <View
           style={[
             styles.inputContainer,
+            inputBottomGap > 0 && { paddingBottom: inputBottomGap },
             isDesktop && {
               alignSelf: "center",
               maxWidth: readingMaxWidth,
@@ -482,15 +548,23 @@ export default function ChatScreen() {
       {askDeenFab}
       {elaborationModal}
 
-      <ChatHistoryDrawer
-        visible={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        onSelectChat={handleDrawerSelectChat}
-        onNewChat={handleNewChat}
-        activeSessionId={sessionId}
-        isAuthenticated={isAuthenticated}
-        isLoadingChat={isLoading}
-      />
+      {/* Above the floating header (zIndex 10) so the drawer covers it. */}
+      <View
+        style={styles.drawerLayer}
+        pointerEvents="box-none"
+        accessibilityElementsHidden={!isDrawerOpen}
+        importantForAccessibility={isDrawerOpen ? "auto" : "no-hide-descendants"}
+      >
+        <ChatHistoryDrawer
+          visible={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          onSelectChat={handleDrawerSelectChat}
+          onNewChat={handleNewChat}
+          activeSessionId={sessionId}
+          isAuthenticated={isAuthenticated}
+          isLoadingChat={isLoading}
+        />
+      </View>
     </View>
   );
 }
@@ -523,9 +597,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    borderBottomWidth: 1,
     left: 0,
-    overflow: "hidden",
     paddingBottom: HEADER_BOTTOM_PADDING,
     paddingHorizontal: HEADER_HORIZONTAL_PADDING,
     position: "absolute",
@@ -533,23 +605,51 @@ const styles = StyleSheet.create({
     top: 0,
     zIndex: 10,
   },
+  drawerLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 20,
+  },
+  headerClip: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: "hidden",
+  },
+  headerFade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: -24,
+    height: 24,
+  },
   headerContent: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
+    height: HEADER_HEIGHT,
     width: "100%",
   },
-  headerLeft: {
+  headerSide: {
     alignItems: "center",
     flexDirection: "row",
     gap: 10,
+    width: 64,
+  },
+  headerSideRight: {
+    justifyContent: "flex-end",
+  },
+  headerCenter: {
+    alignItems: "center",
+    flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
   },
   headerLogo: {
-    height: 28,
-    width: 28,
+    height: 22,
+    width: 22,
   },
   headerTitle: {
     fontSize: 17,
+    fontWeight: "600",
+    letterSpacing: -0.3,
   },
   inputContainer: {
     borderTopWidth: 0,
@@ -565,7 +665,7 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     paddingBottom: 16,
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
   },
   messageRail: {
     alignSelf: "center",

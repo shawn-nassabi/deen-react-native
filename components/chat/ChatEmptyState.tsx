@@ -49,11 +49,12 @@ function ChatEmptyState({
   const { isDesktop, readingMaxWidth } = useResponsiveLayout();
   const verticalOffset = useMemo(() => {
     if (!minHeight || minHeight <= 0) {
-      return 64;
+      return 24;
     }
 
-    const derivedOffset = minHeight * 0.12;
-    return Math.max(48, Math.min(derivedOffset, 120));
+    // Keep the empty state compact so it fits without scrolling.
+    const derivedOffset = minHeight * 0.04;
+    return Math.max(8, Math.min(derivedOffset, 40));
   }, [minHeight]);
 
   return (
@@ -173,15 +174,15 @@ const styles = StyleSheet.create({
   emptyContainer: {
     alignItems: "center",
     flex: 1,
-    gap: 16,
-    paddingBottom: 32,
+    gap: 12,
+    paddingBottom: 8,
     paddingHorizontal: 24,
   },
   emptyLogo: {
-    height: 64,
-    marginBottom: 8,
+    height: 48,
+    marginBottom: 0,
     opacity: 0.8,
-    width: 64,
+    width: 48,
   },
   emptyTitle: {
     marginBottom: 4,
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
   emptySubtitle: {
     fontSize: 15,
     lineHeight: 22,
-    marginBottom: 16,
+    marginBottom: 4,
     textAlign: "center",
   },
   languagePill: {

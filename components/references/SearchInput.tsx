@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "@/constants/theme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTranslation } from "react-i18next";
 
@@ -48,7 +48,14 @@ export default function SearchInput({
   focusRequest = 0,
 }: SearchInputProps) {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const deen = useDeenTheme();
+  const colors = {
+    text: deen.text,
+    textSecondary: deen.textMuted,
+    panel2: deen.surfaceRaised,
+    primary: deen.accent,
+    muted: deen.textMuted,
+  };
   const { t } = useTranslation();
   const resolvedPlaceholder = placeholder ?? t("references.placeholder");
   const inputRef = useRef<TextInput>(null);
@@ -85,14 +92,8 @@ export default function SearchInput({
         style={[
           styles.blurContainer,
           {
-            borderColor:
-              colorScheme === "dark"
-                ? "rgba(255, 255, 255, 0.15)"
-                : "rgba(0, 0, 0, 0.1)",
-            backgroundColor:
-              colorScheme === "dark"
-                ? "rgba(30, 30, 30, 0.8)"
-                : "rgba(255, 255, 255, 0.8)",
+            borderColor: deen.borderStrong,
+            backgroundColor: deen.composer,
           },
         ]}
       >
@@ -131,7 +132,7 @@ export default function SearchInput({
           <Ionicons
             name="search"
             size={18}
-            color={isDisabled ? colors.muted : "#fff"}
+            color={isDisabled ? colors.muted : deen.accentText}
           />
         </TouchableOpacity>
       </PlatformBlurView>
@@ -151,9 +152,9 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 8,
     paddingVertical: 8,
-    borderRadius: 24,
+    borderRadius: 22,
     overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     ...Platform.select({
       ios: {
         shadowColor: "#000",
@@ -177,9 +178,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   submitButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,

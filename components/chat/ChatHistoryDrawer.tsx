@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
-import { Colors } from "@/constants/theme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import {
@@ -84,7 +84,17 @@ export default function ChatHistoryDrawer({
 }: Props) {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const deen = useDeenTheme();
+  // Deen palette mapped onto the names this drawer already uses.
+  const colors = {
+    primary: deen.accent,
+    border: deen.border,
+    text: deen.text,
+    muted: deen.textMuted,
+    textSecondary: deen.textSecondary,
+    panel: deen.bg,
+    panel2: deen.surfaceRaised,
+  };
   const insets = useSafeAreaInsets();
   const { isRTL } = useLanguagePreference();
 
@@ -179,8 +189,8 @@ export default function ChatHistoryDrawer({
           style={[
             styles.chatItem,
             {
-              backgroundColor: isActive ? colors.primary + "22" : "transparent",
-              borderColor: isActive ? colors.primary + "55" : colors.border,
+              backgroundColor: isActive ? colors.primary + "14" : "transparent",
+              borderColor: isActive ? colors.primary + "40" : "transparent",
             },
           ]}
         >
@@ -329,7 +339,7 @@ export default function ChatHistoryDrawer({
           tint={colorScheme === "dark" ? "dark" : "light"}
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: drawerBackground + "e8" },
+            { backgroundColor: drawerBackground + "F2" },
           ]}
         />
 

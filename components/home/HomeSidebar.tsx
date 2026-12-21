@@ -35,7 +35,9 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import DeenWordmark from "@/components/home/DeenWordmark";
 import PressableScale from "@/components/ui/PressableScale";
-import { HomeColors, HomeRadii } from "@/constants/homeDesign";
+import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
+import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import type { LearningProgress } from "@/hooks/useLearningProgress";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchSavedChats, type SavedChatListItem } from "@/utils/api";
@@ -100,7 +102,9 @@ export default function HomeSidebar({
   const { status: authStatus } = useAuth();
   const isSignedIn = authStatus === "signedIn";
 
-  const drawerWidth = Math.min(Math.round(width * 0.75), MAX_DRAWER_WIDTH);
+  const theme = useDeenTheme();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const drawerWidth = Math.min(Math.round(width * 0.8), MAX_DRAWER_WIDTH);
 
   const [mounted, setMounted] = useState(visible);
   const [query, setQuery] = useState("");
@@ -244,20 +248,18 @@ export default function HomeSidebar({
           onAccessibilityEscape={onClose}
           accessibilityLabel="Menu"
         >
+          <AtmosphereBackground variant="quiet" />
           <ScrollView
             contentContainerStyle={[
               styles.content,
-              {
-                paddingTop: insets.top + 6,
-                paddingBottom: insets.bottom + 28,
-              },
+              { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 28 },
             ]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
             {/* Header */}
             <View style={styles.header}>
-              <DeenWordmark size={40} />
+              <DeenWordmark size={34} color={theme.logo} />
               <PressableScale
                 ref={closeButtonRef}
                 onPress={onClose}
@@ -267,18 +269,20 @@ export default function HomeSidebar({
                 accessibilityRole="button"
                 accessibilityLabel="Close menu"
               >
-                <Ionicons name="menu" size={30} color={HomeColors.menuIcon} />
+                <Ionicons name="close" size={24} color={theme.textSecondary} />
               </PressableScale>
             </View>
 
             {/* Chat search */}
             <View style={styles.search}>
-              <Ionicons name="search" size={19} color={HomeColors.inkSoft} />
+              <Ionicons name="search" size={17} color={theme.textMuted} />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search chats..."
-                placeholderTextColor={HomeColors.muted}
+                placeholder="Search chats"
+                placeholderTextColor={theme.textMuted}
+                selectionColor={theme.accent}
+                keyboardAppearance={theme.scheme}
                 style={styles.searchInput}
                 returnKeyType="search"
                 autoCorrect={false}
@@ -293,90 +297,84 @@ export default function HomeSidebar({
                   accessibilityRole="button"
                   accessibilityLabel="Clear search"
                 >
-                  <Ionicons name="close-circle" size={20} color={HomeColors.muted} />
+                  <Ionicons name="close-circle" size={18} color={theme.textMuted} />
                 </PressableScale>
               )}
             </View>
 
-            {/* Support Deen */}
-            <PressableScale
-              onPress={handleSupport}
-              style={styles.supportButton}
-              accessibilityRole="button"
-              accessibilityLabel="Support Deen"
-              accessibilityHint="Opens the donation page"
-            >
-              <Ionicons name="heart-outline" size={22} color={HomeColors.green} />
-              <Text style={styles.supportText}>Support Deen</Text>
-            </PressableScale>
-
-            {/* Saved Books — no saved-books feature exists yet */}
-            <PressableScale
-              onPress={() => setSavedBooksNote(true)}
-              style={[styles.card, styles.savedCard]}
-              scaleTo={0.98}
-              accessibilityRole="button"
-              accessibilityLabel="Saved Books, coming soon"
-              accessibilityState={{ disabled: true }}
-            >
-              <View style={styles.savedRow}>
-                <View style={[styles.iconChip, styles.savedChip]}>
-                  <Ionicons name="bookmark-outline" size={20} color={HomeColors.green} />
+            {/* Hikmah progress, Saved Books and Support as one quiet group */}
+            <View style={styles.group}>
+              <PressableScale
+                onPress={handleHikmah}
+                style={styles.row}
+                scaleTo={0.98}
+                accessibilityRole="button"
+                accessibilityLabel={`Hikmah Tree. ${getLearningLine(learning)}`}
+                accessibilityHint="Resumes your learning"
+              >
+                <Ionicons name="leaf-outline" size={19} color={theme.accent} />
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>Hikmah Tree</Text>
+                  <Text style={styles.rowMeta}>{getLearningLine(learning)}</Text>
+                  {learningReady && percent > 0 && (
+                    <View
+                      style={styles.track}
+                      accessibilityRole="progressbar"
+                      accessibilityValue={{ min: 0, max: 100, now: percent }}
+                    >
+                      <View style={[styles.fill, { width: `${percent}%` }]} />
+                    </View>
+                  )}
                 </View>
-                <View style={styles.cardText}>
-                  <Text style={styles.cardTitle}>Saved Books</Text>
-                  <Text style={styles.cardSubtitle}>
-                    Quick access to your saved references
+                <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+              </PressableScale>
+
+              <View style={styles.divider} />
+
+              {/* Saved Books: no saved-books feature exists yet */}
+              <PressableScale
+                onPress={() => setSavedBooksNote(true)}
+                style={styles.row}
+                scaleTo={0.98}
+                accessibilityRole="button"
+                accessibilityLabel="Saved Books, coming soon"
+                accessibilityState={{ disabled: true }}
+              >
+                <Ionicons name="bookmark-outline" size={19} color={theme.textSecondary} />
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>Saved Books</Text>
+                  <Text style={styles.rowMeta} accessibilityLiveRegion="polite">
+                    {savedBooksNote ? "Saving books is coming soon." : "Your saved references"}
                   </Text>
                 </View>
                 <View style={styles.soonPill}>
                   <Text style={styles.soonText}>Soon</Text>
                 </View>
-              </View>
-              {savedBooksNote && (
-                <Text style={styles.inlineNote} accessibilityLiveRegion="polite">
-                  Saving books is coming soon.
-                </Text>
-              )}
-            </PressableScale>
+              </PressableScale>
 
-            {/* Hikmah Tree progress */}
-            <PressableScale
-              onPress={handleHikmah}
-              style={styles.card}
-              scaleTo={0.98}
-              accessibilityRole="button"
-              accessibilityLabel={`Hikmah Tree. ${getLearningLine(learning)}`}
-              accessibilityHint="Resumes your learning"
-            >
-              <View style={styles.hikmahHeader}>
-                <View style={styles.iconChip}>
-                  <Ionicons name="leaf-outline" size={20} color={HomeColors.green} />
-                </View>
-                <View style={styles.cardText}>
-                  <Text style={styles.cardTitle}>Hikmah Tree</Text>
-                  <Text style={styles.cardSubtitle}>
-                    Resume your learning journey
-                  </Text>
-                </View>
-              </View>
-              <Text style={styles.levelText}>{getLearningLine(learning)}</Text>
-              <View
-                style={styles.track}
-                accessibilityRole="progressbar"
-                accessibilityValue={{ min: 0, max: 100, now: percent }}
+              <View style={styles.divider} />
+
+              <PressableScale
+                onPress={handleSupport}
+                style={styles.row}
+                scaleTo={0.98}
+                accessibilityRole="button"
+                accessibilityLabel="Support Deen"
+                accessibilityHint="Opens the donation page"
               >
-                <View style={[styles.fill, { width: `${percent}%` }]} />
-              </View>
-            </PressableScale>
+                <Ionicons name="heart-outline" size={19} color={theme.textSecondary} />
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>Support Deen</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+              </PressableScale>
+            </View>
 
             {/* Past chats */}
-            <View style={styles.card}>
-              <Text style={styles.pastTitle} accessibilityRole="header">
-                Past Chats
-              </Text>
-              {renderChats()}
-            </View>
+            <Text style={styles.sectionLabel} accessibilityRole="header">
+              Recent chats
+            </Text>
+            <View>{renderChats()}</View>
           </ScrollView>
         </Animated.View>
       </View>
@@ -385,16 +383,12 @@ export default function HomeSidebar({
 
   function renderChats() {
     if (!isSignedIn) {
-      return (
-        <Text style={styles.stateText}>
-          Sign in to see your past chats.
-        </Text>
-      );
+      return <Text style={styles.stateText}>Sign in to see your past chats.</Text>;
     }
     if (chats.kind === "loading" || chats.kind === "idle") {
       return (
         <View style={styles.stateRow}>
-          <ActivityIndicator color={HomeColors.green} />
+          <ActivityIndicator color={theme.accent} />
           <Text style={styles.stateText}>Loading chats…</Text>
         </View>
       );
@@ -418,216 +412,141 @@ export default function HomeSidebar({
       return <Text style={styles.stateText}>No chats yet. Ask Deen a question to start one.</Text>;
     }
     if (filteredChats.length === 0) {
-      return (
-        <Text style={styles.stateText}>No chats match “{trimmedQuery}”</Text>
-      );
+      return <Text style={styles.stateText}>No chats match “{trimmedQuery}”</Text>;
     }
-    return filteredChats.map((item, index) => {
+    return filteredChats.map((item) => {
       const title = item.title?.trim() || "Untitled chat";
       const dateLabel = formatChatDate(item.last_message_at || item.updated_at);
       return (
-        <View key={item.session_id}>
-          {index > 0 && <View style={styles.divider} />}
-          <PressableScale
-            onPress={() => handleOpenChat(item.session_id)}
-            style={styles.chatRow}
-            scaleTo={0.97}
-            accessibilityRole="button"
-            accessibilityLabel={`${title}, ${dateLabel}`}
-            accessibilityHint="Opens this chat"
-          >
-            <View style={styles.chatChip}>
-              <Ionicons
-                name="chatbubble-outline"
-                size={20}
-                color={HomeColors.green}
-              />
-            </View>
-            <View style={styles.chatText}>
-              <Text style={styles.chatTitle} numberOfLines={1}>
-                {title}
-              </Text>
-              {!!dateLabel && <Text style={styles.chatDate}>{dateLabel}</Text>}
-            </View>
-            <Ionicons name="arrow-forward" size={18} color={HomeColors.green} />
-          </PressableScale>
-        </View>
+        <PressableScale
+          key={item.session_id}
+          onPress={() => handleOpenChat(item.session_id)}
+          style={styles.chatRow}
+          scaleTo={0.98}
+          accessibilityRole="button"
+          accessibilityLabel={`${title}, ${dateLabel}`}
+          accessibilityHint="Opens this chat"
+        >
+          <Text style={styles.chatTitle} numberOfLines={1}>
+            {title}
+          </Text>
+          {!!dateLabel && <Text style={styles.chatDate}>{dateLabel}</Text>}
+        </PressableScale>
       );
     });
   }
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  backdrop: { backgroundColor: HomeColors.backdrop },
-  panel: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: HomeColors.page,
-    shadowColor: "#000",
-    shadowOffset: { width: 4, height: 0 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 12,
-  },
-  content: { paddingHorizontal: 16, gap: 14 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingLeft: 2,
-    marginBottom: 14,
-  },
-  closeButton: {
-    width: 48,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 24,
-    marginRight: -6,
-  },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: 44,
-    borderRadius: HomeRadii.chip,
-    borderWidth: 1,
-    borderColor: HomeColors.border,
-    backgroundColor: HomeColors.page,
-    paddingLeft: 14,
-    paddingRight: 4,
-    gap: 10,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: HomeColors.ink,
-    paddingVertical: 10,
-  },
-  clearButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-  },
-  supportButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: HomeColors.border,
-    backgroundColor: HomeColors.page,
-  },
-  supportText: { fontSize: 16, fontWeight: "700", color: HomeColors.green },
-  card: {
-    backgroundColor: HomeColors.card,
-    borderWidth: 1,
-    borderColor: HomeColors.border,
-    borderRadius: HomeRadii.card,
-    padding: 14,
-  },
-  savedCard: {
-    backgroundColor: HomeColors.mint,
-    borderColor: HomeColors.mintStrong,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  savedRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  iconChip: {
-    width: 40,
-    height: 40,
-    borderRadius: HomeRadii.chip,
-    backgroundColor: HomeColors.mint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  savedChip: { backgroundColor: "rgba(255,255,255,0.65)" },
-  cardText: { flex: 1, minWidth: 0 },
-  cardTitle: { fontSize: 16, fontWeight: "600", color: HomeColors.ink },
-  cardSubtitle: {
-    fontSize: 13,
-    lineHeight: 17,
-    color: HomeColors.muted,
-    marginTop: 1,
-  },
-  soonPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: HomeRadii.pill,
-    backgroundColor: HomeColors.mintStrong,
-  },
-  soonText: { fontSize: 13, fontWeight: "700", color: HomeColors.greenDeep },
-  inlineNote: {
-    marginTop: 10,
-    fontSize: 14,
-    color: HomeColors.greenDeep,
-  },
-  hikmahHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
-  levelText: {
-    marginTop: 12,
-    fontSize: 14,
-    fontWeight: "700",
-    color: HomeColors.green,
-  },
-  track: {
-    marginTop: 8,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: HomeColors.mint,
-    overflow: "hidden",
-  },
-  fill: { height: "100%", borderRadius: 4, backgroundColor: HomeColors.green },
-  pastTitle: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: HomeColors.ink,
-    marginBottom: 8,
-  },
-  divider: { height: 1, backgroundColor: HomeColors.divider, marginLeft: 0 },
-  chatRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    minHeight: 58,
-    paddingVertical: 7,
-    paddingLeft: 6,
-    borderRadius: 12,
-  },
-  chatChip: {
-    width: 38,
-    height: 38,
-    borderRadius: HomeRadii.chip,
-    backgroundColor: HomeColors.mint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chatText: { flex: 1, minWidth: 0 },
-  chatTitle: { fontSize: 15, fontWeight: "600", color: HomeColors.ink },
-  chatDate: { fontSize: 13, color: HomeColors.muted, marginTop: 2 },
-  stateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
-  stateText: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: HomeColors.inkSoft,
-    paddingVertical: 8,
-  },
-  retryButton: {
-    alignSelf: "flex-start",
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    borderRadius: HomeRadii.pill,
-    backgroundColor: HomeColors.mint,
-    marginTop: 4,
-  },
-  retryText: { fontSize: 15, fontWeight: "700", color: HomeColors.greenDeep },
-});
+function makeStyles(t: DeenTheme) {
+  return StyleSheet.create({
+    root: { flex: 1 },
+    backdrop: { backgroundColor: t.scheme === "dark" ? "rgba(0,0,0,0.55)" : "rgba(6,30,22,0.28)" },
+    panel: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 0,
+      overflow: "hidden",
+      backgroundColor: t.bg,
+      borderRightWidth: StyleSheet.hairlineWidth,
+      borderRightColor: t.border,
+      shadowColor: "#000",
+      shadowOffset: { width: 6, height: 0 },
+      shadowOpacity: 0.3,
+      shadowRadius: 20,
+      elevation: 12,
+    },
+    content: { paddingHorizontal: 18, gap: 14 },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 6,
+    },
+    closeButton: {
+      width: 40,
+      height: 40,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 20,
+      marginRight: -8,
+    },
+    search: {
+      flexDirection: "row",
+      alignItems: "center",
+      minHeight: 42,
+      borderRadius: 14,
+      backgroundColor: t.surfaceRaised,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: t.border,
+      paddingLeft: 12,
+      paddingRight: 4,
+      gap: 8,
+    },
+    searchInput: { flex: 1, ...T.body, fontSize: 15, color: t.text, paddingVertical: 9 },
+    clearButton: {
+      width: 36,
+      height: 36,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 18,
+    },
+    group: {
+      borderRadius: R.card - 2,
+      backgroundColor: t.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: t.border,
+      overflow: "hidden",
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 13,
+    },
+    rowText: { flex: 1, minWidth: 0 },
+    rowTitle: { ...T.bodyMedium, color: t.text },
+    rowMeta: { ...T.meta, fontSize: 13, color: t.textMuted, marginTop: 2 },
+    divider: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: t.border,
+      marginLeft: 45,
+    },
+    track: {
+      marginTop: 8,
+      height: 3,
+      borderRadius: 2,
+      backgroundColor: t.surfaceRaised,
+      overflow: "hidden",
+    },
+    fill: { height: "100%", borderRadius: 2, backgroundColor: t.accent },
+    soonPill: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: R.pill,
+      backgroundColor: t.surfaceRaised,
+    },
+    soonText: { fontSize: 12, fontWeight: "500", color: t.textMuted },
+    sectionLabel: { ...T.meta, fontWeight: "600", color: t.textSecondary, marginTop: 10, marginBottom: -4 },
+    chatRow: {
+      paddingVertical: 10,
+      paddingHorizontal: 2,
+      borderRadius: 10,
+    },
+    chatTitle: { ...T.body, fontSize: 15, color: t.text },
+    chatDate: { ...T.meta, fontSize: 12.5, color: t.textMuted, marginTop: 2 },
+    stateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
+    stateText: { ...T.body, fontSize: 14.5, lineHeight: 20, color: t.textSecondary, paddingVertical: 8 },
+    retryButton: {
+      alignSelf: "flex-start",
+      minHeight: 40,
+      justifyContent: "center",
+      paddingHorizontal: 16,
+      borderRadius: R.pill,
+      backgroundColor: t.accentSoft,
+      marginTop: 4,
+    },
+    retryText: { ...T.label, fontSize: 14, color: t.accent },
+  });
+}

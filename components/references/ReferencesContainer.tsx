@@ -5,7 +5,7 @@
  */
 
 import { ThemedText } from "@/components/themed-text";
-import { Colors } from "@/constants/theme";
+import { useDeenLegacyColors } from "@/hooks/use-deen-legacy-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
@@ -54,7 +54,7 @@ export default function ReferencesContainer({
 }: ReferencesContainerProps) {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const colors = useDeenLegacyColors();
   const { isDesktop, contentMaxWidth, readingMaxWidth } = useResponsiveLayout();
   const isWebPanel = variant === "webPanel";
   const { languageCode } = useLanguagePreference();
@@ -712,8 +712,7 @@ const styles = StyleSheet.create({
   queryLabel: {
     fontSize: 12,
     fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: -0.1,
     marginBottom: 8,
   },
   queryText: {

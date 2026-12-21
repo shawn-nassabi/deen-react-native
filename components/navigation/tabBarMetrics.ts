@@ -3,7 +3,7 @@
  * scroll content to stay clear of it.
  */
 
-export const TAB_BAR_HEIGHT = 76;
+export const TAB_BAR_HEIGHT = 64;
 export const TAB_BAR_SIDE_INSET = 20;
 
 /** Distance from the bottom of the screen to the bottom edge of the tab bar. */

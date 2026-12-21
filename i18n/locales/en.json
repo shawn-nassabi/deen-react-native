@@ -30,7 +30,7 @@
     "newChatFull": "New Chat",
     "emptyTitle": "How can I help you today?",
     "emptySubtitle": "Ask any question about Islam and I'll do my best to provide a helpful response.",
-    "placeholder": "Type your message...",
+    "placeholder": "Ask Deen anything...",
     "thinking": "Thinking...",
     "askDeen": "Ask Deen",
     "history": "Chat History",
@@ -224,7 +224,7 @@
     "lookup": "Reference Lookup",
     "lookupSubtitle": "Search for authentic Islamic references and sources",
     "noResults": "No references found for your query.",
-    "yourSearch": "Your Search",
+    "yourSearch": "Your search",
     "shia": "Shia References",
     "sunni": "Sunni References",
     "topResults": "Top {{count}} results",
@@ -272,5 +272,62 @@
     "pillar3Description": "The Deen Foundation is donor-funded so it can serve the community free of commercial pressure.",
     "ctaHeading": "Support authentic Shia Islamic education.",
     "ctaBody": "Your tax-deductible gift to The Deen Foundation supports authentic Shia Islamic education and our vision to combat misinformation."
+  },
+  "library": {
+    "title": "Reference Lookup",
+    "subtitle": "Search for authentic Islamic references and sources",
+    "searchPlaceholder": "Search through references...",
+    "savedBooks": "Saved Books",
+    "booksCount_one": "{{count}} book",
+    "booksCount_other": "{{count}} books",
+    "savedBooksSoon": "Saving books is coming soon.",
+    "browseCategories": "Browse Categories",
+    "categoryHint": "Searches references in this category",
+    "categories": {
+      "hadith": {
+        "title": "Hadith Books",
+        "subtitle": "Prophetic traditions",
+        "query": "Hadith on good character"
+      },
+      "tafsir": {
+        "title": "Quran Tafsir",
+        "subtitle": "Exegesis & meanings",
+        "query": "Tafsir of Surah al-Fatiha"
+      },
+      "fiqh": {
+        "title": "Fiqh & Law",
+        "subtitle": "Jurisprudence rules",
+        "query": "Rules of prayer in fiqh"
+      },
+      "seerah": {
+        "title": "Seerah",
+        "subtitle": "Prophetic biography",
+        "query": "Life of the Prophet Muhammad"
+      },
+      "aqeedah": {
+        "title": "Aqeedah",
+        "subtitle": "Islamic creed",
+        "query": "Tawhid and Islamic creed"
+      },
+      "history": {
+        "title": "History",
+        "subtitle": "Islamic civilization",
+        "query": "Early Islamic history"
+      }
+    },
+    "pickUp": "Pick up where you left off",
+    "pickUpEmpty": "Your last search will show here so you can jump back in.",
+    "recentSearches": "Recent searches",
+    "recentEmpty": "Searches you make will be listed here.",
+    "clear": "Clear",
+    "referencesFound_one": "{{count}} reference",
+    "referencesFound_other": "{{count}} references",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "backToLibrary": "Library"
   }
 }

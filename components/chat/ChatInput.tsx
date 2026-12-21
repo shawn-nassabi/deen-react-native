@@ -8,15 +8,13 @@ import React, { useEffect, useRef } from "react";
 import {
   View,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   Platform,
   type TextStyle,
 } from "react-native";
-import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useTranslation } from "react-i18next";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 
@@ -30,8 +28,8 @@ interface ChatInputProps {
 }
 
 // Height constants
-const MIN_INPUT_HEIGHT = 40;
-const MAX_INPUT_HEIGHT = 120; // Roughly 4 lines
+const MIN_INPUT_HEIGHT = 36;
+const MAX_INPUT_HEIGHT = 132; // about six lines, then it scrolls
 const webInputFocusReset = Platform.select({
   web: {
     outlineStyle: "none",
@@ -48,8 +46,7 @@ export default function ChatInput({
   placeholder,
   focusRequest = 0,
 }: ChatInputProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const theme = useDeenTheme();
   const { t } = useTranslation();
   const { isRTL } = useLanguagePreference();
   const resolvedPlaceholder = placeholder ?? t("chat.placeholder");
@@ -79,20 +76,12 @@ export default function ChatInput({
 
   return (
     <View style={styles.container}>
-      <PlatformBlurView
-        intensity={80}
-        tint={colorScheme === "dark" ? "dark" : "light"}
+      <View
         style={[
-          styles.blurContainer,
+          styles.field,
           {
-            borderColor:
-              colorScheme === "dark"
-                ? "rgba(255, 255, 255, 0.15)"
-                : "rgba(0, 0, 0, 0.1)",
-            backgroundColor:
-              colorScheme === "dark"
-                ? "rgba(30, 30, 30, 0.8)"
-                : "rgba(255, 255, 255, 0.8)",
+            backgroundColor: theme.composer,
+            borderColor: theme.borderStrong,
           },
         ]}
       >
@@ -102,12 +91,14 @@ export default function ChatInput({
             styles.input,
             webInputFocusReset,
             {
-              color: colors.text,
+              color: theme.text,
               textAlign: isRTL ? "right" : "left",
             },
           ]}
           placeholder={resolvedPlaceholder}
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={theme.textMuted}
+          selectionColor={theme.accent}
+          keyboardAppearance={theme.scheme}
           value={value}
           onChangeText={onChange}
           multiline
@@ -117,73 +108,76 @@ export default function ChatInput({
           blurOnSubmit={false}
           onKeyPress={handleKeyPress}
           textAlignVertical="center"
+          accessibilityLabel="Message"
         />
-        <TouchableOpacity
-          style={[
+        <Pressable
+          style={({ pressed }) => [
             styles.sendButton,
             {
-              backgroundColor: isDisabled ? colors.panel2 : colors.primary,
+              backgroundColor: isDisabled ? theme.surfaceRaised : theme.accent,
+              opacity: pressed ? 0.8 : 1,
+              transform: [{ scale: pressed ? 0.94 : 1 }],
             },
           ]}
           onPress={handleSubmit}
           disabled={isDisabled}
-          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Send"
+          accessibilityState={{ disabled: isDisabled }}
         >
           <Ionicons
             name="arrow-up"
-            size={20}
-            color={isDisabled ? colors.muted : "#fff"}
+            size={18}
+            color={isDisabled ? theme.textMuted : theme.accentText}
           />
-        </TouchableOpacity>
-      </PlatformBlurView>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 6,
-    paddingBottom: 10,
+    paddingBottom: 8,
   },
-  blurContainer: {
+  field: {
     flexDirection: "row",
     alignItems: "flex-end",
     paddingLeft: 16,
-    paddingRight: 8,
-    paddingVertical: 8,
+    paddingRight: 6,
+    paddingVertical: 6,
     borderRadius: 24,
-    overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     ...Platform.select({
       ios: {
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.25,
+        shadowRadius: 16,
       },
-      android: {
-        elevation: 8,
-      },
+      android: { elevation: 6 },
     }),
   },
   input: {
     flex: 1,
     fontSize: 16,
-    lineHeight: 22,
+    lineHeight: 21,
+    letterSpacing: -0.25,
     minHeight: MIN_INPUT_HEIGHT,
     maxHeight: MAX_INPUT_HEIGHT,
-    paddingTop: Platform.OS === "ios" ? 9 : 9,
-    paddingBottom: Platform.OS === "ios" ? 9 : 9,
+    paddingTop: 8,
+    paddingBottom: 8,
     paddingHorizontal: 0,
   },
   sendButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
-    marginBottom: 4,
+    marginBottom: 1,
   },
 });

@@ -1,8 +1,7 @@
 import React, { useState, useRef, useCallback } from "react";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import showdown from "showdown";
-import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 
 interface ChatMessageWebViewProps {
   markdown: string;
@@ -15,8 +14,7 @@ export default function ChatMessageWebView({
   markdown,
   onSelectionChange,
 }: ChatMessageWebViewProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const t = useDeenTheme();
   const webViewRef = useRef<WebView>(null);
   const [webViewHeight, setWebViewHeight] = useState(MIN_HEIGHT);
 
@@ -29,8 +27,6 @@ export default function ChatMessageWebView({
   });
   const htmlContent = converter.makeHtml(markdown);
 
-  const codeInlineColor = colorScheme === "dark" ? "#d1fae5" : "#059669";
-
   const html = `
     <!DOCTYPE html>
     <html>
@@ -38,99 +34,87 @@ export default function ChatMessageWebView({
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <style>
           * { box-sizing: border-box; }
+          html, body { margin: 0; padding: 0; background: transparent; }
           body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: ${colors.text};
-            background-color: transparent;
-            padding: 0;
-            margin: 0;
-            font-size: 15px;
-            line-height: 25px;
-            -webkit-text-size-adjust: none;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
+            color: ${t.text};
+            font-size: 16px;
+            line-height: 26px;
+            letter-spacing: -0.2px;
+            -webkit-text-size-adjust: 100%;
+            -webkit-font-smoothing: antialiased;
+            word-wrap: break-word;
           }
-          p {
-            margin-top: 15px;
-            margin-bottom: 15px;
-            line-height: 25px;
-          }
-          p:first-child { margin-top: 0; }
-          p:last-child { margin-bottom: 0; }
-          h1 { font-size: 24px; font-weight: 700; margin-top: 24px; margin-bottom: 12px; line-height: 31px; color: ${colors.text}; }
-          h2 { font-size: 20px; font-weight: 700; margin-top: 22px; margin-bottom: 11px; line-height: 28px; color: ${colors.text}; }
-          h3 { font-size: 18px; font-weight: 700; margin-top: 20px; margin-bottom: 10px; line-height: 25px; color: ${colors.text}; }
-          h4 { font-size: 16px; font-weight: 700; margin-top: 18px; margin-bottom: 9px; color: ${colors.text}; }
-          h5 { font-size: 15px; font-weight: 700; margin-top: 16px; margin-bottom: 8px; color: ${colors.text}; }
-          h6 { font-size: 14px; font-weight: 700; margin-top: 14px; margin-bottom: 7px; color: ${colors.text}; }
-          strong { font-weight: 700; color: ${colors.text}; }
+          body > *:first-child { margin-top: 0; }
+          body > *:last-child { margin-bottom: 0; }
+          p { margin: 0 0 14px; }
+          h1, h2, h3, h4, h5, h6 { color: ${t.text}; font-weight: 600; letter-spacing: -0.3px; margin: 22px 0 8px; }
+          h1 { font-size: 21px; line-height: 27px; }
+          h2 { font-size: 19px; line-height: 25px; }
+          h3 { font-size: 17px; line-height: 23px; }
+          h4, h5, h6 { font-size: 16px; line-height: 22px; }
+          strong { font-weight: 600; color: ${t.text}; }
           em { font-style: italic; }
-          a { color: ${colors.primary}; text-decoration: underline; }
-          ul, ol { margin-top: 15px; margin-bottom: 15px; padding-left: 24px; }
-          li { margin-top: 8px; margin-bottom: 8px; line-height: 24px; }
+          a { color: ${t.accent}; text-decoration: none; border-bottom: 1px solid ${t.accent}55; }
+          ul, ol { margin: 0 0 14px; padding-left: 22px; }
+          li { margin: 6px 0; padding-left: 2px; }
+          li::marker { color: ${t.textMuted}; }
           code {
-            background-color: ${colors.panel2};
-            color: ${codeInlineColor};
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: monospace;
+            background: ${t.surfaceRaised};
+            color: ${t.accent};
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-family: ui-monospace, Menlo, monospace;
             font-size: 14px;
           }
           pre {
-            background-color: ${colors.panel2};
-            border: 1px solid ${colors.border};
+            background: ${t.surfaceRaised};
+            border: 1px solid ${t.border};
             border-radius: 12px;
-            padding: 12px;
-            margin-top: 15px;
-            margin-bottom: 15px;
+            padding: 12px 14px;
             overflow-x: auto;
+            margin: 0 0 14px;
           }
-          pre code {
-            padding: 0;
-            background: none;
-          }
+          pre code { background: none; padding: 0; color: ${t.text}; }
+          /* Quoted verses and hadith: a quiet emerald rule and wash, no italics */
           blockquote {
-            background-color: transparent;
-            border-left: 4px solid ${colors.primary};
-            padding-left: 15px;
-            margin: 15px 0;
-            font-style: italic;
-            color: ${colors.textSecondary};
+            margin: 4px 0 16px;
+            padding: 10px 14px;
+            border-left: 2px solid ${t.accent};
+            border-radius: 0 10px 10px 0;
+            background: ${t.accentSoft};
+            color: ${t.text};
           }
-          hr {
-            border: none;
-            height: 1px;
-            background-color: ${colors.border};
-            margin: 30px 0;
-          }
+          blockquote p:last-child { margin-bottom: 0; }
+          hr { border: none; height: 1px; background: ${t.border}; margin: 22px 0; }
           table {
             display: block;
             width: 100%;
             border-collapse: collapse;
             overflow-x: auto;
-            margin-top: 15px;
-            margin-bottom: 15px;
+            margin: 4px 0 16px;
             font-size: 14px;
-          }
-          thead {
-            background-color: ${colors.panel2};
+            line-height: 20px;
           }
           th, td {
-            border: 1px solid ${colors.border};
-            padding: 8px 10px;
-            text-align: left;
+            border-bottom: 1px solid ${t.border};
+            padding: 8px 10px 8px 0;
+            text-align: start;
             vertical-align: top;
-            white-space: normal;
-            word-break: break-word;
           }
-          th {
-            font-weight: 700;
-            color: ${colors.text};
+          th { font-weight: 600; color: ${t.textSecondary}; }
+          /* Arabic: right-to-left, a naskh face and a little more size and air */
+          .ar {
+            direction: rtl;
+            text-align: right;
+            font-family: "Geeza Pro", "Noto Naskh Arabic", "Al Nile", serif;
+            font-size: 20px;
+            line-height: 36px;
+            letter-spacing: 0;
           }
-          tbody tr:nth-child(even) td {
-            background-color: ${colors.panel2}55;
-          }
-          ::selection {
-            background-color: rgba(91, 193, 161, 0.3);
-          }
+          blockquote.ar { border-left: none; border-right: 2px solid ${t.accent}; border-radius: 10px 0 0 10px; }
+          ul.ar, ol.ar { padding-left: 0; padding-right: 22px; }
+          ::selection { background-color: ${t.accent}40; }
         </style>
       </head>
       <body>
@@ -158,6 +142,35 @@ export default function ChatMessageWebView({
               }
               return sel.slice(0, contextRadius);
             }
+
+            // Mark mostly-Arabic blocks so they render right-to-left in a naskh
+            // face; mixed lines keep their natural direction via dir="auto".
+            function markArabic() {
+              var blocks = document.querySelectorAll("p, li, blockquote, h1, h2, h3, h4, td, th");
+              for (var i = 0; i < blocks.length; i++) {
+                var el = blocks[i];
+                var text = el.textContent || "";
+                var letters = text.replace(/[\\s\\d\\p{P}]/gu, "");
+                if (!letters.length) continue;
+                var arabic = (letters.match(/[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/g) || []).length;
+                if (arabic / letters.length > 0.6) {
+                  el.classList.add("ar");
+                  el.setAttribute("dir", "rtl");
+                } else {
+                  el.setAttribute("dir", "auto");
+                }
+              }
+              var lists = document.querySelectorAll("ul, ol");
+              for (var j = 0; j < lists.length; j++) {
+                var items = lists[j].children;
+                var allAr = items.length > 0;
+                for (var k = 0; k < items.length; k++) {
+                  if (!items[k].classList.contains("ar")) { allAr = false; break; }
+                }
+                if (allAr) { lists[j].classList.add("ar"); lists[j].setAttribute("dir", "rtl"); }
+              }
+            }
+            markArabic();
 
             function sendHeight() {
               var h = document.body.scrollHeight;

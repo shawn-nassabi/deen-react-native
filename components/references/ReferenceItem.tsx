@@ -18,7 +18,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { Colors } from "@/constants/theme";
+import { useDeenLegacyColors } from "@/hooks/use-deen-legacy-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { setPendingChatPrompt } from "@/utils/pendingChatPrompt";
 
@@ -57,7 +57,7 @@ export default function ReferenceItem({
   animationDelay = 0,
 }: ReferenceItemProps) {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const colors = useDeenLegacyColors();
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -576,8 +576,7 @@ const styles = StyleSheet.create({
   textLabel: {
     fontSize: 11,
     fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: -0.1,
   },
   textContent: {
     fontSize: 14,

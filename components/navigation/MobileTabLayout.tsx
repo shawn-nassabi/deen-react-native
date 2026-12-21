@@ -16,8 +16,8 @@ import {
   TAB_BAR_SIDE_INSET,
   getTabBarBottomOffset,
 } from "@/components/navigation/tabBarMetrics";
-import PlatformBlurView from "@/components/ui/PlatformBlurView";
-import { HomeColors } from "@/constants/homeDesign";
+import GlassSurface from "@/components/ui/GlassSurface";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -26,17 +26,16 @@ interface TabIconProps {
   focused: boolean;
   color: string;
   icon: IoniconName;
-  activeIcon: IoniconName;
 }
 
 /** Tab icon that gives a small spring "pop" when its tab becomes active. */
-function TabIcon({ focused, color, icon, activeIcon }: TabIconProps) {
+function TabIcon({ focused, color, icon }: TabIconProps) {
   const scale = useSharedValue(1);
 
   useEffect(() => {
     if (focused) {
       scale.value = withSequence(
-        withSpring(1.18, { damping: 10, stiffness: 420, mass: 0.5 }),
+        withSpring(1.1, { damping: 12, stiffness: 420, mass: 0.5 }),
         withSpring(1, { damping: 12, stiffness: 260, mass: 0.6 })
       );
     }
@@ -48,7 +47,9 @@ function TabIcon({ focused, color, icon, activeIcon }: TabIconProps) {
 
   return (
     <Animated.View style={animatedStyle}>
-      <Ionicons name={focused ? activeIcon : icon} size={25} color={color} />
+      {/* Outline icons in both states keep one stroke weight; colour alone
+          marks the active tab. */}
+      <Ionicons name={icon} size={22} color={color} />
     </Animated.View>
   );
 }
@@ -57,24 +58,27 @@ export default function MobileTabLayout() {
   const colorScheme = useColorScheme();
   const insets = useSafeAreaInsets();
   const isDark = colorScheme === "dark";
+  const theme = useDeenTheme();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: HomeColors.tabActive,
-        tabBarInactiveTintColor: isDark ? "#f4f4f4" : "#111111",
+        tabBarActiveTintColor: theme.tabActive,
+        tabBarInactiveTintColor: theme.tabInactive,
         headerShown: false,
         tabBarButton: HapticTab,
-        tabBarHideOnKeyboard: Platform.OS === "android",
+        // Step aside while typing so the composer sits right above the keyboard.
+        tabBarHideOnKeyboard: true,
         tabBarBackground: () => (
           <View
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, styles.glassClip]}
           >
-            <PlatformBlurView
-              tint={isDark ? "dark" : "light"}
-              intensity={72}
-              style={StyleSheet.absoluteFill}
+            <GlassSurface
+              fallbackIntensity={72}
+              tintColor={theme.tabBarTint}
+              style={[StyleSheet.absoluteFill, { borderRadius: 32 }]}
+              fallbackStyle={{ backgroundColor: theme.tabBarTint }}
             />
           </View>
         ),
@@ -83,29 +87,27 @@ export default function MobileTabLayout() {
           marginHorizontal: TAB_BAR_SIDE_INSET,
           bottom: getTabBarBottomOffset(insets.bottom),
           height: TAB_BAR_HEIGHT,
-          paddingTop: 7,
-          paddingBottom: 7,
-          borderRadius: 40,
-          borderWidth: 1,
-          borderColor: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.08)",
-          borderTopWidth: 1,
+          paddingTop: 6,
+          paddingBottom: 6,
+          borderRadius: 32,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: theme.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
           backgroundColor: "transparent",
           elevation: 0,
           shadowColor: "#000",
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: isDark ? 0.24 : 0.12,
-          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: isDark ? 0.18 : 0.06,
+          shadowRadius: 16,
         },
         tabBarItemStyle: {
-          marginHorizontal: 3,
-          marginVertical: 4,
-          borderRadius: 30,
+          marginHorizontal: 2,
+          marginVertical: 2,
+          borderRadius: 26,
           overflow: "hidden",
         },
-        tabBarActiveBackgroundColor: isDark
-          ? "rgba(255,255,255,0.12)"
-          : "rgba(118,118,128,0.14)",
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+        tabBarActiveBackgroundColor: theme.tabActiveBg,
+        tabBarLabelStyle: { fontSize: 10.5, fontWeight: "500", marginTop: 1 },
       }}
     >
       <Tabs.Screen
@@ -117,7 +119,6 @@ export default function MobileTabLayout() {
               focused={focused}
               color={color}
               icon="home-outline"
-              activeIcon="home"
             />
           ),
         }}
@@ -130,8 +131,7 @@ export default function MobileTabLayout() {
             <TabIcon
               focused={focused}
               color={color}
-              icon="chatbubble-ellipses-outline"
-              activeIcon="chatbubble-ellipses"
+              icon="chatbubble-outline"
             />
           ),
         }}
@@ -145,7 +145,6 @@ export default function MobileTabLayout() {
               focused={focused}
               color={color}
               icon="leaf-outline"
-              activeIcon="leaf"
             />
           ),
         }}
@@ -159,7 +158,6 @@ export default function MobileTabLayout() {
               focused={focused}
               color={color}
               icon="library-outline"
-              activeIcon="library"
             />
           ),
         }}
@@ -169,5 +167,5 @@ export default function MobileTabLayout() {
 }
 
 const styles = StyleSheet.create({
-  glassClip: { borderRadius: 40, overflow: "hidden" },
+  glassClip: { borderRadius: 32, overflow: "hidden" },
 });
