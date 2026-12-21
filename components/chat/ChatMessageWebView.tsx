@@ -3,6 +3,7 @@ import { WebView, WebViewMessageEvent } from "react-native-webview";
 import showdown from "showdown";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface ChatMessageWebViewProps {
   markdown: string;
@@ -17,6 +18,9 @@ export default function ChatMessageWebView({
 }: ChatMessageWebViewProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  // Responses come back in the app language, so its direction is the content's.
+  const { isRTL } = useLanguagePreference();
+  const dir = isRTL ? "rtl" : "ltr";
   const webViewRef = useRef<WebView>(null);
   const [webViewHeight, setWebViewHeight] = useState(MIN_HEIGHT);
 
@@ -33,7 +37,7 @@ export default function ChatMessageWebView({
 
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html dir="${dir}">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <style>
@@ -47,6 +51,8 @@ export default function ChatMessageWebView({
             font-size: 15px;
             line-height: 25px;
             -webkit-text-size-adjust: none;
+            direction: ${dir};
+            text-align: start;
           }
           p {
             margin-top: 15px;
@@ -64,7 +70,7 @@ export default function ChatMessageWebView({
           strong { font-weight: 700; color: ${colors.text}; }
           em { font-style: italic; }
           a { color: ${colors.primary}; text-decoration: underline; }
-          ul, ol { margin-top: 15px; margin-bottom: 15px; padding-left: 24px; }
+          ul, ol { margin-top: 15px; margin-bottom: 15px; padding-inline-start: 24px; padding-inline-end: 0; }
           li { margin-top: 8px; margin-bottom: 8px; line-height: 24px; }
           code {
             background-color: ${colors.panel2};
@@ -89,8 +95,8 @@ export default function ChatMessageWebView({
           }
           blockquote {
             background-color: transparent;
-            border-left: 4px solid ${colors.primary};
-            padding-left: 15px;
+            border-inline-start: 4px solid ${colors.primary};
+            padding-inline-start: 15px;
             margin: 15px 0;
             font-style: italic;
             color: ${colors.textSecondary};
@@ -116,7 +122,7 @@ export default function ChatMessageWebView({
           th, td {
             border: 1px solid ${colors.border};
             padding: 8px 10px;
-            text-align: left;
+            text-align: start;
             vertical-align: top;
             white-space: normal;
             word-break: break-word;

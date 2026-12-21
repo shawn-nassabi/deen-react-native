@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { useTranslation } from "react-i18next";
+import LoadErrorState from "@/components/ui/LoadErrorState";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
@@ -51,7 +52,7 @@ export default function HikmahScreen() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
 
   const hydrateBackendProgress = async (treesWithLessons: HikmahTree[]) => {
     try {
@@ -99,7 +100,7 @@ export default function HikmahScreen() {
 
   const loadData = async () => {
     try {
-      setError("");
+      setError(null);
       const data = await getHikmahTrees({ limit: 100, language: apiCode });
       const treesArray = Array.isArray(data) ? data : [];
 
@@ -133,7 +134,7 @@ export default function HikmahScreen() {
       setTrees(treesWithLessons);
     } catch (err: any) {
       console.error("Failed to load hikmah trees:", err);
-      setError(err?.message || "Failed to load hikmah trees.");
+      setError(err ?? new Error("Failed to load hikmah trees."));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -254,21 +255,15 @@ export default function HikmahScreen() {
             {t("hikmah.loadingTopics")}
           </ThemedText>
         </ScrollView>
-      ) : error ? (
-        <View style={[styles.center, { paddingTop: contentTopOffset }]}>
-          <ThemedText style={{ color: "red", textAlign: "center" }}>
-            {error}
-          </ThemedText>
-          <ThemedText
-            style={{
-              marginTop: 16,
-              color: colors.primary,
-              textDecorationLine: "underline",
+      ) : error != null ? (
+        <View style={{ flex: 1, paddingTop: contentTopOffset }}>
+          <LoadErrorState
+            error={error}
+            onRetry={() => {
+              setLoading(true);
+              loadData();
             }}
-            onPress={loadData}
-          >
-            {t("common.retry")}
-          </ThemedText>
+          />
         </View>
       ) : (
         <ScrollView
