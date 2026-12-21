@@ -3,6 +3,7 @@ import { useWindowDimensions } from "react-native";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import showdown from "showdown";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface ChatMessageWebViewProps {
   markdown: string;
@@ -19,6 +20,9 @@ export default function ChatMessageWebView({
   // Scale the reply with the system text size setting.
   const { fontScale } = useWindowDimensions();
   const textScale = Math.round(Math.min(Math.max(fontScale, 0.85), 2.5) * 100);
+  // Responses come back in the app language, so its direction is the content's.
+  const { isRTL } = useLanguagePreference();
+  const dir = isRTL ? "rtl" : "ltr";
   const webViewRef = useRef<WebView>(null);
   const [webViewHeight, setWebViewHeight] = useState(MIN_HEIGHT);
 
@@ -33,7 +37,7 @@ export default function ChatMessageWebView({
 
   const html = `
     <!DOCTYPE html>
-    <html>
+    <html dir="${dir}">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <style>
@@ -46,9 +50,10 @@ export default function ChatMessageWebView({
             font-size: 16px;
             line-height: 26px;
             letter-spacing: -0.2px;
-            -webkit-text-size-adjust: 100%;
             -webkit-font-smoothing: antialiased;
             word-wrap: break-word;
+            direction: ${dir};
+            text-align: start;
           }
           body > *:first-child { margin-top: 0; }
           body > *:last-child { margin-bottom: 0; }
@@ -61,8 +66,8 @@ export default function ChatMessageWebView({
           strong { font-weight: 600; color: ${t.text}; }
           em { font-style: italic; }
           a { color: ${t.accent}; text-decoration: none; border-bottom: 1px solid ${t.accent}55; }
-          ul, ol { margin: 0 0 14px; padding-left: 22px; }
-          li { margin: 6px 0; padding-left: 2px; }
+          ul, ol { margin: 0 0 14px; padding-inline-start: 22px; padding-inline-end: 0; }
+          li { margin: 6px 0; padding-inline-start: 2px; }
           li::marker { color: ${t.textMuted}; }
           code {
             background: ${t.surfaceRaised};
@@ -85,8 +90,9 @@ export default function ChatMessageWebView({
           blockquote {
             margin: 4px 0 16px;
             padding: 10px 14px;
-            border-left: 2px solid ${t.accent};
-            border-radius: 0 10px 10px 0;
+            border-inline-start: 2px solid ${t.accent};
+            border-start-end-radius: 10px;
+            border-end-end-radius: 10px;
             background: ${t.accentSoft};
             color: ${t.text};
           }
@@ -103,7 +109,8 @@ export default function ChatMessageWebView({
           }
           th, td {
             border-bottom: 1px solid ${t.border};
-            padding: 8px 10px 8px 0;
+            padding-block: 8px;
+            padding-inline: 0 10px;
             text-align: start;
             vertical-align: top;
           }

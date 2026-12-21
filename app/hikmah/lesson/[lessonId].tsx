@@ -39,6 +39,8 @@ import LessonQuizPage from "@/components/hikmah/LessonQuizPage";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import LoadErrorState from "@/components/ui/LoadErrorState";
+import { useTranslation } from "react-i18next";
 
 export default function LessonReaderScreen() {
   const { lessonId, treeId } = useLocalSearchParams<{
@@ -47,11 +49,22 @@ export default function LessonReaderScreen() {
   }>();
   const router = useRouter();
   const colorScheme = useColorScheme();
+  // Deep links can open a lesson with no screen behind it; fall back to the tree.
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else if (treeId) {
+      router.replace({ pathname: "/hikmah/[treeId]", params: { treeId } });
+    } else {
+      router.replace("/(tabs)/hikmah");
+    }
+  };
   const colors = Colors[colorScheme];
   const { width, isDesktop, readingMaxWidth } = useResponsiveLayout();
   const { user } = useAuth();
   const userId = user?.id;
   const { apiCode } = useLanguagePreference();
+  const { t } = useTranslation();
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [tree, setTree] = useState<HikmahTree | null>(null);
@@ -70,7 +83,8 @@ export default function LessonReaderScreen() {
   const [personalizedPrimerUnavailable, setPersonalizedPrimerUnavailable] =
     useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [modalVisible, setModalVisible] = useState(false);
 
   const [quizzesByContentId, setQuizzesByContentId] = useState<
@@ -98,7 +112,7 @@ export default function LessonReaderScreen() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    setError("");
+    setError(null);
     setLesson(null);
     setTree(null);
     setLessons([]);
@@ -106,7 +120,7 @@ export default function LessonReaderScreen() {
     setQuizzesByContentId({});
 
     if (!lessonId) {
-      setError("Missing lesson id.");
+      setError(new Error("Missing lesson id."));
       setLoading(false);
       return () => {
         mounted = false;
@@ -115,7 +129,7 @@ export default function LessonReaderScreen() {
 
     const loadLesson = async () => {
       try {
-        const lsn = await getLessonById(lessonId);
+        const lsn = await getLessonById(lessonId, { language: apiCode });
         if (!mounted) return;
 
         const resolvedTreeId =
@@ -164,7 +178,7 @@ export default function LessonReaderScreen() {
       } catch (err: any) {
         if (!mounted) return;
         console.error("Failed to load lesson content:", err);
-        setError(err?.message || "Failed to load lesson content.");
+        setError(err ?? new Error("Failed to load lesson content."));
         setLoading(false);
       }
     };
@@ -174,7 +188,7 @@ export default function LessonReaderScreen() {
     return () => {
       mounted = false;
     };
-  }, [lessonId, treeId, apiCode]);
+  }, [lessonId, treeId, apiCode, reloadKey]);
 
   // Load baseline + personalized primers for lesson page 1
   useEffect(() => {
@@ -193,7 +207,7 @@ export default function LessonReaderScreen() {
     setPersonalizedPrimerLoading(Boolean(userId));
     setPersonalizedPrimerUnavailable(!userId);
 
-    getBaselinePrimer(parsedLessonId)
+    getBaselinePrimer(parsedLessonId, { language: apiCode })
       .then((data) => {
         if (!mounted) return;
         setBaselinePrimerBullets(data?.baseline_bullets ?? []);
@@ -226,6 +240,7 @@ export default function LessonReaderScreen() {
         user_id: userId,
         lesson_id: parsedLessonId,
         filter: true,
+        language: apiCode,
       },
       {
         onBullet: ({ content }) => {
@@ -264,7 +279,7 @@ export default function LessonReaderScreen() {
       mounted = false;
       abortController.abort();
     };
-  }, [lessonId, userId]);
+  }, [lessonId, userId, apiCode]);
 
   // Sort lessons for next/prev logic
   const sortedLessons = useMemo(() => {
@@ -475,15 +490,17 @@ export default function LessonReaderScreen() {
     return (
       <ThemedView style={styles.container}>
         <Stack.Screen options={{ headerShown: false }} />
-        <View style={styles.center}>
-          {loading ? (
+        {loading ? (
+          <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
-          ) : (
-            <ThemedText style={{ color: colors.textSecondary }}>
-              {error || "Unable to load lesson."}
-            </ThemedText>
-          )}
-        </View>
+          </View>
+        ) : (
+          <LoadErrorState
+            error={error}
+            onBack={handleBack}
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
+        )}
       </ThemedView>
     );
   }
@@ -494,7 +511,10 @@ export default function LessonReaderScreen() {
   const safeCurrentPage = Math.min(currentPageIndex + 1, safeTotalPages);
   const lessonProgressValue =
     totalPages > 0 ? (safeCurrentPage / safeTotalPages) * 100 : 0;
-  const lessonProgressLabel = `Page ${safeCurrentPage} of ${safeTotalPages}`;
+  const lessonProgressLabel = t("hikmah.pageOf", {
+    current: safeCurrentPage,
+    total: safeTotalPages,
+  });
   const desktopRailOffset = isDesktop
     ? Math.max((width - readingMaxWidth) / 2 + 20, 20)
     : 20;
@@ -537,6 +557,7 @@ export default function LessonReaderScreen() {
           <LessonPrimerPage
             lessonTitle={lesson.title}
             baselineBullets={baselinePrimerBullets}
+            baselineLoading={baselinePrimerLoading}
             personalizedBullets={personalizedPrimerBullets}
             personalizedLoading={personalizedPrimerLoading}
             personalizedUnavailable={personalizedPrimerUnavailable}
@@ -564,7 +585,7 @@ export default function LessonReaderScreen() {
         ) : (
           <View style={styles.center}>
             <ThemedText style={{ color: colors.textSecondary }}>
-              Content coming soon...
+              {t("hikmah.contentComingSoon")}
             </ThemedText>
           </View>
         )}
@@ -634,7 +655,7 @@ export default function LessonReaderScreen() {
                     fontSize: 12,
                   }}
                 >
-                  {done ? "Completed" : "Mark Complete"}
+                  {done ? t("hikmah.markedComplete") : t("hikmah.markComplete")}
                 </ThemedText>
               </TouchableOpacity>
             ) : (
@@ -704,7 +725,7 @@ export default function LessonReaderScreen() {
               color: hasSelection ? colors.primary : colors.text,
             }}
           >
-            {hasSelection ? "Ask Deen" : "Ask Deen"}
+            {t("chat.askDeen")}
           </ThemedText>
         </TouchableOpacity>
       ) : null}

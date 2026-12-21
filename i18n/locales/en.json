@@ -22,7 +22,9 @@
     "networkError": "Unable to connect to the server. Please check your internet connection.",
     "sessionError": "There was an error with your chat session. Please try again.",
     "referencesFailed": "Failed to get references. Please try again.",
-    "rateLimited": "You're sending messages too quickly. Please wait a moment and try again."
+    "rateLimited": "You're sending messages too quickly. Please wait a moment and try again.",
+    "loadFailedTitle": "Couldn't load this",
+    "loadFailed": "Something went wrong on our end. Please try again."
   },
   "chat": {
     "title": "Deen Chat",
@@ -68,6 +70,7 @@
     "languageDescription": "Choose your preferred language",
     "appearance": "Appearance",
     "appearanceDescription": "Choose how Deen looks to you",
+    "languageRestartNote": "Switching between left-to-right and right-to-left languages restarts the app.",
     "themeSystem": "System",
     "themeSystemDescription": "Match device settings",
     "themeLight": "Light",
@@ -215,7 +218,24 @@
     "minRead": "{{min}} min read",
     "questionOf": "Question {{current}} of {{total}}",
     "noQuestions": "No questions for this page.",
-    "explanation": "Explanation"
+    "explanation": "Explanation",
+    "pageOf": "Page {{current}} of {{total}}",
+    "contentComingSoon": "Content coming soon...",
+    "markComplete": "Mark Complete",
+    "markedComplete": "Completed",
+    "primerHeading": "Before you begin",
+    "primerSubtitle": "Quick guidance for {{title}}",
+    "primerHint": "You can also use the next arrow below.",
+    "primerCardTitle": "LESSON PRIMER",
+    "personalizedTitle": "PERSONALIZED FOR YOU",
+    "personalizedLoading": "Preparing personalized primers...",
+    "baselineLoading": "Preparing lesson primer...",
+    "personalizedNone": "No recommended personalized primers for this lesson.",
+    "askIntro": "Ask a question about this lesson or ask for an elaboration on a specific concept.",
+    "selectedText": "SELECTED TEXT",
+    "deenAi": "Deen AI",
+    "elaborationFailed": "Sorry, I couldn't get an answer right now. Please try again.",
+    "signInAgain": "Please sign in again to continue."
   },
   "references": {
     "title": "References",

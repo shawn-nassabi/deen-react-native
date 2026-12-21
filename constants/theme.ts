@@ -26,7 +26,7 @@ export const Colors = {
     tabIconSelected: primaryColor,
     hoverBg: "#e5e7eb",
     hoverBorder: "#9ca3af",
-    error: "#dc2626",
+    error: "#b91c1c",
     errorBackground: "#fee2e2",
   },
   dark: {
@@ -45,8 +45,8 @@ export const Colors = {
     tabIconSelected: primaryColor,
     hoverBg: "#1f1f1f",
     hoverBorder: "#404040",
-    error: "#f87171",
-    errorBackground: "#3f1d1d",
+    error: "#fca5a5",
+    errorBackground: "#3b1414",
   },
 };
 

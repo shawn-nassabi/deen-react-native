@@ -26,6 +26,7 @@ import {
 import { useHikmahProgress } from "@/hooks/useHikmahProgress";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useTranslation } from "react-i18next";
+import LoadErrorState from "@/components/ui/LoadErrorState";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import LessonRowSkeleton from "@/components/hikmah/LessonRowSkeleton";
@@ -54,14 +55,15 @@ export default function TreeDetailScreen() {
   const [tree, setTree] = useState<HikmahTree | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    setError("");
+    setError(null);
 
     if (!treeId) return;
 
@@ -81,7 +83,7 @@ export default function TreeDetailScreen() {
       .catch((err) => {
         if (!mounted) return;
         console.error("Failed to load tree details:", err);
-        setError(err?.message || "Failed to load tree details.");
+        setError(err ?? new Error("Failed to load tree details."));
       })
       .finally(() => {
         if (!mounted) return;
@@ -91,7 +93,7 @@ export default function TreeDetailScreen() {
     return () => {
       mounted = false;
     };
-  }, [treeId, apiCode]);
+  }, [treeId, apiCode, reloadKey]);
 
   const sortedLessons = useMemo(() => {
     return lessons
@@ -124,6 +126,27 @@ export default function TreeDetailScreen() {
   );
   const estimatedHeaderOffset = headerPaddingTop + 72;
   const contentTopOffset = (headerHeight || estimatedHeaderOffset) + 16;
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/(tabs)/hikmah");
+    }
+  };
+
+  if (!loading && !tree) {
+    return (
+      <ThemedView style={styles.container}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <LoadErrorState
+          error={error}
+          onBack={handleBack}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      </ThemedView>
+    );
+  }
 
   if (loading || !tree) {
     return (

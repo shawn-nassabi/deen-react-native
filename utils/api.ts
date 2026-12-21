@@ -94,6 +94,8 @@ export interface ElaborationPayload {
   lesson_name: string;
   lesson_summary: string;
   user_id: string;
+  /** Answer language (API code, e.g. "arabic"); backend defaults to english. */
+  language?: string;
 }
 
 export interface BaselinePrimerResponse {
@@ -107,6 +109,8 @@ export interface PersonalizedPrimerRequest {
   lesson_id: number;
   force_refresh?: boolean;
   filter?: boolean;
+  /** Primer language (API code, e.g. "arabic"); backend defaults to english. */
+  language?: string;
 }
 
 export interface PersonalizedPrimerMetadata {
@@ -668,9 +672,10 @@ export async function searchReferences(userQuery: string): Promise<{
 
 /** GET /primers/{lesson_id}/baseline */
 export async function getBaselinePrimer(
-  lessonId: number
+  lessonId: number,
+  params: { language?: string } = {}
 ): Promise<BaselinePrimerResponse | null> {
-  const response = await fetch(`${API_BASE_URL}/primers/${lessonId}/baseline`, {
+  const response = await fetch(`${API_BASE_URL}/primers/${lessonId}/baseline${buildQuery(params)}`, {
     method: "GET",
     headers: await withAuthHeaders({ "Content-Type": "application/json" }),
   });

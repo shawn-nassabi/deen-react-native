@@ -12,10 +12,12 @@ import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import LessonPrimerCard from "@/components/hikmah/LessonPrimerCard";
+import { useTranslation } from "react-i18next";
 
 interface LessonPrimerPageProps {
   lessonTitle: string;
   baselineBullets: string[];
+  baselineLoading: boolean;
   personalizedBullets: string[];
   personalizedLoading: boolean;
   personalizedUnavailable: boolean;
@@ -25,6 +27,7 @@ interface LessonPrimerPageProps {
 export default function LessonPrimerPage({
   lessonTitle,
   baselineBullets,
+  baselineLoading,
   personalizedBullets,
   personalizedLoading,
   personalizedUnavailable,
@@ -32,6 +35,7 @@ export default function LessonPrimerPage({
 }: LessonPrimerPageProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { t } = useTranslation();
 
   const headingAnim = useRef(new Animated.Value(0)).current;
   const cardAnim = useRef(new Animated.Value(0)).current;
@@ -87,13 +91,13 @@ export default function LessonPrimerPage({
         ]}
       >
         <ThemedText style={[styles.label, { color: colors.primary }]}>
-          LESSON PREP
+          {t("hikmah.primerTitle")}
         </ThemedText>
         <ThemedText type="defaultSemiBold" style={styles.title}>
-          Before you begin
+          {t("hikmah.primerHeading")}
         </ThemedText>
         <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Quick guidance for {lessonTitle}
+          {t("hikmah.primerSubtitle", { title: lessonTitle })}
         </ThemedText>
       </Animated.View>
 
@@ -112,6 +116,7 @@ export default function LessonPrimerPage({
       >
         <LessonPrimerCard
           baselineBullets={baselineBullets}
+          baselineLoading={baselineLoading}
           personalizedBullets={personalizedBullets}
           personalizedLoading={personalizedLoading}
           personalizedUnavailable={personalizedUnavailable}
@@ -140,14 +145,14 @@ export default function LessonPrimerPage({
           onPress={onStartLesson}
           activeOpacity={0.85}
         >
-          <ThemedText style={styles.startButtonText}>Start Lesson</ThemedText>
+          <ThemedText style={styles.startButtonText}>{t("hikmah.startLesson")}</ThemedText>
           <Ionicons name="arrow-forward" size={16} color="#ffffff" />
         </TouchableOpacity>
 
         <View style={styles.hintRow}>
           <Ionicons name="information-circle-outline" size={14} color={colors.textSecondary} />
           <ThemedText style={[styles.hintText, { color: colors.textSecondary }]}>
-            You can also use the next arrow below.
+            {t("hikmah.primerHint")}
           </ThemedText>
         </View>
       </Animated.View>

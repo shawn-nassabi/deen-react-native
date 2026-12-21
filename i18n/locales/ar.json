@@ -22,7 +22,9 @@
     "networkError": "تعذّر الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت.",
     "sessionError": "حدث خطأ في جلسة المحادثة. يرجى المحاولة مرة أخرى.",
     "referencesFailed": "فشل في جلب المراجع. يرجى المحاولة مرة أخرى.",
-    "rateLimited": "أنت ترسل الرسائل بسرعة كبيرة. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى."
+    "rateLimited": "أنت ترسل الرسائل بسرعة كبيرة. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
+    "loadFailedTitle": "تعذّر التحميل",
+    "loadFailed": "حدث خطأ من جهتنا. يُرجى المحاولة مرة أخرى."
   },
   "chat": {
     "title": "دين شات",
@@ -68,6 +70,7 @@
     "languageDescription": "اختر لغتك المفضلة",
     "appearance": "المظهر",
     "appearanceDescription": "اختر كيف يبدو دين",
+    "languageRestartNote": "يُعاد تشغيل التطبيق عند التبديل بين اللغات التي تُكتب من اليسار إلى اليمين ومن اليمين إلى اليسار.",
     "themeSystem": "تلقائي",
     "themeSystemDescription": "مطابقة إعدادات الجهاز",
     "themeLight": "فاتح",
@@ -215,7 +218,24 @@
     "minRead": "{{min}} دقيقة قراءة",
     "questionOf": "السؤال {{current}} من {{total}}",
     "noQuestions": "لا توجد أسئلة لهذه الصفحة.",
-    "explanation": "التفسير"
+    "explanation": "التفسير",
+    "pageOf": "الصفحة {{current}} من {{total}}",
+    "contentComingSoon": "المحتوى قادم قريبًا...",
+    "markComplete": "تحديد كمكتمل",
+    "markedComplete": "مكتمل",
+    "primerHeading": "قبل أن تبدأ",
+    "primerSubtitle": "إرشادات سريعة حول {{title}}",
+    "primerHint": "يمكنك أيضًا استخدام سهم التالي في الأسفل.",
+    "primerCardTitle": "تمهيد الدرس",
+    "personalizedTitle": "مخصّص لك",
+    "personalizedLoading": "جارٍ إعداد التمهيدات المخصّصة...",
+    "baselineLoading": "جارٍ إعداد تمهيد الدرس...",
+    "personalizedNone": "لا توجد تمهيدات مخصّصة مقترحة لهذا الدرس.",
+    "askIntro": "اطرح سؤالًا حول هذا الدرس أو اطلب توضيحًا لمفهوم معيّن.",
+    "selectedText": "النص المحدد",
+    "deenAi": "Deen AI",
+    "elaborationFailed": "عذرًا، لم أتمكن من الحصول على إجابة الآن. يُرجى المحاولة مرة أخرى.",
+    "signInAgain": "يُرجى تسجيل الدخول مرة أخرى للمتابعة."
   },
   "references": {
     "title": "المراجع",

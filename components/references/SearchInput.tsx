@@ -18,6 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 interface SearchInputProps {
   value: string;
@@ -61,6 +62,7 @@ export default function SearchInput({
     muted: deen.textMuted,
   };
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const resolvedPlaceholder = placeholder ?? t("references.placeholder");
   const inputRef = useRef<TextInput>(null);
 
@@ -110,6 +112,7 @@ export default function SearchInput({
             webInputFocusReset,
             {
               color: colors.text,
+              textAlign: isRTL ? "right" : "left",
             },
           ]}
           placeholder={resolvedPlaceholder}

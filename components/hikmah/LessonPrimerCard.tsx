@@ -4,9 +4,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useTranslation } from "react-i18next";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 
 interface LessonPrimerCardProps {
   baselineBullets: string[];
+  baselineLoading: boolean;
   personalizedBullets: string[];
   personalizedLoading: boolean;
   personalizedUnavailable: boolean;
@@ -22,12 +26,15 @@ function BulletList({
   bulletColor: string;
   textColor: string;
 }) {
+  // Primers come back in the app language; align bullets to its direction.
+  const { isRTL } = useLanguagePreference();
+  const textAlign = startTextAlign(isRTL);
   return (
     <View style={styles.bulletList}>
       {items.map((item, index) => (
         <View style={styles.bulletRow} key={`${item}-${index}`}>
           <View style={[styles.bulletDot, { backgroundColor: bulletColor }]} />
-          <ThemedText style={[styles.bulletText, { color: textColor }]}>
+          <ThemedText style={[styles.bulletText, { color: textColor, textAlign }]}>
             {item}
           </ThemedText>
         </View>
@@ -38,6 +45,7 @@ function BulletList({
 
 export default function LessonPrimerCard({
   baselineBullets,
+  baselineLoading,
   personalizedBullets,
   personalizedLoading,
   personalizedUnavailable,
@@ -46,6 +54,9 @@ export default function LessonPrimerCard({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
+  const stateTextAlign = startTextAlign(isRTL);
 
   useEffect(() => {
     setExpanded(defaultExpanded);
@@ -76,7 +87,7 @@ export default function LessonPrimerCard({
         <View style={styles.headerLabel}>
           <Ionicons name="sparkles-outline" size={16} color={colors.primary} />
           <ThemedText style={[styles.headerText, { color: colors.primary }]}>
-            LESSON PRIMER
+            {t("hikmah.primerCardTitle")}
           </ThemedText>
         </View>
 
@@ -89,6 +100,12 @@ export default function LessonPrimerCard({
 
       {expanded ? (
         <View style={styles.body}>
+          {/* First view in a new language translates on demand (~5 s). */}
+          {baselineLoading && baselineBullets.length === 0 ? (
+            <ThemedText style={[styles.stateText, { color: colors.textSecondary, textAlign: stateTextAlign }]}>
+              {t("hikmah.baselineLoading")}
+            </ThemedText>
+          ) : null}
           <BulletList
             items={baselineBullets}
             bulletColor={colors.primary}
@@ -99,13 +116,13 @@ export default function LessonPrimerCard({
             <View style={styles.subHeader}>
               <Ionicons name="person-outline" size={15} color={colors.primary} />
               <ThemedText style={[styles.subHeaderText, { color: colors.primary }]}>
-                PERSONALIZED FOR YOU
+                {t("hikmah.personalizedTitle")}
               </ThemedText>
             </View>
 
             {personalizedLoading && personalizedBullets.length === 0 ? (
-              <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-                Preparing personalized primers...
+              <ThemedText style={[styles.stateText, { color: colors.textSecondary, textAlign: stateTextAlign }]}>
+                {t("hikmah.personalizedLoading")}
               </ThemedText>
             ) : null}
 
@@ -118,8 +135,8 @@ export default function LessonPrimerCard({
             ) : null}
 
             {shouldShowFallback ? (
-              <ThemedText style={[styles.stateText, { color: colors.textSecondary }]}>
-                No recommended personalized primers for this lesson.
+              <ThemedText style={[styles.stateText, { color: colors.textSecondary, textAlign: stateTextAlign }]}>
+                {t("hikmah.personalizedNone")}
               </ThemedText>
             ) : null}
           </View>

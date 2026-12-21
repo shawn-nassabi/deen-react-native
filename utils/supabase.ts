@@ -11,8 +11,8 @@
 
 import { CONFIG } from "@/utils/config";
 import { supabaseAuthStorage } from "@/utils/supabaseStorage";
-import { createClient } from "@supabase/supabase-js";
-import { AppState } from "react-native";
+import { createClient, type SupportedStorage } from "@supabase/supabase-js";
+import { AppState, Platform } from "react-native";
 
 // ---- Retry-enabled fetch ----
 // React Native's fetch (whatwg-fetch over native XHR) intermittently drops
@@ -42,14 +42,37 @@ async function fetchWithRetry(
 
 // ---- Supabase singleton ----
 
+// Expo Router also renders web routes in Node (no `window`), where
+// AsyncStorage throws on localStorage access and takes the dev server down:
+// there, use throwaway in-memory storage and don't persist or refresh.
+const isServerRender = Platform.OS === "web" && typeof window === "undefined";
+
+function createMemoryStorage(): SupportedStorage {
+  const store = new Map<string, string>();
+  return {
+    getItem: async (key) => store.get(key) ?? null,
+    setItem: async (key, value) => {
+      store.set(key, value);
+    },
+    removeItem: async (key) => {
+      store.delete(key);
+    },
+  };
+}
+
+// Native: chunked SecureStore; web: localStorage (see utils/supabaseStorage*.ts).
+const authStorage: SupportedStorage = isServerRender
+  ? createMemoryStorage()
+  : supabaseAuthStorage;
+
 export const supabase = createClient(
   CONFIG.SUPABASE_URL,
   CONFIG.SUPABASE_PUBLISHABLE_KEY,
   {
     auth: {
-      storage: supabaseAuthStorage,
-      autoRefreshToken: true,
-      persistSession: true,
+      storage: authStorage,
+      autoRefreshToken: !isServerRender,
+      persistSession: !isServerRender,
       detectSessionInUrl: false,
       flowType: "pkce",
     },

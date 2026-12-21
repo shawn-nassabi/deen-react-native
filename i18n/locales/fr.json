@@ -22,7 +22,9 @@
     "networkError": "Impossible de se connecter au serveur. Veuillez vérifier votre connexion internet.",
     "sessionError": "Une erreur s'est produite avec votre session de chat. Veuillez réessayer.",
     "referencesFailed": "Impossible d'obtenir les références. Veuillez réessayer.",
-    "rateLimited": "Vous envoyez des messages trop rapidement. Veuillez patienter un instant et réessayer."
+    "rateLimited": "Vous envoyez des messages trop rapidement. Veuillez patienter un instant et réessayer.",
+    "loadFailedTitle": "Chargement impossible",
+    "loadFailed": "Un problème est survenu de notre côté. Veuillez réessayer."
   },
   "chat": {
     "title": "Deen Chat",
@@ -68,6 +70,7 @@
     "languageDescription": "Choisissez votre langue préférée",
     "appearance": "Apparence",
     "appearanceDescription": "Choisissez l'apparence de Deen",
+    "languageRestartNote": "L'application redémarre lorsque vous passez d'une langue écrite de gauche à droite à une langue écrite de droite à gauche, et inversement.",
     "themeSystem": "Système",
     "themeSystemDescription": "Suivre les paramètres de l'appareil",
     "themeLight": "Clair",
@@ -215,7 +218,24 @@
     "minRead": "{{min}} min de lecture",
     "questionOf": "Question {{current}} sur {{total}}",
     "noQuestions": "Pas de questions pour cette page.",
-    "explanation": "Explication"
+    "explanation": "Explication",
+    "pageOf": "Page {{current}} sur {{total}}",
+    "contentComingSoon": "Contenu bientôt disponible...",
+    "markComplete": "Marquer comme terminé",
+    "markedComplete": "Terminé",
+    "primerHeading": "Avant de commencer",
+    "primerSubtitle": "Repères rapides pour {{title}}",
+    "primerHint": "Vous pouvez aussi utiliser la flèche suivante ci-dessous.",
+    "primerCardTitle": "INTRODUCTION À LA LEÇON",
+    "personalizedTitle": "PERSONNALISÉ POUR VOUS",
+    "personalizedLoading": "Préparation des introductions personnalisées...",
+    "baselineLoading": "Préparation de l'introduction à la leçon...",
+    "personalizedNone": "Aucune introduction personnalisée recommandée pour cette leçon.",
+    "askIntro": "Posez une question sur cette leçon ou demandez des précisions sur un concept particulier.",
+    "selectedText": "TEXTE SÉLECTIONNÉ",
+    "deenAi": "Deen AI",
+    "elaborationFailed": "Désolé, je n'ai pas pu obtenir de réponse pour le moment. Veuillez réessayer.",
+    "signInAgain": "Veuillez vous reconnecter pour continuer."
   },
   "references": {
     "title": "Références",

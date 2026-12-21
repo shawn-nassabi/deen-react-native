@@ -21,6 +21,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { WebBackHomeButton } from "@/components/ui/WebBackHomeButton";
 import WebAppHeader from "@/components/ui/WebAppHeader";
 import { useTranslation } from "react-i18next";
+import LoadErrorState from "@/components/ui/LoadErrorState";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
@@ -94,7 +95,7 @@ export default function HikmahScreen() {
   const [selectedWebTag, setSelectedWebTag] = useState(WEB_TAG_ALL);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   const searchInputRef = useRef<TextInput>(null);
   const deen = useDeenTheme();
   // Scroll metrics for the floating scroll arrow.
@@ -149,7 +150,7 @@ export default function HikmahScreen() {
 
   const loadData = async () => {
     try {
-      setError("");
+      setError(null);
       const data = await getHikmahTrees({ limit: 100, language: apiCode });
       const treesArray = Array.isArray(data) ? data : [];
 
@@ -183,7 +184,7 @@ export default function HikmahScreen() {
       setTrees(treesWithLessons);
     } catch (err: any) {
       console.error("Failed to load hikmah trees:", err);
-      setError(err?.message || "Failed to load hikmah trees.");
+      setError(err ?? new Error("Failed to load hikmah trees."));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -438,10 +439,10 @@ export default function HikmahScreen() {
                   Loading topics...
                 </ThemedText>
               </View>
-            ) : error ? (
+            ) : error != null ? (
               <View style={styles.webState}>
                 <ThemedText style={[styles.webErrorText, { color: colors.error }]}>
-                  {error}
+                  {error instanceof Error ? error.message : "Failed to load hikmah trees."}
                 </ThemedText>
               </View>
             ) : filtered.length === 0 && filteredComingSoon.length === 0 ? (
@@ -590,21 +591,15 @@ export default function HikmahScreen() {
             {t("hikmah.loadingTopics")}
           </ThemedText>
         </ScrollView>
-      ) : error ? (
-        <View style={[styles.center, { paddingTop: contentTopOffset }]}>
-          <ThemedText style={{ color: "red", textAlign: "center" }}>
-            {error}
-          </ThemedText>
-          <ThemedText
-            style={{
-              marginTop: 16,
-              color: colors.primary,
-              textDecorationLine: "underline",
+      ) : error != null ? (
+        <View style={{ flex: 1, paddingTop: contentTopOffset }}>
+          <LoadErrorState
+            error={error}
+            onRetry={() => {
+              setLoading(true);
+              loadData();
             }}
-            onPress={loadData}
-          >
-            {t("common.retry")}
-          </ThemedText>
+          />
         </View>
       ) : (
         <ScrollView
