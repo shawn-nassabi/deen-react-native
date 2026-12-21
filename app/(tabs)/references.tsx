@@ -6,6 +6,8 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReferencesHome from "@/components/references/ReferencesHome";
+import SavedBooksButton from "@/components/ui/SavedBooksButton";
+import Reanimated, { FadeInDown, FadeOut } from "react-native-reanimated";
 import GlassSurface from "@/components/ui/GlassSurface";
 import { getTabBarClearance } from "@/components/navigation/tabBarMetrics";
 import {
@@ -80,6 +82,7 @@ export default function ReferencesScreen() {
   const webInputRef = useRef<TextInput>(null);
 
   const [history, setHistory] = useState<ReferenceSearchEntry[]>([]);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   useEffect(() => {
     loadReferenceHistory().then(setHistory);
@@ -381,6 +384,13 @@ export default function ReferencesScreen() {
   }
 
   const tabBarClearance = getTabBarClearance(insets.bottom);
+  // Recent searches shown under the focused search bar, filtered as you type.
+  const typed = query.trim().toLowerCase();
+  const suggestions = history
+    .filter((e) => !typed || e.query.toLowerCase().includes(typed))
+    .filter((e) => e.query.trim().toLowerCase() !== typed)
+    .slice(0, 5);
+
   const searchBar = (
     <View style={styles.topSearch}>
       <SearchInput
@@ -390,7 +400,59 @@ export default function ReferencesScreen() {
         isLoading={isLoading}
         focusRequest={inputFocusRequest}
         placeholder={t("library.searchPlaceholder")}
+        onFocus={() => setSearchFocused(true)}
+        // Short delay so a tap on a suggestion lands before the list hides.
+        onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
       />
+      {searchFocused && suggestions.length > 0 && (
+        <Reanimated.View
+          entering={FadeInDown.duration(180)}
+          exiting={FadeOut.duration(120)}
+          style={[
+            styles.suggestPanel,
+            {
+              backgroundColor: deen.surface,
+              borderColor: deen.border,
+              shadowOpacity: deen.scheme === "dark" ? 0 : 0.1,
+            },
+          ]}
+          accessibilityLabel={t("library.recentSearches")}
+        >
+          <View style={styles.suggestHeader}>
+            <Text style={[styles.suggestLabel, { color: deen.textSecondary }]} accessibilityRole="header">
+              {t("library.recentSearches")}
+            </Text>
+            <TouchableOpacity
+              onPress={handleClearHistory}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Clear recent searches"
+            >
+              <Text style={[styles.suggestClear, { color: deen.accent }]}>{t("library.clear")}</Text>
+            </TouchableOpacity>
+          </View>
+          {suggestions.map((entry) => (
+            <TouchableOpacity
+              key={`${entry.query}-${entry.searchedAt}`}
+              style={styles.suggestRow}
+              onPress={() => {
+                Keyboard.dismiss();
+                setSearchFocused(false);
+                setQuery(entry.query);
+                handleSearch(entry.query);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Search again: ${entry.query}`}
+            >
+              <Ionicons name="time-outline" size={18} color={deen.textMuted} />
+              <Text style={[styles.suggestText, { color: deen.text }]} numberOfLines={1}>
+                {entry.query}
+              </Text>
+              <Ionicons name="arrow-up-outline" size={16} color={deen.textMuted} style={{ transform: [{ rotate: "-45deg" }] }} />
+            </TouchableOpacity>
+          ))}
+        </Reanimated.View>
+      )}
     </View>
   );
 
@@ -466,7 +528,10 @@ export default function ReferencesScreen() {
             keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
           >
-            <Text style={[styles.libraryTitle, { color: deen.heading }]} accessibilityRole="header">{t("library.title")}</Text>
+            <View style={styles.libraryTitleRow}>
+              <Text style={[styles.libraryTitle, { color: deen.heading }]} accessibilityRole="header">{t("library.title")}</Text>
+              <SavedBooksButton />
+            </View>
             <Text style={[styles.librarySubtitle, { color: deen.textSecondary }]}>{t("library.subtitle")}</Text>
             <View style={styles.librarySearch}>{searchBar}</View>
             <ReferencesHome
@@ -493,7 +558,43 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 8,
   },
+  suggestPanel: {
+    marginTop: 8,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 18,
+    elevation: 4,
+  },
+  suggestHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 4,
+  },
+  suggestLabel: { fontSize: 13, fontWeight: "600" },
+  suggestClear: { fontSize: 13.5, fontWeight: "600" },
+  suggestRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 46,
+    paddingHorizontal: 16,
+  },
+  suggestText: { flex: 1, fontSize: 15.5 },
+  libraryTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    zIndex: 5,
+  },
   libraryTitle: {
+    flexShrink: 1,
     ...DeenType.display,
     fontSize: 28,
     lineHeight: 33,

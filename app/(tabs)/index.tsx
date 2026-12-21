@@ -26,6 +26,7 @@ import {
 } from "react-native";
 import Animated, {
   FadeIn,
+  FadeInDown,
   FadeOut,
   useAnimatedStyle,
   useSharedValue,
@@ -36,8 +37,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
 import DeenWordmark from "@/components/home/DeenWordmark";
 import HomeSidebar from "@/components/home/HomeSidebar";
+import SupportPrompt from "@/components/support/SupportPrompt";
 import { getTabBarClearance } from "@/components/navigation/tabBarMetrics";
 import PressableScale from "@/components/ui/PressableScale";
+import ProgressPill from "@/components/ui/ProgressPill";
 import { HIKMAH_TREE_ART } from "@/constants/artwork";
 import {
   DeenRadii as R,
@@ -48,6 +51,19 @@ import {
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { setPendingChatPrompt } from "@/utils/pendingChatPrompt";
+import {
+  getDailyQuiz,
+  loadQuizStreak,
+  localDayNumber,
+  recordQuizAnswer,
+  type QuizStreak,
+} from "@/utils/dailyQuiz";
+import {
+  REMINDER_HOUR,
+  disableQuizReminder,
+  enableQuizReminder,
+  isQuizReminderOn,
+} from "@/utils/quizReminder";
 
 // Short prompts for the Home chips: curious, natural, quick to read.
 const SUGGESTED_QUESTIONS = [
@@ -58,18 +74,27 @@ const SUGGESTED_QUESTIONS = [
   "What is the meaning of sabr?",
 ];
 
-// No quiz backend exists yet, so the daily question is static content.
-const QUIZ_OF_THE_DAY = {
-  question: "Allah Parted the Red Sea for who?",
-  answers: [
-    { letter: "A", text: "Imam Ali" },
-    { letter: "B", text: "Jesus" },
-    { letter: "C", text: "Moses" },
-    { letter: "D", text: "Imam Hussein" },
-  ],
-  correct: "C",
-  explanation: "Allah parted the sea for Prophet Musa (Moses).",
-};
+
+
+// "quiz" scrolls Home down to the Daily quiz instead of navigating.
+const SHORTCUTS: {
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  href: Href | "quiz";
+}[] = [
+  { label: "Quiz", icon: "bulb", href: "quiz" },
+  { label: "Hikmah", icon: "leaf", href: "/hikmah" },
+  { label: "Library", icon: "library", href: "/references" },
+  { label: "Settings", icon: "settings-sharp", href: "/settings" as Href },
+];
+
+/** Staggered rise-in for Home sections; Reduce Motion skips it. */
+const enter = (i: number) =>
+  FadeInDown.delay(60 + i * 70)
+    .duration(520)
+    .springify()
+    .damping(20)
+    .stiffness(140);
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -81,9 +106,63 @@ export default function HomeScreen() {
   const [question, setQuestion] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
+  // A new sourced question each calendar day; re-checked whenever Home is shown.
+  const [quizDay, setQuizDay] = useState(() => localDayNumber());
+  const quiz = useMemo(() => getDailyQuiz(quizDay), [quizDay]);
+  const [streak, setStreak] = useState<QuizStreak | null>(null);
+  const [reminderOn, setReminderOn] = useState(false);
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  useEffect(() => {
+    isQuizReminderOn().then(setReminderOn);
+  }, []);
+  useEffect(() => {
+    if (!reminderNote) return;
+    AccessibilityInfo.announceForAccessibility(reminderNote);
+    const timer = setTimeout(() => setReminderNote(null), 3200);
+    return () => clearTimeout(timer);
+  }, [reminderNote]);
+  const toggleReminder = async () => {
+    if (reminderOn) {
+      await disableQuizReminder();
+      setReminderOn(false);
+      setReminderNote("Daily reminder turned off");
+      return;
+    }
+    const ok = await enableQuizReminder();
+    setReminderOn(ok);
+    setReminderNote(
+      ok
+        ? `We’ll remind you every day at ${REMINDER_HOUR} AM`
+        : "Turn on notifications for Deen in Settings to get reminders"
+    );
+  };
+  const answerQuiz = (letter: string) => {
+    setQuizAnswer(letter);
+    recordQuizAnswer(letter).then(setStreak);
+  };
+  const hoursToNext = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 3600000));
+  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  useFocusEffect(
+    useCallback(() => {
+      const today = localDayNumber();
+      setQuizDay((prev) => {
+        if (prev !== today) setQuizAnswer(null);
+        return today;
+      });
+      // Re-read so a change made in Settings shows on the quiz bell.
+      isQuizReminderOn().then(setReminderOn);
+      loadQuizStreak(today).then((st) => {
+        setStreak(st);
+        if (st.todayAnswer) setQuizAnswer(st.todayAnswer);
+      });
+    }, [])
+  );
   const [showVoiceHint, setShowVoiceHint] = useState(false);
 
   const inputRef = useRef<TextInput>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  // Y offset of the Daily quiz section, for the Quiz shortcut.
+  const quizY = useRef(0);
   const menuButtonRef = useRef<View>(null);
 
   // Soft glow around the prompt box while it's focused.
@@ -123,7 +202,7 @@ export default function HomeScreen() {
       inputRef.current?.focus();
       return;
     }
-    setPendingChatPrompt(prompt);
+    setPendingChatPrompt(prompt, { autoSend: true });
     setQuestion("");
     router.push("/chat");
   };
@@ -134,13 +213,14 @@ export default function HomeScreen() {
   };
 
   const quizAnswered = quizAnswer !== null;
-  const quizCorrect = quizAnswer === QUIZ_OF_THE_DAY.correct;
+  const quizCorrect = quizAnswer === quiz.correct;
 
   return (
     <View style={styles.screen}>
       <AtmosphereBackground />
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[
           styles.content,
           {
@@ -168,14 +248,17 @@ export default function HomeScreen() {
           <DeenWordmark size={32} color={theme.logo} />
         </View>
 
-        <View style={styles.intro}>
+        <Animated.View entering={enter(0)}>
+<View style={styles.intro}>
           <Text style={styles.greeting}>Salam Alaykom,</Text>
           <Text style={styles.title} accessibilityRole="header">
             Ask About Islam.
           </Text>
         </View>
+        </Animated.View>
 
         {/* Question box */}
+        <Animated.View entering={enter(1)}>
         <Animated.View style={[styles.promptCard, promptGlow]}>
           <TextInput
             ref={inputRef}
@@ -230,8 +313,10 @@ export default function HomeScreen() {
             </PressableScale>
           </View>
         </Animated.View>
+        </Animated.View>
 
         {/* Suggested questions, scrolling edge to edge */}
+        <Animated.View entering={enter(2)}>
         {SUGGESTED_QUESTIONS.length > 0 && (
           <ScrollView
             horizontal
@@ -257,8 +342,34 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         )}
+        </Animated.View>
+
+        {/* Shortcuts: round icon buttons resting in soft wells */}
+        <Animated.View entering={enter(3)} style={styles.shortcuts}>
+          {SHORTCUTS.map((item) => (
+            <PressableScale
+              key={item.label}
+              accessibilityRole="button"
+              accessibilityLabel={item.href === "quiz" ? "Daily quiz" : item.label}
+              accessibilityHint={item.href === "quiz" ? "Scrolls to today's question" : undefined}
+              onPress={() =>
+                item.href === "quiz"
+                  ? scrollRef.current?.scrollTo({ y: Math.max(quizY.current - 12, 0), animated: true })
+                  : router.push(item.href)
+              }
+              scaleTo={0.94}
+              style={styles.shortcutWell}
+            >
+              <View style={styles.shortcutIcon} importantForAccessibility="no-hide-descendants">
+                <Ionicons name={item.icon} size={21} color={theme.text} />
+              </View>
+              <Text style={styles.shortcutLabel}>{item.label}</Text>
+            </PressableScale>
+          ))}
+        </Animated.View>
 
         {/* Continue Learning */}
+        <Animated.View entering={enter(4)}>
         <Text style={[styles.sectionTitle, styles.learningHeading]}>Continue learning</Text>
         <ContinueLearningCard
           learning={learning}
@@ -267,24 +378,77 @@ export default function HomeScreen() {
           onPress={() => router.push(learning.resumeHref as Href)}
         />
 
+
+        </Animated.View>
+
         {/* Quiz of the Day */}
+        <Animated.View
+          entering={enter(5)}
+          onLayout={(e) => (quizY.current = e.nativeEvent.layout.y)}
+        >
         <Text style={[styles.sectionTitle, styles.quizHeading]}>Daily quiz</Text>
         <View style={styles.quizCard}>
-          <Text style={styles.quizQuestion}>{QUIZ_OF_THE_DAY.question}</Text>
+          <View style={styles.quizTop}>
+            <View style={styles.quizIcon}>
+              <Ionicons name="bulb" size={17} color={theme.accent} />
+            </View>
+            <View style={styles.quizTopText}>
+              <Text style={styles.quizEyebrow}>Today’s question</Text>
+              <Text style={styles.quizDate}>{todayLabel}</Text>
+            </View>
+            <PressableScale
+              onPress={toggleReminder}
+              scaleTo={0.9}
+              hitSlop={6}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: reminderOn }}
+              accessibilityLabel="Daily quiz reminder"
+              style={[styles.bellButton, reminderOn && styles.bellButtonOn]}
+            >
+              <Ionicons
+                name={reminderOn ? "notifications" : "notifications-outline"}
+                size={17}
+                color={reminderOn ? theme.accentText : theme.text}
+              />
+            </PressableScale>
+            {streak && streak.count > 0 ? (
+              <View
+                style={styles.streakPill}
+                accessible
+                accessibilityLabel={`${streak.count} day streak`}
+              >
+                <Ionicons name="flame" size={14} color={theme.accent} />
+                <Text style={styles.streakText}>
+                  {streak.count} {streak.count === 1 ? "day" : "days"}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          {reminderNote && (
+            <Animated.Text
+              entering={FadeIn.duration(180)}
+              exiting={FadeOut.duration(180)}
+              style={styles.reminderNote}
+              accessibilityLiveRegion="polite"
+            >
+              {reminderNote}
+            </Animated.Text>
+          )}
+          <Text style={styles.quizQuestion} accessibilityRole="header">{quiz.question}</Text>
           <View style={styles.answers} accessibilityRole="radiogroup">
-            {QUIZ_OF_THE_DAY.answers.map(({ letter, text }) => {
+            {quiz.answers.map(({ letter, text }) => {
               const isPicked = quizAnswer === letter;
-              const isCorrect = letter === QUIZ_OF_THE_DAY.correct;
+              const isCorrect = letter === quiz.correct;
               const showCorrect = quizAnswered && isCorrect;
               const showWrong = isPicked && !isCorrect;
               return (
+                <React.Fragment key={letter}>
                 <PressableScale
-                  key={letter}
                   accessibilityRole="radio"
                   accessibilityLabel={`${letter}, ${text}`}
                   accessibilityState={{ checked: isPicked, disabled: quizAnswered }}
                   disabled={quizAnswered}
-                  onPress={() => setQuizAnswer(letter)}
+                  onPress={() => answerQuiz(letter)}
                   scaleTo={0.95}
                   style={[
                     styles.answerButton,
@@ -321,36 +485,48 @@ export default function HomeScreen() {
                     </Animated.View>
                   )}
                 </PressableScale>
+                {isPicked && (
+                  <Animated.View
+                    entering={FadeInDown.duration(260)}
+                    style={[
+                      styles.quizFeedbackRow,
+                      { borderLeftColor: quizCorrect ? theme.accent : theme.danger },
+                    ]}
+                    accessibilityLiveRegion="polite"
+                  >
+                    <Text
+                      style={[
+                        styles.quizFeedback,
+                        { color: quizCorrect ? theme.accent : theme.danger },
+                      ]}
+                    >
+                      {quizCorrect ? "Correct. " : `Not quite. The answer is ${quiz.correct}. `}
+                      <Text style={styles.quizExplanation}>{quiz.explanation}</Text>
+                      <Text style={styles.quizSource}>{"\n"}{quiz.source}</Text>
+                    </Text>
+                    <PressableScale
+                      accessibilityRole="button"
+                      accessibilityLabel="Try the quiz again"
+                      onPress={() => setQuizAnswer(null)}
+                      hitSlop={8}
+                      style={styles.retryButton}
+                    >
+                      <Text style={styles.retryText}>Try again</Text>
+                    </PressableScale>
+                  </Animated.View>
+                )}
+                </React.Fragment>
               );
             })}
           </View>
-          {quizAnswered && (
-            <Animated.View
-              entering={FadeIn.duration(260)}
-              style={styles.quizFeedbackRow}
-              accessibilityLiveRegion="polite"
-            >
-              <Text
-                style={[
-                  styles.quizFeedback,
-                  { color: quizCorrect ? theme.accent : theme.danger },
-                ]}
-              >
-                {quizCorrect ? "Correct. " : "Not quite. "}
-                <Text style={styles.quizExplanation}>{QUIZ_OF_THE_DAY.explanation}</Text>
-              </Text>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel="Try the quiz again"
-                onPress={() => setQuizAnswer(null)}
-                hitSlop={8}
-                style={styles.retryButton}
-              >
-                <Text style={styles.retryText}>Try again</Text>
-              </PressableScale>
-            </Animated.View>
-          )}
+          <View style={styles.quizFooter}>
+            <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
+            <Text style={styles.quizFooterText}>
+              New question in {hoursToNext} {hoursToNext === 1 ? "hour" : "hours"}
+            </Text>
+          </View>
         </View>
+        </Animated.View>
       </ScrollView>
 
       {/* Fades scrolled content out under the status bar */}
@@ -360,11 +536,12 @@ export default function HomeScreen() {
         style={[styles.statusBarScrim, { height: insets.top + 8 }]}
       />
 
+      <SupportPrompt />
+
       <HomeSidebar
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
         onDismissed={restoreMenuFocus}
-        learning={learning}
       />
     </View>
   );
@@ -404,14 +581,8 @@ function ContinueLearningCard({ learning, styles, theme, onPress }: ContinueLear
     meta = `Hikmah Tree · ${lessonsLeft} ${lessonsLeft === 1 ? "lesson" : "lessons"} left`;
   }
 
-  const showBar = !!tree && status !== "empty" && percent > 0;
-
-  // Progress bar eases to its value on mount.
-  const progress = useSharedValue(0);
-  useEffect(() => {
-    progress.value = withTiming(percent, { duration: 700 });
-  }, [percent, progress]);
-  const fillStyle = useAnimatedStyle(() => ({ width: `${progress.value}%` }));
+  const showBar = !!tree && status !== "empty" && total > 0;
+  const done = Math.max(0, total - lessonsLeft);
 
   return (
     <PressableScale
@@ -452,28 +623,41 @@ function ContinueLearningCard({ learning, styles, theme, onPress }: ContinueLear
         </Text>
         <Text style={styles.learningMeta}>{meta}</Text>
         {showBar && (
-          <View style={styles.progressTrack}>
-            <Animated.View style={[styles.progressFill, fillStyle]} />
+          <View style={styles.progressWrap}>
+            <ProgressPill
+              done={done}
+              total={total}
+              unit={total === 1 ? "lesson" : "lessons"}
+              trackColor="rgba(255,255,255,0.18)"
+              fillColor="#FFFFFF"
+              textColor="#FFFFFF"
+              mutedColor="rgba(255,255,255,0.88)"
+            />
           </View>
         )}
         <View style={styles.learningAction}>
           <Text style={styles.learningActionText}>{action}</Text>
-          <Ionicons name="arrow-forward" size={14} color={learningAccent(theme)} />
+          <Ionicons name="arrow-forward" size={14} color={learningActionInk(theme)} />
         </View>
       </View>
     </PressableScale>
   );
 }
 
+/** Ink for the white pill button on the green card. */
+function learningActionInk(t: DeenTheme) {
+  return t.scheme === "dark" ? "#06231B" : "#1F7F5C";
+}
+
 /** The Hikmah card is always deep emerald, so its accent is mint in both themes. */
 function learningAccent(t: DeenTheme) {
-  return t.scheme === "dark" ? t.accent : "#7FF0C8";
+  return t.scheme === "dark" ? t.accent : "#FFFFFF";
 }
 
 function makeStyles(t: DeenTheme) {
   const dark = t.scheme === "dark";
   const onEmerald = "#F4FAF7";
-  const onEmeraldSoft = "rgba(244,250,247,0.66)";
+  const onEmeraldSoft = "rgba(244,250,247,0.86)";
 
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: t.bg },
@@ -497,20 +681,28 @@ function makeStyles(t: DeenTheme) {
       justifyContent: "center",
     },
 
-    intro: { marginTop: 22, marginBottom: S.lg },
-    greeting: { ...T.greeting, color: t.textSecondary, marginBottom: 2 },
-    title: { ...T.display, color: t.heading },
+    intro: { marginTop: 30, marginBottom: 26, alignItems: "center" },
+    greeting: { ...T.greeting, fontSize: 17, color: t.textSecondary, marginBottom: 6 },
+    title: {
+      fontSize: 40,
+      lineHeight: 44,
+      fontWeight: "700",
+      letterSpacing: -1.4,
+      color: t.heading,
+      textAlign: "center",
+    },
 
     promptCard: {
       backgroundColor: t.surfaceStrong,
       borderRadius: R.field,
       borderWidth: StyleSheet.hairlineWidth,
-      paddingHorizontal: 14,
-      paddingTop: 13,
-      paddingBottom: 10,
-      shadowColor: dark ? "#12B886" : "#0F9F72",
-      shadowOffset: { width: 0, height: 0 },
-      shadowRadius: 18,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+      paddingBottom: 12,
+      shadowColor: dark ? "#12B886" : "#1E2A25",
+      shadowOffset: { width: 0, height: dark ? 0 : 8 },
+      shadowRadius: dark ? 18 : 20,
+      ...(dark ? null : { shadowOpacity: 0.07 }),
     },
     promptInput: {
       ...T.body,
@@ -550,30 +742,52 @@ function makeStyles(t: DeenTheme) {
       gap: 6,
       backgroundColor: t.accent,
       borderRadius: R.pill,
-      paddingHorizontal: 16,
-      height: 38,
+      paddingHorizontal: 18,
+      height: 42,
       minWidth: 44,
       shadowColor: t.accent,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: dark ? 0.18 : 0.12,
-      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: dark ? 0.25 : 0.4,
+      shadowRadius: 12,
     },
     askButtonText: { ...T.label, color: t.accentText },
 
     suggestionsScroller: { marginTop: S.md, marginHorizontal: -S.gutter },
     suggestions: { paddingHorizontal: S.gutter, gap: 6 },
     suggestionChip: {
-      borderRadius: R.chip,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.border,
+      borderRadius: R.pill,
       backgroundColor: t.surfaceRaised,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
+      paddingHorizontal: 15,
+      paddingVertical: 9,
     },
-    suggestionText: { ...T.meta, fontSize: 14, color: t.textSecondary },
+    suggestionText: { ...T.meta, fontSize: 14, fontWeight: "500", color: t.text },
 
-    sectionTitle: { ...T.section, color: t.text, marginBottom: 10 },
-    learningHeading: { marginTop: 30 },
+
+    shortcuts: { flexDirection: "row", gap: 10, marginTop: 24 },
+    shortcutWell: {
+      flex: 1,
+      alignItems: "center",
+      paddingTop: 10,
+      paddingBottom: 12,
+      borderRadius: 40,
+      backgroundColor: t.surfaceRaised,
+    },
+    shortcutIcon: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: dark ? "rgba(255,255,255,0.08)" : "#FFFFFF",
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: dark ? 0 : 0.08,
+      shadowRadius: 8,
+    },
+    shortcutLabel: { ...T.meta, fontSize: 12.5, color: t.textSecondary, marginTop: 8 },
+
+    sectionTitle: { ...T.section, fontSize: 22, lineHeight: 28, color: t.text, marginBottom: 12 },
+    learningHeading: { marginTop: 28 },
     learningCard: {
       borderRadius: R.card,
       overflow: "hidden",
@@ -589,25 +803,32 @@ function makeStyles(t: DeenTheme) {
     learningInfo: { padding: 18, paddingRight: HIKMAH_TREE_ART ? 128 : 56 },
     learningTitle: { ...T.cardTitle, color: onEmerald },
     learningMeta: { ...T.meta, color: onEmeraldSoft, marginTop: 4 },
-    progressTrack: {
-      height: 3,
-      borderRadius: 2,
-      backgroundColor: "rgba(255,255,255,0.12)",
-      marginTop: 12,
-      overflow: "hidden",
+    progressWrap: { marginTop: 14 },
+    learningAction: {
+      flexDirection: "row",
+      alignSelf: "flex-start",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 16,
+      backgroundColor: dark ? t.accent : "#FFFFFF",
+      borderRadius: R.pill,
+      paddingHorizontal: 18,
+      height: 40,
     },
-    progressFill: { height: "100%", borderRadius: 2, backgroundColor: learningAccent(t) },
-    learningAction: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 14 },
-    learningActionText: { ...T.label, color: learningAccent(t) },
+    learningActionText: { ...T.label, color: learningActionInk(t) },
 
     quizHeading: { marginTop: 28 },
     quizCard: {
       backgroundColor: t.surface,
       borderRadius: R.card,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: dark ? StyleSheet.hairlineWidth : 0,
       borderColor: t.border,
-      padding: 14,
-      paddingTop: 16,
+      padding: 16,
+      paddingTop: 18,
+      shadowColor: "#1E2A25",
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: dark ? 0 : 0.06,
+      shadowRadius: 20,
     },
     quizQuestion: { ...T.cardTitle, fontSize: 16.5, lineHeight: 22, color: t.text, marginBottom: 12 },
     answers: { gap: 7 },
@@ -615,10 +836,10 @@ function makeStyles(t: DeenTheme) {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      borderRadius: R.chip,
+      borderRadius: R.pill,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: t.borderStrong,
-      backgroundColor: "transparent",
+      borderColor: dark ? t.borderStrong : "transparent",
+      backgroundColor: dark ? "transparent" : t.bg,
       paddingVertical: 10,
       paddingHorizontal: 12,
       minHeight: 44,
@@ -626,19 +847,73 @@ function makeStyles(t: DeenTheme) {
     answerCorrect: { borderColor: t.accent, backgroundColor: t.accentSoft },
     answerWrong: { borderColor: t.danger, backgroundColor: t.dangerSoft },
     answerDimmed: { opacity: 0.5 },
-    answerLetterBox: { width: 16, alignItems: "center" },
-    answerLetterBoxCorrect: {},
+    answerLetterBox: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: dark ? t.surfaceRaised : "#FFFFFF",
+    },
+    answerLetterBoxCorrect: { backgroundColor: t.accent },
     answerLetter: { ...T.meta, fontWeight: "600", color: t.textMuted },
-    answerLetterOnAccent: { color: t.accent },
+    answerLetterOnAccent: { color: t.accentText },
+    quizTop: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
+    quizIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: t.accentSoft,
+    },
+    quizTopText: { flex: 1, minWidth: 0 },
+    quizEyebrow: { ...T.label, fontSize: 14, color: t.text },
+    quizDate: { ...T.meta, fontSize: 12.5, color: t.textSecondary },
+    streakPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      paddingHorizontal: 10,
+      height: 28,
+      borderRadius: R.pill,
+      backgroundColor: t.accentSoft,
+    },
+    streakText: { fontSize: 13, fontWeight: "600", color: t.accent },
+    bellButton: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: t.surfaceRaised,
+    },
+    bellButtonOn: { backgroundColor: t.accent },
+    reminderNote: { ...T.meta, fontSize: 13, color: t.accent, marginTop: -6, marginBottom: 10 },
+    quizFooter: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 5,
+      marginTop: 14,
+    },
+    quizFooterText: { ...T.meta, fontSize: 12.5, color: t.textSecondary },
     answerText: { ...T.body, fontSize: 15, flex: 1, color: t.text },
     answerTextWrong: { color: t.danger },
+    // Sits right under the chosen answer, tied to it by a coloured rule.
     quizFeedbackRow: {
       flexDirection: "row",
       alignItems: "flex-start",
       gap: 12,
-      marginTop: 12,
+      marginTop: 2,
+      marginBottom: 4,
+      marginLeft: 14,
+      paddingLeft: 12,
+      paddingVertical: 4,
+      borderLeftWidth: 2,
     },
     quizFeedback: { ...T.meta, fontSize: 14, fontWeight: "600", flex: 1 },
+    quizSource: { fontWeight: "500", color: t.textMuted },
     quizExplanation: { fontWeight: "400", color: t.textSecondary },
     retryButton: { paddingVertical: 2 },
     retryText: { ...T.meta, fontSize: 14, fontWeight: "600", color: t.accent },

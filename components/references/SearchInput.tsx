@@ -26,6 +26,8 @@ interface SearchInputProps {
   isLoading: boolean;
   placeholder?: string;
   focusRequest?: number;
+  onFocus?: () => void;
+  onBlur?: () => void;
 }
 
 // Height constants
@@ -46,6 +48,8 @@ export default function SearchInput({
   isLoading,
   placeholder,
   focusRequest = 0,
+  onFocus,
+  onBlur,
 }: SearchInputProps) {
   const colorScheme = useColorScheme();
   const deen = useDeenTheme();
@@ -99,6 +103,8 @@ export default function SearchInput({
       >
         <TextInput
           ref={inputRef}
+          onFocus={onFocus}
+          onBlur={onBlur}
           style={[
             styles.input,
             webInputFocusReset,
@@ -107,7 +113,8 @@ export default function SearchInput({
             },
           ]}
           placeholder={resolvedPlaceholder}
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={deen.textMuted}
+          accessibilityLabel="Search references"
           value={value}
           onChangeText={onChange}
           multiline
@@ -128,11 +135,15 @@ export default function SearchInput({
           onPress={handleSubmit}
           disabled={isDisabled}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Search"
+          hitSlop={6}
+          accessibilityState={{ disabled: isDisabled }}
         >
           <Ionicons
             name="search"
             size={18}
-            color={isDisabled ? colors.muted : deen.accentText}
+            color={isDisabled ? deen.textSecondary : deen.accentText}
           />
         </TouchableOpacity>
       </PlatformBlurView>

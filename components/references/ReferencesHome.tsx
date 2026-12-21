@@ -6,10 +6,9 @@
  * "Recent searches" from the on-device search history.
  */
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import { StyleSheet, Text, View } from "react-native";
 
 import PressableScale from "@/components/ui/PressableScale";
 import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
@@ -55,43 +54,17 @@ export default function ReferencesHome({
   const { t } = useTranslation();
   const theme = useDeenTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
-  const C = { green: theme.accent, muted: theme.textMuted };
-  const [savedNote, setSavedNote] = useState(false);
   const last = history[0];
-  const recent = history.slice(last ? 1 : 0, 6);
-
+  
   return (
     <View style={styles.root}>
-      {/* ---- Mini library ---- */}
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={t("library.savedBooks")}
-        onPress={() => setSavedNote((v) => !v)}
-        scaleTo={0.97}
-        style={styles.savedRow}
-      >
-        <View style={styles.savedIcon}>
-          <Ionicons name="bookmark-outline" size={22} color={C.green} />
-        </View>
-        <Text style={styles.savedTitle}>{t("library.savedBooks")}</Text>
-        <View style={styles.savedBadge}>
-          <Text style={styles.savedBadgeText}>{t("library.booksCount", { count: 0 })}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={17} color={C.muted} />
-      </PressableScale>
-      {savedNote ? (
-        <Animated.Text entering={FadeIn.duration(160)} style={styles.note}>
-          {t("library.savedBooksSoon")}
-        </Animated.Text>
-      ) : null}
-
-      <Text style={styles.sectionTitle}>{t("library.browseCategories")}</Text>
+      <Text style={styles.sectionTitle} accessibilityRole="header">{t("library.browseCategories")}</Text>
       <View style={styles.grid}>
         {CATEGORIES.map((c) => (
           <PressableScale
             key={c.key}
             accessibilityRole="button"
-            accessibilityLabel={t(`library.categories.${c.key}.title`)}
+            accessibilityLabel={`${t(`library.categories.${c.key}.title`)}, ${t(`library.categories.${c.key}.subtitle`)}`}
             accessibilityHint={t("library.categoryHint")}
             onPress={() => onSearch(t(`library.categories.${c.key}.query`))}
             scaleTo={0.96}
@@ -113,17 +86,18 @@ export default function ReferencesHome({
       </View>
 
       {/* ---- Pick up where you left off ---- */}
-      <Text style={styles.sectionTitle}>{t("library.pickUp")}</Text>
+      <Text style={styles.sectionTitle} accessibilityRole="header">{t("library.pickUp")}</Text>
       {last ? (
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={`${t("library.pickUp")}: ${last.query}`}
+          accessibilityHint="Runs this search again"
           onPress={() => onSearch(last.query)}
           scaleTo={0.97}
           style={styles.resumeCard}
         >
           <View style={styles.resumeIcon}>
-            <Ionicons name="reader-outline" size={22} color={C.green} />
+            <Ionicons name="reader-outline" size={22} color="#FFFFFF" />
           </View>
           <View style={styles.resumeText}>
             <Text style={styles.resumeQuery} numberOfLines={2}>
@@ -136,7 +110,7 @@ export default function ReferencesHome({
               {timeAgo(t, last.searchedAt)}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={C.muted} />
+          <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
         </PressableScale>
       ) : (
         <View style={styles.emptyCard}>
@@ -144,45 +118,6 @@ export default function ReferencesHome({
         </View>
       )}
 
-      {/* ---- Recent searches ---- */}
-      <View style={styles.sectionHeaderRow}>
-        <Text style={[styles.sectionTitle, styles.sectionTitleInline]}>
-          {t("library.recentSearches")}
-        </Text>
-        {history.length > 0 ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={onClearHistory}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.clearText}>{t("library.clear")}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
-      {recent.length > 0 ? (
-        <View style={styles.recentList}>
-          {recent.map((entry, i) => (
-            <PressableScale
-              key={`${entry.query}-${entry.searchedAt}`}
-              accessibilityRole="button"
-              accessibilityLabel={entry.query}
-              onPress={() => onSearch(entry.query)}
-              scaleTo={0.98}
-              style={[styles.recentRow, i > 0 && styles.recentDivider]}
-            >
-              <Ionicons name="time-outline" size={18} color={C.muted} />
-              <Text style={styles.recentText} numberOfLines={1}>
-                {entry.query}
-              </Text>
-              <Ionicons name="arrow-up-outline" size={16} color={C.muted} style={styles.recentArrow} />
-            </PressableScale>
-          ))}
-        </View>
-      ) : (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyText}>{t("library.recentEmpty")}</Text>
-        </View>
-      )}
     </View>
   );
 }
@@ -252,7 +187,7 @@ function makeStyles(t: DeenTheme) {
     },
     categoryText: { flex: 1, minWidth: 0 },
     categoryTitle: { ...T.bodyMedium, fontSize: 14.5, color: t.text },
-    categorySub: { ...T.meta, fontSize: 12, lineHeight: 15, color: t.textMuted, marginTop: 1 },
+    categorySub: { ...T.meta, fontSize: 12.5, lineHeight: 16, color: t.textSecondary, marginTop: 1 },
     resumeCard: {
       borderRadius: R.card,
       overflow: "hidden",
@@ -268,11 +203,11 @@ function makeStyles(t: DeenTheme) {
       borderRadius: 11,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "rgba(255,255,255,0.08)",
+      backgroundColor: "rgba(255,255,255,0.16)",
     },
     resumeText: { flex: 1, minWidth: 0 },
     resumeQuery: { ...T.cardTitle, fontSize: 16, lineHeight: 21, color: "#F4FAF7" },
-    resumeMeta: { ...T.meta, fontSize: 12.5, color: "rgba(244,250,247,0.65)", marginTop: 3 },
+    resumeMeta: { ...T.meta, fontSize: 12.5, color: "rgba(244,250,247,0.9)", marginTop: 3 },
     emptyCard: { ...card, padding: 16 },
     emptyText: { ...T.meta, fontSize: 14, lineHeight: 19, color: t.textMuted },
     recentList: { ...card, overflow: "hidden" },

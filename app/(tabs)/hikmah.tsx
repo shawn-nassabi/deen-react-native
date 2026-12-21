@@ -14,6 +14,10 @@ import {
   type ViewStyle,
 } from "react-native";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
+import ScrollArrow from "@/components/ui/ScrollArrow";
+import { TAB_BAR_HEIGHT, getTabBarBottomOffset } from "@/components/navigation/tabBarMetrics";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { WebBackHomeButton } from "@/components/ui/WebBackHomeButton";
 import WebAppHeader from "@/components/ui/WebAppHeader";
 import { useTranslation } from "react-i18next";
@@ -82,7 +86,7 @@ export default function HikmahScreen() {
   const { apiCode, isRTL } = useLanguagePreference();
   const blurIntensity = Platform.OS === "android" ? 120 : 60;
   const headerOverlayColor =
-    colorScheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.65)";
+    colorScheme === "dark" ? "rgba(0,0,0,0.35)" : "rgba(236,238,237,0.8)";
   const [headerHeight, setHeaderHeight] = useState(0);
   const [trees, setTrees] = useState<HikmahTree[]>([]);
   const [query, setQuery] = useState("");
@@ -92,6 +96,12 @@ export default function HikmahScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const searchInputRef = useRef<TextInput>(null);
+  const deen = useDeenTheme();
+  // Scroll metrics for the floating scroll arrow.
+  const listRef = useRef<ScrollView>(null);
+  const [scrollY, setScrollY] = useState(0);
+  const [contentH, setContentH] = useState(0);
+  const [viewportH, setViewportH] = useState(0);
 
   const hydrateBackendProgress = async (treesWithLessons: HikmahTree[]) => {
     try {
@@ -487,7 +497,7 @@ export default function HikmahScreen() {
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={[styles.container, { backgroundColor: deen.bg }]}>
       <PlatformBlurView
         intensity={blurIntensity}
         tint={colorScheme === "dark" ? "dark" : "light"}
@@ -525,7 +535,7 @@ export default function HikmahScreen() {
         <View
           style={[
             styles.searchContainer,
-            { backgroundColor: colors.panel, borderColor: colors.border },
+            { backgroundColor: deen.composer, borderColor: deen.borderStrong },
             isDesktop && { maxWidth: contentMaxWidth, alignSelf: "center", width: "100%" },
           ]}
         >
@@ -598,7 +608,12 @@ export default function HikmahScreen() {
         </View>
       ) : (
         <ScrollView
+          ref={listRef}
           style={styles.scroll}
+          onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}
+          scrollEventThrottle={64}
+          onContentSizeChange={(_, h) => setContentH(h)}
+          onLayout={(e) => setViewportH(e.nativeEvent.layout.height)}
           contentContainerStyle={[
             styles.scrollContent,
             { paddingTop: contentTopOffset, paddingHorizontal: pagePadding },
@@ -620,15 +635,23 @@ export default function HikmahScreen() {
             </View>
           ) : (
             <View style={isDesktop && styles.desktopGrid}>
-              {filtered.map((tree) => (
-                <View key={tree.id} style={isDesktop && styles.desktopGridItem}>
+              {filtered.map((tree, i) => (
+                <Animated.View
+                  key={tree.id}
+                  entering={FadeInDown.delay(Math.min(i, 6) * 80).springify().damping(20).stiffness(150)}
+                  style={isDesktop && styles.desktopGridItem}
+                >
                   <TreeCard tree={tree} />
-                </View>
+                </Animated.View>
               ))}
-              {filteredComingSoon.map((course) => (
-                <View key={course.id} style={isDesktop && styles.desktopGridItem}>
+              {filteredComingSoon.map((course, i) => (
+                <Animated.View
+                  key={course.id}
+                  entering={FadeInDown.delay(Math.min(filtered.length + i, 8) * 80).springify().damping(20).stiffness(150)}
+                  style={isDesktop && styles.desktopGridItem}
+                >
                   <ComingSoonCard title={course.title} />
-                </View>
+                </Animated.View>
               ))}
             </View>
           )}
@@ -649,6 +672,15 @@ export default function HikmahScreen() {
             </ThemedText>
           </View>
         </ScrollView>
+      )}
+      {!loading && !error && (
+        <ScrollArrow
+          offsetY={scrollY}
+          contentHeight={contentH}
+          viewportHeight={viewportH}
+          onScrollTo={(y) => listRef.current?.scrollTo({ y, animated: true })}
+          bottom={getTabBarBottomOffset(insets.bottom) + TAB_BAR_HEIGHT + 14}
+        />
       )}
     </ThemedView>
   );
@@ -794,10 +826,10 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
     gap: 8,
   },
   searchInput: {
@@ -815,7 +847,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingBottom: 40,
+    // Clears the floating tab bar.
+    paddingBottom: 150,
   },
   desktopGrid: {
     flexDirection: "row",

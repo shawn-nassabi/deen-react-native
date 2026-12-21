@@ -21,6 +21,11 @@ import { router } from "expo-router";
 import { useDeenLegacyColors } from "@/hooks/use-deen-legacy-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { setPendingChatPrompt } from "@/utils/pendingChatPrompt";
+import {
+  referenceId,
+  toggleSavedReference,
+  useSavedReferences,
+} from "@/utils/savedReferences";
 
 interface ReferenceMetadata {
   type?: "hadith" | "quran";
@@ -60,6 +65,13 @@ export default function ReferenceItem({
   const colors = useDeenLegacyColors();
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const saved = useSavedReferences();
+  const isSaved = saved.some(
+    (item) => item.id === referenceId(reference as Record<string, unknown>)
+  );
+  const handleToggleSave = () => {
+    toggleSavedReference(reference as Record<string, unknown>, type);
+  };
 
   // Animation values for reveal
   const translateX = useRef(new Animated.Value(-50)).current;
@@ -103,51 +115,24 @@ export default function ReferenceItem({
     String(value).trim() === "unspecified";
 
   // Build condensed preview with essential metadata
-  const buildHadithMetadataLine = () => {
-    const parts = [];
-    
-    // Primary identifiers
-    if (metadata.collection) parts.push(metadata.collection);
-    if (metadata.author) parts.push(metadata.author);
-    if (metadata.hadith_no) parts.push(`Hadith #${metadata.hadith_no}`);
-    
-    return parts.filter(Boolean).join(" • ");
-  };
-
-  const buildHadithSecondaryLine = () => {
-    const parts = [];
-    
-    // Secondary details
-    if (metadata.chapter_number) parts.push(`Ch. ${metadata.chapter_number}`);
-    if (metadata.chapter_title) parts.push(metadata.chapter_title);
-    if (metadata.book_title) parts.push(metadata.book_title);
-    if (metadata.volume) parts.push(`Vol. ${metadata.volume}`);
-    
-    return parts.filter(Boolean).join(" • ");
-  };
-
-  const buildQuranMetadataLine = () => {
-    const parts = [];
-    if (metadata.surah_name) parts.push(metadata.surah_name);
-    if (quranVerseLabel) parts.push(`Verses ${quranVerseLabel}`);
-    if (metadata.title) parts.push(metadata.title);
-    return parts.filter(Boolean).join(" • ");
-  };
-
-  const buildQuranSecondaryLine = () => {
-    const parts = [];
-    if (metadata.author) parts.push(metadata.author);
-    if (metadata.collection) parts.push(metadata.collection);
-    if (metadata.volume) parts.push(`Vol. ${metadata.volume}`);
-    return parts.filter(Boolean).join(" • ");
-  };
-
-  const metadataLine1 = isQuran
-    ? buildQuranMetadataLine() || "Quran Reference"
-    : buildHadithMetadataLine() || "Reference";
-  const metadataLine2 = isQuran
-    ? buildQuranSecondaryLine()
-    : buildHadithSecondaryLine();
+  // Condensed card: title on top, author below, chapter or verses on the right.
+  const cardTitle = isQuran
+    ? (metadata.surah_name ? String(metadata.surah_name) : "Quran")
+    : prettifyTitle(metadata.collection || metadata.book_title || "") || "Reference";
+  const cardAuthor = isQuran
+    ? [metadata.author, metadata.title].filter((v) => !isEmpty(v)).map(String).join(" · ")
+    : !isEmpty(metadata.author)
+      ? String(metadata.author)
+      : "";
+  const cardSide = isQuran
+    ? quranVerseLabel
+      ? `Verses ${quranVerseLabel}`
+      : ""
+    : !isEmpty(metadata.chapter_number)
+      ? `Ch. ${String(metadata.chapter_number).trim()}`
+      : !isEmpty(metadata.hadith_no)
+        ? `#${String(metadata.hadith_no).trim()}`
+        : "";
   const textPreview = isQuran
     ? (quranTranslation || tafsirText).substring(0, 80) ||
       "No translation available"
@@ -414,6 +399,24 @@ export default function ReferenceItem({
               </TouchableOpacity>
 
               <TouchableOpacity
+                onPress={handleToggleSave}
+                style={styles.copyButton}
+                accessibilityRole="button"
+                accessibilityLabel={isSaved ? "Remove from saved" : "Save reference"}
+                accessibilityState={{ selected: isSaved }}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name={isSaved ? "bookmark" : "bookmark-outline"}
+                  size={18}
+                  color={colors.primary}
+                />
+                <Text style={[styles.copyButtonText, { color: colors.primary }]}>
+                  {isSaved ? "Saved" : "Save"}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
                 onPress={handleAskAboutThis}
                 style={[
                   styles.askAboutButton,
@@ -434,36 +437,42 @@ export default function ReferenceItem({
           // Condensed View - Show 3-line preview
           <>
             <View style={styles.condensedContent}>
-              {/* Line 1: Primary metadata */}
-              <Text
-                style={[styles.condensedLine1, { color: colors.text }]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {metadataLine1}
-              </Text>
-              
-              {/* Line 2: Secondary metadata (if available) */}
-              {metadataLine2 && (
-                <Text
-                  style={[styles.condensedLine2, { color: colors.textSecondary }]}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {metadataLine2}
-                </Text>
-              )}
-              
-              {/* Line 3: Text preview */}
+              <View style={styles.cardHeadRow}>
+                <View style={styles.cardHeadText}>
+                  <Text
+                    style={[styles.cardTitle, { color: colors.text }]}
+                    numberOfLines={1}
+                  >
+                    {cardTitle}
+                  </Text>
+                  {cardAuthor ? (
+                    <Text
+                      style={[styles.cardAuthor, { color: colors.textSecondary }]}
+                      numberOfLines={1}
+                    >
+                      {cardAuthor}
+                    </Text>
+                  ) : null}
+                </View>
+                {cardSide ? (
+                  <View style={[styles.cardSidePill, { backgroundColor: colors.primary + "1A" }]}>
+                    <Text style={[styles.cardSideText, { color: colors.primary }]} numberOfLines={1}>
+                      {cardSide}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+
+              {/* Text preview */}
               <Text
                 style={[styles.condensedLine3, { color: colors.textSecondary }]}
-                numberOfLines={1}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {textPreview}
               </Text>
             </View>
-            
+
             <View style={styles.chevronContainer} key="chevron-down">
               <Ionicons
                 name="chevron-down"
@@ -478,7 +487,39 @@ export default function ReferenceItem({
   );
 }
 
+/**
+ * Turns collection slugs into readable titles:
+ * "nahjul-balagha" → "Nahjul Balagha", "al-kafi" → "Al-Kafi".
+ */
+function prettifyTitle(raw: string): string {
+  const words = String(raw).trim().split(/[-_\s]+/).filter(Boolean);
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const cap = w.charAt(0).toUpperCase() + w.slice(1);
+    // Keep the Arabic article attached: "al kafi" → "Al-Kafi".
+    if (w.toLowerCase() === "al" && i + 1 < words.length) {
+      const next = words[++i];
+      out.push(`${cap}-${next.charAt(0).toUpperCase()}${next.slice(1)}`);
+    } else {
+      out.push(cap);
+    }
+  }
+  return out.join(" ");
+}
+
 const styles = StyleSheet.create({
+  cardHeadRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  cardHeadText: { flex: 1, minWidth: 0 },
+  cardTitle: { fontSize: 16.5, fontWeight: "600", letterSpacing: -0.2 },
+  cardAuthor: { fontSize: 13.5, marginTop: 2 },
+  cardSidePill: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    maxWidth: 120,
+  },
+  cardSideText: { fontSize: 12.5, fontWeight: "600" },
   container: {
     borderRadius: 16,
     borderWidth: 1,
@@ -535,8 +576,10 @@ const styles = StyleSheet.create({
   },
   expandedFooter: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 12,
     marginTop: 16,
   },
   copyButton: {

@@ -443,21 +443,6 @@ export default function ReferencesContainer({
     >
       {showNotice && renderLanguageNotice()}
 
-      {/* Query Display */}
-      <View
-        style={[
-          styles.queryCard,
-          { backgroundColor: colors.panel2, borderColor: colors.border },
-        ]}
-      >
-        <Text style={[styles.queryLabel, { color: colors.primary }]}>
-          {t("references.yourSearch")}
-        </Text>
-        <ThemedText style={[styles.queryText, { color: colors.text }]}>
-          {submittedQuery}
-        </ThemedText>
-      </View>
-
       {/* Tab Switcher */}
       {(hasShiaRefs || hasSunniRefs) && (
         <View style={styles.tabSection}>

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from "react";
+import { useWindowDimensions } from "react-native";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import showdown from "showdown";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
@@ -15,6 +16,9 @@ export default function ChatMessageWebView({
   onSelectionChange,
 }: ChatMessageWebViewProps) {
   const t = useDeenTheme();
+  // Scale the reply with the system text size setting.
+  const { fontScale } = useWindowDimensions();
+  const textScale = Math.round(Math.min(Math.max(fontScale, 0.85), 2.5) * 100);
   const webViewRef = useRef<WebView>(null);
   const [webViewHeight, setWebViewHeight] = useState(MIN_HEIGHT);
 
@@ -35,6 +39,7 @@ export default function ChatMessageWebView({
         <style>
           * { box-sizing: border-box; }
           html, body { margin: 0; padding: 0; background: transparent; }
+          html { -webkit-text-size-adjust: ${textScale}%; text-size-adjust: ${textScale}%; }
           body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
             color: ${t.text};
@@ -228,6 +233,7 @@ export default function ChatMessageWebView({
       scrollEnabled={false}
       showsVerticalScrollIndicator={false}
       showsHorizontalScrollIndicator={false}
+      textZoom={textScale}
     />
   );
 }

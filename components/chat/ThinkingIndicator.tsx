@@ -5,7 +5,7 @@
  * says what the server reports.
  */
 import React, { useEffect } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Image, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   FadeIn,
@@ -45,6 +45,11 @@ export default function ThinkingIndicator({ message }: ThinkingIndicatorProps) {
     opacity: 0.6 + breath.value * 0.4,
   }));
 
+  // VoiceOver has no live regions: announce each real status update.
+  useEffect(() => {
+    if (message) AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
+
   return (
     <View
       style={styles.row}
@@ -60,10 +65,14 @@ export default function ThinkingIndicator({ message }: ThinkingIndicatorProps) {
           resizeMode="contain"
         />
       </Animated.View>
-      <Animated.View key={message} entering={FadeIn.duration(240)} style={textStyle}>
-        <Text style={[styles.text, { color: t.textSecondary }]} numberOfLines={1}>
-          {message}
-        </Text>
+      {/* Fade-in on the wrapper, breathing on the inner view, so the two
+          animations don't fight over opacity. */}
+      <Animated.View key={message} entering={FadeIn.duration(240)}>
+        <Animated.View style={textStyle}>
+          <Text style={[styles.text, { color: t.textSecondary }]} numberOfLines={1}>
+            {message}
+          </Text>
+        </Animated.View>
       </Animated.View>
     </View>
   );

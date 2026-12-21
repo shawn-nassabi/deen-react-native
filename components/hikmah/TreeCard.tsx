@@ -1,204 +1,151 @@
-import React from "react";
-import { StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import React, { useMemo } from "react";
+import { StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ThemedText } from "@/components/themed-text";
-import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { HikmahTree } from "@/utils/api";
+
+import PressableScale from "@/components/ui/PressableScale";
+import ProgressPill from "@/components/ui/ProgressPill";
+import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useHikmahProgress } from "@/hooks/useHikmahProgress";
+import { HikmahTree } from "@/utils/api";
 
 interface TreeCardProps {
   tree: HikmahTree;
   style?: ViewStyle;
 }
 
+/** One Hikmah tree: title, summary, tags, progress and a clear next step. */
 export default function TreeCard({ tree, style }: TreeCardProps) {
   const router = useRouter();
   const { t } = useTranslation();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
-  const { total, percent } = useHikmahProgress(tree);
+  const theme = useDeenTheme();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const { total, completedCount } = useHikmahProgress(tree);
 
-  const handlePress = () => {
-    router.push(`/hikmah/${tree.id}`);
-  };
+  const started = completedCount > 0;
+  const finished = total > 0 && completedCount >= total;
+  const action = finished ? "Review" : started ? "Continue" : t("hikmah.viewTree");
+  const unit = t(total === 1 ? "hikmah.lesson" : "hikmah.lessons");
+
+  const handlePress = () => router.push(`/hikmah/${tree.id}`);
 
   return (
-    <TouchableOpacity
-      style={[
-        styles.card,
-        { backgroundColor: colors.panel, borderColor: colors.border },
-        style,
-      ]}
+    <PressableScale
       onPress={handlePress}
-      activeOpacity={0.9}
+      scaleTo={0.97}
+      accessibilityRole="button"
+      accessibilityLabel={`${tree.title}. ${completedCount} of ${total} ${unit} completed`}
+      accessibilityHint="Opens this Hikmah tree"
+      style={[styles.card, style]}
     >
-      <View style={styles.content}>
-        {/* Title & Summary */}
-        <View style={styles.header}>
-          <ThemedText type="subtitle" style={styles.title}>
-            {tree.title}
-          </ThemedText>
-          {tree.summary ? (
-            <ThemedText
-              style={[styles.summary, { color: colors.textSecondary }]}
-              numberOfLines={3}
-            >
-              {tree.summary}
-            </ThemedText>
-          ) : null}
+      <View style={styles.header}>
+        <View style={styles.icon}>
+          <Ionicons name={finished ? "checkmark" : "leaf"} size={18} color={theme.accent} />
         </View>
-
-        {/* Tags & Count */}
-        <View style={styles.metaRow}>
-          <View style={styles.tags}>
-            {(tree.tags || []).slice(0, 2).map((tag) => (
-              <View
-                key={tag}
-                style={[styles.tag, { borderColor: colors.border, backgroundColor: colors.background }]}
-              >
-                <ThemedText style={[styles.tagText, { color: colors.textSecondary }]}>
-                  {tag}
-                </ThemedText>
-              </View>
-            ))}
-          </View>
-          <ThemedText style={[styles.count, { color: colors.textSecondary }]}>
-            {total} {t(total === 1 ? "hikmah.lesson" : "hikmah.lessons")}
-          </ThemedText>
-        </View>
-
-        {/* Actions */}
-        <View style={styles.actions}>
-          <TouchableOpacity
-            style={[
-              styles.viewBtn,
-              { borderColor: colors.border },
-            ]}
-            onPress={handlePress}
-          >
-            <ThemedText style={{ color: colors.textSecondary }}>{t("hikmah.viewTree")}</ThemedText>
-          </TouchableOpacity>
-        </View>
+        <Text style={styles.count}>
+          {total} {unit}
+        </Text>
       </View>
 
-      {/* Progress Bar */}
-      <View style={[styles.progressContainer, { backgroundColor: colors.border }]}>
-        <View
-          style={[
-            styles.progressBar,
-            { width: `${percent}%`, backgroundColor: colors.primary },
-          ]}
+      <Text style={styles.title}>{tree.title}</Text>
+      {tree.summary ? (
+        <Text style={styles.summary} numberOfLines={3}>
+          {tree.summary}
+        </Text>
+      ) : null}
+
+      {(tree.tags || []).length > 0 && (
+        <View style={styles.tags}>
+          {(tree.tags || []).slice(0, 3).map((tag) => (
+            <View key={tag} style={styles.tag}>
+              <Text style={styles.tagText}>{tag}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {total > 0 && (
+        <View style={styles.progress}>
+          <ProgressPill
+            done={completedCount}
+            total={total}
+            unit={unit}
+            trackColor={theme.scheme === "dark" ? "rgba(255,255,255,0.06)" : theme.bg}
+            fillColor={theme.accent}
+            textColor={theme.text}
+            mutedColor={theme.textMuted}
+          />
+        </View>
+      )}
+
+      <View style={[styles.action, started && styles.actionPrimary]}>
+        <Text style={[styles.actionText, started && styles.actionTextPrimary]}>{action}</Text>
+        <Ionicons
+          name="arrow-forward"
+          size={15}
+          color={started ? theme.accentText : theme.text}
         />
       </View>
-      {percent > 0 && (
-        <ThemedText
-          style={[styles.percentText, { color: colors.textSecondary }]}
-        >
-          {percent}%
-        </ThemedText>
-      )}
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    borderRadius: 16,
-    borderWidth: 1,
-    marginBottom: 16,
-    overflow: "hidden",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  header: {
-    marginBottom: 12,
-  },
-  title: {
-    marginBottom: 8,
-    fontSize: 20,
-  },
-  summary: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
-  },
-  tags: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  tag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  tagText: {
-    fontSize: 10,
-    textTransform: "uppercase",
-    fontWeight: "600",
-  },
-  count: {
-    fontSize: 12,
-    fontWeight: "500",
-  },
-  actions: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  continueBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    gap: 8,
-  },
-  continueBtnText: {
-    color: "#000",
-    fontWeight: "600",
-    fontSize: 14,
-  },
-  viewBtn: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  progressContainer: {
-    height: 4,
-    width: "100%",
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  progressBar: {
-    height: "100%",
-  },
-  percentText: {
-    position: "absolute",
-    bottom: 8,
-    left: 20,
-    fontSize: 10,
-    fontWeight: "600",
-    opacity: 0.7,
-  },
-});
+function makeStyles(t: DeenTheme) {
+  const dark = t.scheme === "dark";
+  return StyleSheet.create({
+    card: {
+      backgroundColor: t.surface,
+      borderRadius: R.card,
+      borderWidth: dark ? StyleSheet.hairlineWidth : 0,
+      borderColor: t.border,
+      padding: 18,
+      marginBottom: 16,
+      shadowColor: "#1E2A25",
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: dark ? 0 : 0.07,
+      shadowRadius: 20,
+      elevation: dark ? 0 : 3,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 12,
+    },
+    icon: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: t.accentSoft,
+    },
+    count: { ...T.meta, fontWeight: "500", color: t.textSecondary },
+    title: { ...T.cardTitle, fontSize: 20, lineHeight: 25, color: t.heading },
+    summary: { ...T.body, fontSize: 15, lineHeight: 21, color: t.textSecondary, marginTop: 6 },
+    tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
+    tag: {
+      borderRadius: R.pill,
+      backgroundColor: t.surfaceRaised,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+    },
+    tagText: { fontSize: 12, fontWeight: "500", color: t.textSecondary },
+    progress: { marginTop: 16 },
+    action: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      height: 46,
+      marginTop: 14,
+      borderRadius: R.pill,
+      backgroundColor: t.surfaceRaised,
+    },
+    actionPrimary: { backgroundColor: t.accent },
+    actionText: { ...T.label, color: t.text },
+    actionTextPrimary: { color: t.accentText },
+  });
+}

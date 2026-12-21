@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -9,6 +9,7 @@ import {
   Linking,
   ScrollView,
   StyleSheet,
+  Switch,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -23,6 +24,12 @@ import { useThemePreference } from "@/hooks/use-theme-preference";
 import { useAuth } from "@/hooks/useAuth";
 import { deleteAccount } from "@/utils/api";
 import { EXTERNAL_URLS } from "@/utils/constants";
+import {
+  REMINDER_HOUR,
+  disableQuizReminder,
+  enableQuizReminder,
+  isQuizReminderOn,
+} from "@/utils/quizReminder";
 
 type ThemeOption = "system" | "light" | "dark";
 
@@ -36,7 +43,7 @@ const themeOptions: {
     value: "system",
     label: "System",
     description: "Match device settings",
-    icon: "desktop-outline",
+    icon: "phone-portrait-outline",
   },
   {
     value: "light",
@@ -48,7 +55,7 @@ const themeOptions: {
     value: "dark",
     label: "Dark",
     description: "Always use dark mode",
-    icon: "moon",
+    icon: "moon-outline",
   },
 ];
 
@@ -59,6 +66,24 @@ export default function SettingsScreen() {
   const { user, signOut } = useAuth();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+
+  // Daily quiz reminder (local notification), shared with the Home quiz bell.
+  const [reminderOn, setReminderOn] = useState(false);
+  const [reminderBlocked, setReminderBlocked] = useState(false);
+  useEffect(() => {
+    isQuizReminderOn().then(setReminderOn);
+  }, []);
+  const handleReminderChange = async (next: boolean) => {
+    setReminderBlocked(false);
+    if (next) {
+      const ok = await enableQuizReminder();
+      setReminderOn(ok);
+      setReminderBlocked(!ok);
+    } else {
+      await disableQuizReminder();
+      setReminderOn(false);
+    }
+  };
   const insets = useSafeAreaInsets();
   const { isWeb, pagePadding } = useResponsiveLayout();
   const [authError, setAuthError] = React.useState<string | null>(null);
@@ -414,50 +439,74 @@ export default function SettingsScreen() {
             {t("settings.appearanceDescription")}
           </ThemedText>
 
-          <View style={styles.optionsContainer}>
-            {themeOptions.map((option) => (
-              <TouchableOpacity
-                key={option.value}
-                style={[
-                  styles.option,
-                  {
-                    backgroundColor: colors.panel,
-                    borderColor:
-                      themePreference === option.value
-                        ? colors.primary
-                        : colors.border,
-                    borderWidth: themePreference === option.value ? 2 : 1,
-                  },
-                ]}
-                onPress={() => setThemePreference(option.value)}
-                activeOpacity={0.7}
-              >
-                <View style={styles.optionContent}>
-                  <ThemedText type="defaultSemiBold" style={styles.optionLabel}>
+          {/* Three side-by-side choices with icons */}
+          <View style={styles.themeRow} accessibilityRole="radiogroup">
+            {themeOptions.map((option) => {
+              const selected = themePreference === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[
+                    styles.themeTile,
+                    {
+                      backgroundColor: selected ? colors.primary + "14" : colors.panel,
+                      borderColor: selected ? colors.primary : colors.border,
+                      borderWidth: selected ? 2 : 1,
+                    },
+                  ]}
+                  onPress={() => setThemePreference(option.value)}
+                  activeOpacity={0.7}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  accessibilityLabel={`${option.label}. ${option.description}`}
+                >
+                  <Ionicons
+                    name={selected ? (option.icon.replace("-outline", "") as typeof option.icon) : option.icon}
+                    size={24}
+                    color={selected ? colors.primary : colors.textSecondary}
+                  />
+                  <ThemedText
+                    type="defaultSemiBold"
+                    style={[styles.themeTileLabel, selected && { color: colors.primary }]}
+                  >
                     {option.label}
                   </ThemedText>
-                  <ThemedText
-                    style={[
-                      styles.optionDescription,
-                      { color: colors.textSecondary },
-                    ]}
-                  >
-                    {option.description}
-                  </ThemedText>
-                </View>
-                {themePreference === option.value ? (
-                  <View
-                    style={[
-                      styles.checkmark,
-                      { backgroundColor: colors.primary },
-                    ]}
-                  >
-                    <Ionicons name="checkmark" size={16} color="#fff" />
-                  </View>
-                ) : null}
-              </TouchableOpacity>
-            ))}
+                </TouchableOpacity>
+              );
+            })}
           </View>
+        </ThemedView>
+
+        <ThemedView style={styles.section}>
+          <ThemedText type="subtitle" style={styles.sectionTitle}>
+            Notifications
+          </ThemedText>
+          <View
+            style={[
+              styles.option,
+              { backgroundColor: colors.panel, borderColor: colors.border, borderWidth: 1 },
+            ]}
+          >
+            <View style={styles.optionContent}>
+              <ThemedText type="defaultSemiBold" style={styles.optionLabel}>
+                Daily quiz reminder
+              </ThemedText>
+            </View>
+            <Switch
+              value={reminderOn}
+              onValueChange={handleReminderChange}
+              trackColor={{ true: "#1B7F5B", false: colors.border }}
+              accessibilityLabel="Daily quiz reminder"
+              accessibilityHint={`A notification every day at ${REMINDER_HOUR} AM`}
+            />
+          </View>
+          {reminderBlocked ? (
+            <TouchableOpacity onPress={() => Linking.openSettings()} accessibilityRole="button">
+              <ThemedText style={{ fontSize: 13, color: colors.primary, marginTop: 10 }}>
+                Notifications are off for Deen. Tap to open Settings and allow them.
+              </ThemedText>
+            </TouchableOpacity>
+          ) : null}
         </ThemedView>
 
         <ThemedView style={styles.section}>
@@ -533,26 +582,20 @@ export default function SettingsScreen() {
               <ThemedText style={styles.primaryButtonText}>{t("settings.signOut")}</ThemedText>
             </TouchableOpacity>
 
-            <View
-              style={[styles.dangerSeparator, { borderTopColor: colors.border }]}
-            />
-
+            {/* Delete account: a quiet text link, still confirmed by an alert */}
             <TouchableOpacity
-              style={[
-                styles.primaryButton,
-                {
-                  backgroundColor: "#e53935",
-                  opacity: deleteLoading ? 0.6 : 1,
-                },
-              ]}
+              style={styles.deleteLink}
               onPress={handleDeleteAccount}
-              activeOpacity={0.8}
+              activeOpacity={0.6}
               disabled={deleteLoading}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("settings.deleteAccount")}
             >
               {deleteLoading ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color="#C62828" />
               ) : (
-                <ThemedText style={styles.primaryButtonText}>{t("settings.deleteAccount")}</ThemedText>
+                <ThemedText style={styles.deleteLinkText}>{t("settings.deleteAccount")}</ThemedText>
               )}
             </TouchableOpacity>
           </View>
@@ -862,6 +905,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 20,
   },
+  deleteLink: { alignSelf: "center", marginTop: 14, paddingVertical: 6 },
+  deleteLinkText: { color: "#C62828", fontSize: 14, fontWeight: "500" },
   section: {
     padding: 20,
     paddingTop: 8,
@@ -873,6 +918,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 16,
   },
+  themeRow: { flexDirection: "row", gap: 10 },
+  themeTile: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 18,
+    paddingVertical: 16,
+    minHeight: 88,
+  },
+  themeTileLabel: { fontSize: 15 },
   optionsContainer: {
     gap: 12,
   },

@@ -13,9 +13,22 @@
  */
 
 let pendingPrompt: string | null = null;
+let pendingAutoSend = false;
 
-export function setPendingChatPrompt(prompt: string): void {
+/**
+ * `autoSend: true` sends the prompt as soon as Chat opens (Home questions);
+ * otherwise it is only placed in the input (References "Ask about this").
+ */
+export function setPendingChatPrompt(prompt: string, opts?: { autoSend?: boolean }): void {
   pendingPrompt = prompt;
+  pendingAutoSend = !!opts?.autoSend;
+}
+
+/** Whether the prompt last consumed should be sent immediately. */
+export function consumePendingAutoSend(): boolean {
+  const value = pendingAutoSend;
+  pendingAutoSend = false;
+  return value;
 }
 
 /**
@@ -44,5 +57,22 @@ export function setPendingChatSession(sessionId: string): void {
 export function consumePendingChatSession(): string | null {
   const value = pendingSessionId;
   pendingSessionId = null;
+  return value;
+}
+
+// ---- Pending new chat ----
+// Set by "New chat" outside the Chat tab (Home sidebar); the Chat screen
+// consumes it on focus and starts a fresh conversation.
+
+let pendingNewChat = false;
+
+export function requestNewChat(): void {
+  pendingNewChat = true;
+}
+
+/** Read-and-clear, like consumePendingChatPrompt. */
+export function consumeNewChatRequest(): boolean {
+  const value = pendingNewChat;
+  pendingNewChat = false;
   return value;
 }

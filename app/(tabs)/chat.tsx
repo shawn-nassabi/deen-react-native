@@ -18,6 +18,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  AccessibilityInfo,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -101,6 +102,19 @@ export default function ChatScreen() {
     }, [deen.statusBar])
   );
 
+  // Tell screen-reader users when an answer has finished arriving.
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    const busy = isLoading || isStreaming;
+    if (wasBusy.current && !busy) {
+      const last = messages[messages.length - 1];
+      if (last && last.sender !== "user") {
+        AccessibilityInfo.announceForAccessibility("Deen replied");
+      }
+    }
+    wasBusy.current = busy;
+  }, [isLoading, isStreaming, messages]);
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isElaborationModalVisible, setIsElaborationModalVisible] =
     useState(false);
@@ -115,7 +129,8 @@ export default function ChatScreen() {
   const inputBottomGap = isKeyboardVisible ? 0 : tabBarClearance;
 
   const headerPaddingTop = insets.top + 4;
-  const messagesPaddingTop = headerPaddingTop + HEADER_HEIGHT + 8;
+  // Start the first message below the header fade (24 pt) so it is never washed out.
+  const messagesPaddingTop = headerPaddingTop + HEADER_HEIGHT + 24 + 8;
 
   useEffect(() => {
     const showEvent =
@@ -484,12 +499,21 @@ export default function ChatScreen() {
               hitSlop={HEADER_ACTION_HIT_SLOP}
               onPress={handleNewChat}
               disabled={isNewChatLoading || messages.length === 0}
-              activeOpacity={0.6}
+              activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel="New conversation"
-              style={{ opacity: messages.length === 0 ? 0.35 : 1 }}
+              accessibilityLabel="New chat"
+              accessibilityState={{ disabled: isNewChatLoading || messages.length === 0 }}
+              style={[
+                styles.newChatButton,
+                {
+                  backgroundColor: deen.scheme === "dark" ? deen.surfaceRaised : "#FFFFFF",
+                  borderColor: deen.border,
+                  shadowOpacity: deen.scheme === "dark" ? 0 : 0.08,
+                  opacity: messages.length === 0 ? 0.45 : 1,
+                },
+              ]}
             >
-              <Ionicons name="create-outline" size={21} color={deen.text} />
+              <Ionicons name="create-outline" size={19} color={deen.text} />
             </TouchableOpacity>
           </View>
         </View>
@@ -631,6 +655,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     width: 64,
+  },
+  // Round compose button, in the manner of ChatGPT's mobile header.
+  newChatButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: StyleSheet.hairlineWidth,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
   },
   headerSideRight: {
     justifyContent: "flex-end",

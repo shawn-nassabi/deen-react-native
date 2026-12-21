@@ -24,7 +24,7 @@ const THEME_STORAGE_KEY = "@deen_theme_preference";
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const deviceColorScheme = useDeviceColorScheme();
   const [themePreference, setThemePreferenceState] =
-    useState<ThemePreference>("system");
+    useState<ThemePreference>("light");
 
   // Load theme preference from storage on mount
   useEffect(() => {

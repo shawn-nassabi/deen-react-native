@@ -1,8 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import React, { useEffect } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import * as Haptics from "expo-haptics";
+import React, { useEffect, useState } from "react";
+import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
+  FadeIn,
+  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -10,15 +13,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { HapticTab } from "@/components/haptic-tab";
 import {
   TAB_BAR_HEIGHT,
   TAB_BAR_SIDE_INSET,
   getTabBarBottomOffset,
 } from "@/components/navigation/tabBarMetrics";
-import GlassSurface from "@/components/ui/GlassSurface";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -54,60 +54,106 @@ function TabIcon({ focused, color, icon }: TabIconProps) {
   );
 }
 
-export default function MobileTabLayout() {
-  const colorScheme = useColorScheme();
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+type TabBarProps = Parameters<
+  NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>
+>[0];
+
+/**
+ * Dark floating pill. The active tab becomes a light pill with icon and
+ * label; the others show their icon only.
+ */
+function PillTabBar({ state, descriptors, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
-  const isDark = colorScheme === "dark";
   const theme = useDeenTheme();
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => setKeyboardOpen(true)
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setKeyboardOpen(false)
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  if (keyboardOpen) return null;
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: theme.tabActive,
-        tabBarInactiveTintColor: theme.tabInactive,
-        headerShown: false,
-        tabBarButton: HapticTab,
-        // Step aside while typing so the composer sits right above the keyboard.
-        tabBarHideOnKeyboard: true,
-        tabBarBackground: () => (
-          <View
-            pointerEvents="none"
-            style={[StyleSheet.absoluteFill, styles.glassClip]}
-          >
-            <GlassSurface
-              fallbackIntensity={72}
-              tintColor={theme.tabBarTint}
-              style={[StyleSheet.absoluteFill, { borderRadius: 32 }]}
-              fallbackStyle={{ backgroundColor: theme.tabBarTint }}
-            />
-          </View>
-        ),
-        tabBarStyle: {
-          position: "absolute",
-          marginHorizontal: TAB_BAR_SIDE_INSET,
+    <View
+      style={[
+        styles.bar,
+        {
           bottom: getTabBarBottomOffset(insets.bottom),
-          height: TAB_BAR_HEIGHT,
-          paddingTop: 6,
-          paddingBottom: 6,
-          borderRadius: 32,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: theme.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          backgroundColor: "transparent",
-          elevation: 0,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: isDark ? 0.18 : 0.06,
-          shadowRadius: 16,
+          backgroundColor: theme.tabBarTint,
+          shadowOpacity: theme.scheme === "dark" ? 0.4 : 0.22,
         },
-        tabBarItemStyle: {
-          marginHorizontal: 2,
-          marginVertical: 2,
-          borderRadius: 26,
-          overflow: "hidden",
-        },
-        tabBarActiveBackgroundColor: theme.tabActiveBg,
-        tabBarLabelStyle: { fontSize: 10.5, fontWeight: "500", marginTop: 1 },
+      ]}
+    >
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const focused = state.index === index;
+        const label = (options.title ?? route.name) as string;
+        const color = focused ? theme.tabActive : theme.tabInactive;
+        const onPress = () => {
+          const event = navigation.emit({
+            type: "tabPress",
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!focused && !event.defaultPrevented) {
+            if (Platform.OS === "ios") {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }
+            navigation.navigate(route.name, route.params);
+          }
+        };
+        return (
+          <AnimatedPressable
+            key={route.key}
+            layout={LinearTransition.springify().damping(20).stiffness(220)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={label}
+            onPress={onPress}
+            style={[
+              styles.item,
+              focused && [styles.itemActive, { backgroundColor: theme.tabActiveBg }],
+            ]}
+          >
+            {options.tabBarIcon?.({ focused, color, size: 22 })}
+            {focused ? (
+              <Animated.Text
+                entering={FadeIn.delay(90).duration(200)}
+                style={[styles.label, { color }]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.4}
+              >
+                {label}
+              </Animated.Text>
+            ) : null}
+          </AnimatedPressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export default function MobileTabLayout() {
+  return (
+    <Tabs
+      tabBar={(props) => <PillTabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        tabBarHideOnKeyboard: true,
+        tabBarStyle: { position: "absolute" },
       }}
     >
       <Tabs.Screen
@@ -118,7 +164,7 @@ export default function MobileTabLayout() {
             <TabIcon
               focused={focused}
               color={color}
-              icon="home-outline"
+              icon={focused ? "home" : "home-outline"}
             />
           ),
         }}
@@ -131,7 +177,7 @@ export default function MobileTabLayout() {
             <TabIcon
               focused={focused}
               color={color}
-              icon="chatbubble-outline"
+              icon={focused ? "chatbubble" : "chatbubble-outline"}
             />
           ),
         }}
@@ -144,7 +190,7 @@ export default function MobileTabLayout() {
             <TabIcon
               focused={focused}
               color={color}
-              icon="leaf-outline"
+              icon={focused ? "leaf" : "leaf-outline"}
             />
           ),
         }}
@@ -157,7 +203,7 @@ export default function MobileTabLayout() {
             <TabIcon
               focused={focused}
               color={color}
-              icon="library-outline"
+              icon={focused ? "library" : "library-outline"}
             />
           ),
         }}
@@ -167,5 +213,36 @@ export default function MobileTabLayout() {
 }
 
 const styles = StyleSheet.create({
-  glassClip: { borderRadius: 32, overflow: "hidden" },
+  bar: {
+    position: "absolute",
+    left: TAB_BAR_SIDE_INSET,
+    right: TAB_BAR_SIDE_INSET,
+    height: TAB_BAR_HEIGHT,
+    borderRadius: TAB_BAR_HEIGHT / 2,
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 7,
+    gap: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 22,
+    elevation: 10,
+  },
+  item: {
+    flex: 1,
+    height: "100%",
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 7,
+  },
+  itemActive: {
+    flex: 2.2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+  },
+  label: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
 });

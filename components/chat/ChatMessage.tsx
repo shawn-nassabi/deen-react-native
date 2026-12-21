@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { View, StyleSheet, Platform, Pressable, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
@@ -76,13 +77,20 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
 
   if (isUser) {
     return (
-      <View style={[styles.messageRow, styles.userRow]}>
-        <View style={[styles.userBubble, { backgroundColor: t.userBubble }]}>
+      <Animated.View
+        entering={FadeInDown.springify().damping(18).stiffness(180)}
+        style={[styles.messageRow, styles.userRow]}
+      >
+        <View
+          accessible
+          accessibilityLabel={`You: ${message.text}`}
+          style={[styles.userBubble, { backgroundColor: t.userBubble }]}
+        >
           <Text selectable style={[styles.userText, { color: t.userBubbleText }]}>
             {message.text}
           </Text>
         </View>
-      </View>
+      </Animated.View>
     );
   }
 
@@ -91,7 +99,11 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
 
   // Bot message: set straight on the page, like a well-typeset article.
   return (
-    <View style={styles.messageRow}>
+    <Animated.View
+      entering={FadeIn.duration(380)}
+      layout={LinearTransition.duration(220)}
+      style={styles.messageRow}
+    >
       <View style={[styles.botBody, isWeb && styles.webBotBody]}>
         {isWeb ? (
           <ChatMessageMarkdownRenderer markdown={message.text} onSelectionChange={onSelectionChange} />
@@ -202,7 +214,7 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
           </View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

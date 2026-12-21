@@ -26,7 +26,9 @@ import {
 import { UI_CONSTANTS } from "@/utils/constants";
 import {
   consumePendingChatPrompt,
+  consumePendingAutoSend,
   consumePendingChatSession,
+  consumeNewChatRequest,
 } from "@/utils/pendingChatPrompt";
 
 type ChatSelection = { text: string; context: string };
@@ -62,6 +64,8 @@ export function useChatController() {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipNextMessageLoadRef = useRef(false);
   const initPromiseRef = useRef<Promise<void> | null>(null);
+  // Prompt to send automatically once it is in the input (from Home).
+  const autoSendRef = useRef<string | null>(null);
 
   const hasSelection = !!selection.text;
   const hasStartedChat = messages.some((message) => message.sender === "user");
@@ -106,6 +110,7 @@ export function useChatController() {
   useFocusEffect(
     useCallback(() => {
       const pendingPrompt = consumePendingChatPrompt();
+      const autoSend = consumePendingAutoSend();
       if (!pendingPrompt) return;
 
       let cancelled = false;
@@ -121,6 +126,8 @@ export function useChatController() {
         setInput(pendingPrompt);
         setShowSuggestions(false);
         setSelection({ text: "", context: "" });
+        // Home questions: send as soon as the new session and input are set.
+        if (autoSend) autoSendRef.current = pendingPrompt;
       };
 
       seedFromReferences();
@@ -250,7 +257,19 @@ export function useChatController() {
   useFocusEffect(
     useCallback(() => {
       const pendingSession = consumePendingChatSession();
-      if (!pendingSession) return;
+      if (!pendingSession) {
+        if (consumeNewChatRequest()) {
+          let cancelledNew = false;
+          (async () => {
+            await initPromiseRef.current?.catch(() => undefined);
+            if (!cancelledNew) await handleNewChat();
+          })();
+          return () => {
+            cancelledNew = true;
+          };
+        }
+        return;
+      }
 
       let cancelled = false;
       const openPendingSession = async () => {
@@ -262,7 +281,7 @@ export function useChatController() {
       return () => {
         cancelled = true;
       };
-    }, [handleSelectChat])
+    }, [handleSelectChat, handleNewChat])
   );
 
   const handleSendMessage = useCallback(async () => {
@@ -336,6 +355,13 @@ export function useChatController() {
       });
     }
   }, [input, sessionId, selectedLanguage, isLoading, chatErrorText]);
+
+  useEffect(() => {
+    const pending = autoSendRef.current;
+    if (!pending || !sessionId || isLoading || input !== pending) return;
+    autoSendRef.current = null;
+    handleSendMessage();
+  }, [input, sessionId, isLoading, handleSendMessage]);
 
   const handleGlobalTextInput = useCallback((text: string) => {
     setInput((prev) => `${prev}${text}`);

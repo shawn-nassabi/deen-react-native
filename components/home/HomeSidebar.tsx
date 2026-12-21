@@ -1,7 +1,7 @@
 /**
  * HomeSidebar — left drawer opened from the Home screen's menu button.
  *
- * Holds chat search, Support Deen, Saved Books, Hikmah Tree progress and the
+ * Holds a Saved Books icon, chat search, a Support Deen button and the
  * Past Chats list. Closes via its close control, a backdrop tap, Escape (web /
  * hardware keyboard via Modal onRequestClose), Android back, or the VoiceOver
  * escape gesture. Focus is moved into the drawer on open; Home restores focus
@@ -34,14 +34,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import DeenWordmark from "@/components/home/DeenWordmark";
+import SavedBooksButton from "@/components/ui/SavedBooksButton";
 import PressableScale from "@/components/ui/PressableScale";
 import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
 import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
-import type { LearningProgress } from "@/hooks/useLearningProgress";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchSavedChats, type SavedChatListItem } from "@/utils/api";
-import { setPendingChatSession } from "@/utils/pendingChatPrompt";
+import { requestNewChat, setPendingChatSession } from "@/utils/pendingChatPrompt";
 
 export interface HomeSidebarProps {
   visible: boolean;
@@ -49,8 +49,6 @@ export interface HomeSidebarProps {
   onClose: () => void;
   /** Fires after the close animation finishes — Home restores focus here. */
   onDismissed?: () => void;
-  /** Shared progress from useLearningProgress (same object Home renders). */
-  learning: LearningProgress;
 }
 
 type ChatsState =
@@ -80,21 +78,15 @@ function formatChatDate(dateStr: string): string {
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-function getLearningLine(learning: LearningProgress): string {
-  if (learning.status === "loading") return "Loading your progress…";
-  if (learning.status === "error") return "Progress unavailable right now";
-  if (learning.status === "empty" || !learning.tree) {
-    return "Start your learning journey";
-  }
-  const percentText = `${learning.percent}% complete`;
-  return learning.level ? `Level ${learning.level} · ${percentText}` : percentText;
+/** Dark green ink on the light-green New chat pill (≥4.5:1). */
+function newChatInk(t: DeenTheme) {
+  return t.scheme === "dark" ? t.accent : "#145C42";
 }
 
 export default function HomeSidebar({
   visible,
   onClose,
   onDismissed,
-  learning,
 }: HomeSidebarProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -109,7 +101,6 @@ export default function HomeSidebar({
   const [mounted, setMounted] = useState(visible);
   const [query, setQuery] = useState("");
   const [chats, setChats] = useState<ChatsState>({ kind: "idle" });
-  const [savedBooksNote, setSavedBooksNote] = useState(false);
   const progress = useSharedValue(0);
   const closeButtonRef = useRef<View>(null);
   const pendingNavRef = useRef<(() => void) | null>(null);
@@ -120,7 +111,6 @@ export default function HomeSidebar({
   const handleHidden = useCallback(() => {
     setMounted(false);
     setQuery("");
-    setSavedBooksNote(false);
     const nav = pendingNavRef.current;
     pendingNavRef.current = null;
     onDismissed?.();
@@ -211,15 +201,15 @@ export default function HomeSidebar({
     closeThen(() => router.push("/chat"));
   };
 
-  const handleSupport = () => closeThen(() => router.push("/vision"));
+  const handleNewChat = () => {
+    requestNewChat();
+    closeThen(() => router.push("/chat"));
+  };
 
-  const handleHikmah = () =>
-    closeThen(() => router.push(learning.resumeHref as never));
+  const handleSupport = () => closeThen(() => router.push("/vision"));
 
   if (!mounted) return null;
 
-  const learningReady = learning.status === "ready" && !!learning.tree;
-  const percent = learningReady ? Math.min(Math.max(learning.percent, 0), 100) : 0;
 
   return (
     <Modal
@@ -252,7 +242,7 @@ export default function HomeSidebar({
           <ScrollView
             contentContainerStyle={[
               styles.content,
-              { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 28 },
+              { paddingTop: insets.top + 6, paddingBottom: 16 },
             ]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -260,6 +250,8 @@ export default function HomeSidebar({
             {/* Header */}
             <View style={styles.header}>
               <DeenWordmark size={34} color={theme.logo} />
+              <View style={styles.headerActions}>
+              <SavedBooksButton />
               <PressableScale
                 ref={closeButtonRef}
                 onPress={onClose}
@@ -271,6 +263,7 @@ export default function HomeSidebar({
               >
                 <Ionicons name="close" size={24} color={theme.textSecondary} />
               </PressableScale>
+              </View>
             </View>
 
             {/* Chat search */}
@@ -302,73 +295,18 @@ export default function HomeSidebar({
               )}
             </View>
 
-            {/* Hikmah progress, Saved Books and Support as one quiet group */}
-            <View style={styles.group}>
-              <PressableScale
-                onPress={handleHikmah}
-                style={styles.row}
-                scaleTo={0.98}
-                accessibilityRole="button"
-                accessibilityLabel={`Hikmah Tree. ${getLearningLine(learning)}`}
-                accessibilityHint="Resumes your learning"
-              >
-                <Ionicons name="leaf-outline" size={19} color={theme.accent} />
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>Hikmah Tree</Text>
-                  <Text style={styles.rowMeta}>{getLearningLine(learning)}</Text>
-                  {learningReady && percent > 0 && (
-                    <View
-                      style={styles.track}
-                      accessibilityRole="progressbar"
-                      accessibilityValue={{ min: 0, max: 100, now: percent }}
-                    >
-                      <View style={[styles.fill, { width: `${percent}%` }]} />
-                    </View>
-                  )}
-                </View>
-                <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
-              </PressableScale>
-
-              <View style={styles.divider} />
-
-              {/* Saved Books: no saved-books feature exists yet */}
-              <PressableScale
-                onPress={() => setSavedBooksNote(true)}
-                style={styles.row}
-                scaleTo={0.98}
-                accessibilityRole="button"
-                accessibilityLabel="Saved Books, coming soon"
-                accessibilityState={{ disabled: true }}
-              >
-                <Ionicons name="bookmark-outline" size={19} color={theme.textSecondary} />
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>Saved Books</Text>
-                  <Text style={styles.rowMeta} accessibilityLiveRegion="polite">
-                    {savedBooksNote ? "Saving books is coming soon." : "Your saved references"}
-                  </Text>
-                </View>
-                <View style={styles.soonPill}>
-                  <Text style={styles.soonText}>Soon</Text>
-                </View>
-              </PressableScale>
-
-              <View style={styles.divider} />
-
-              <PressableScale
-                onPress={handleSupport}
-                style={styles.row}
-                scaleTo={0.98}
-                accessibilityRole="button"
-                accessibilityLabel="Support Deen"
-                accessibilityHint="Opens the donation page"
-              >
-                <Ionicons name="heart-outline" size={19} color={theme.textSecondary} />
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>Support Deen</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
-              </PressableScale>
-            </View>
+            {/* Support: its own call to action */}
+            <PressableScale
+              onPress={handleSupport}
+              style={styles.supportButton}
+              scaleTo={0.97}
+              accessibilityRole="button"
+              accessibilityLabel="Support Deen"
+              accessibilityHint="Opens the donation page"
+            >
+              <Ionicons name="heart" size={18} color={theme.accentText} />
+              <Text style={styles.supportText}>Support Deen</Text>
+            </PressableScale>
 
             {/* Past chats */}
             <Text style={styles.sectionLabel} accessibilityRole="header">
@@ -376,6 +314,21 @@ export default function HomeSidebar({
             </Text>
             <View>{renderChats()}</View>
           </ScrollView>
+
+          {/* New chat: pinned to the bottom, within thumb reach */}
+          <View style={[styles.newChatDock, { paddingBottom: insets.bottom + 12 }]}>
+            <PressableScale
+              onPress={handleNewChat}
+              style={styles.newChatButton}
+              scaleTo={0.97}
+              accessibilityRole="button"
+              accessibilityLabel="New chat"
+              accessibilityHint="Starts a new conversation"
+            >
+              <Ionicons name="create-outline" size={17} color={newChatInk(theme)} />
+              <Text style={styles.newChatText}>New chat</Text>
+            </PressableScale>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -498,6 +451,43 @@ function makeStyles(t: DeenTheme) {
       borderColor: t.border,
       overflow: "hidden",
     },
+    headerActions: { flexDirection: "row", alignItems: "center", gap: 6, zIndex: 5 },
+    newChatDock: {
+      paddingHorizontal: 16,
+      paddingTop: 10,
+      alignItems: "flex-end",
+    },
+    // Compact light-green pill in the bottom-right corner.
+    newChatButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      height: 44,
+      paddingHorizontal: 16,
+      borderRadius: 22,
+      backgroundColor: t.scheme === "dark" ? "rgba(67,245,188,0.16)" : "#D5EFE3",
+      shadowColor: t.accent,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.18,
+      shadowRadius: 10,
+    },
+    newChatText: { ...T.label, fontSize: 15, color: newChatInk(t) },
+    supportButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      height: 50,
+      marginTop: 12,
+      borderRadius: 25,
+      backgroundColor: t.accent,
+      shadowColor: t.accent,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: t.scheme === "dark" ? 0.25 : 0.35,
+      shadowRadius: 12,
+    },
+    supportText: { ...T.label, fontSize: 16, color: t.accentText },
     row: {
       flexDirection: "row",
       alignItems: "center",

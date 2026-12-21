@@ -208,16 +208,6 @@ export default function ChatHistoryDrawer({
               <ThemedText style={[styles.chatItemTime, { color: colors.muted }]}>
                 {formatRelativeTime(item.last_message_at, t)}
               </ThemedText>
-              <View
-                style={[
-                  styles.messageBadge,
-                  { backgroundColor: colors.panel2 },
-                ]}
-              >
-                <ThemedText style={[styles.messageBadgeText, { color: colors.muted }]}>
-                  {item.message_count}
-                </ThemedText>
-              </View>
             </View>
           </View>
           {isActive && (
@@ -368,28 +358,30 @@ export default function ChatHistoryDrawer({
             </TouchableOpacity>
           </View>
 
-          {/* New Chat button */}
+          {/* Saved chats list or states */}
+          <View style={styles.listWrapper}>{renderListContent()}</View>
+
+          {/* New chat: pinned to the bottom, within thumb reach */}
           {showNewChatButton ? (
             <TouchableOpacity
               style={[
                 styles.newChatRow,
                 {
-                  backgroundColor: colors.panel2,
-                  borderColor: colors.border,
+                  backgroundColor: deen.scheme === "dark" ? "rgba(67,245,188,0.16)" : "#D5EFE3",
+                  shadowColor: deen.accent,
                 },
               ]}
               onPress={handleNewChat}
-              activeOpacity={0.75}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={t("chat.newChatFull")}
             >
-              <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-              <ThemedText style={[styles.newChatRowText, { color: colors.primary }]}>
+              <Ionicons name="create-outline" size={17} color={deen.scheme === "dark" ? deen.accent : "#145C42"} />
+              <ThemedText style={[styles.newChatRowText, { color: deen.scheme === "dark" ? deen.accent : "#145C42" }]}>
                 {t("chat.newChatFull")}
               </ThemedText>
             </TouchableOpacity>
           ) : null}
-
-          {/* Saved chats list or states */}
-          <View style={styles.listWrapper}>{renderListContent()}</View>
         </View>
       </Animated.View>
     </View>
@@ -446,17 +438,22 @@ const styles = StyleSheet.create({
   newChatRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    marginHorizontal: 14,
-    marginTop: 12,
-    marginBottom: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
+    justifyContent: "center",
+    gap: 6,
+    // Compact pill in the bottom-right corner.
+    alignSelf: "flex-end",
+    height: 44,
+    paddingHorizontal: 16,
+    marginRight: 16,
+    marginTop: 10,
+    borderRadius: 22,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 3,
   },
   newChatRowText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "600",
   },
   listWrapper: {
