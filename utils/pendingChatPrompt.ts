@@ -19,9 +19,23 @@ let pendingAutoSend = false;
  * `autoSend: true` sends the prompt as soon as Chat opens (Home questions);
  * otherwise it is only placed in the input (References "Ask about this").
  */
+const promptListeners = new Set<() => void>();
+
 export function setPendingChatPrompt(prompt: string, opts?: { autoSend?: boolean }): void {
   pendingPrompt = prompt;
   pendingAutoSend = !!opts?.autoSend;
+  // Lets an already-focused Chat screen pick the prompt up (e.g. "Ask about
+  // this" in the Saved sheet opened from Chat's own drawer), since its focus
+  // effect won't run again.
+  promptListeners.forEach((listener) => listener());
+}
+
+/** Subscribe while Chat is focused. Returns an unsubscribe function. */
+export function subscribePendingChatPrompt(listener: () => void): () => void {
+  promptListeners.add(listener);
+  return () => {
+    promptListeners.delete(listener);
+  };
 }
 
 /** Whether the prompt last consumed should be sent immediately. */

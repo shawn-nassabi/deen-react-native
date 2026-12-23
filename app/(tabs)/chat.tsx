@@ -98,7 +98,8 @@ export default function ChatScreen() {
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle(deen.statusBar);
-      return () => setStatusBarStyle("auto");
+      // Hand back to the app theme (root layout), not the phone's setting.
+      return () => setStatusBarStyle(deen.statusBar);
     }, [deen.statusBar])
   );
 

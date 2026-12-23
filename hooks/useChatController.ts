@@ -29,6 +29,7 @@ import {
   consumePendingAutoSend,
   consumePendingChatSession,
   consumeNewChatRequest,
+  subscribePendingChatPrompt,
 } from "@/utils/pendingChatPrompt";
 
 type ChatSelection = { text: string; context: string };
@@ -109,14 +110,15 @@ export function useChatController() {
 
   useFocusEffect(
     useCallback(() => {
-      const pendingPrompt = consumePendingChatPrompt();
-      const autoSend = consumePendingAutoSend();
-      if (!pendingPrompt) return;
-
       let cancelled = false;
 
-      const seedFromReferences = async () => {
+      const seedFromReferences = async (pendingPrompt: string, autoSend: boolean) => {
         console.log("🚀 Chat screen focus — seeding from References 'Ask about this'");
+        // On a cold start, initialize() is still running and would clear the
+        // seeded messages after the auto-send. Wait for it first, as opening a
+        // saved chat does.
+        await initPromiseRef.current?.catch(() => undefined);
+        if (cancelled) return;
         skipNextMessageLoadRef.current = true;
         const freshId = await startNewConversation();
         if (cancelled) return;
@@ -130,10 +132,19 @@ export function useChatController() {
         if (autoSend) autoSendRef.current = pendingPrompt;
       };
 
-      seedFromReferences();
+      const consumeAndSeed = () => {
+        const pendingPrompt = consumePendingChatPrompt();
+        const autoSend = consumePendingAutoSend();
+        if (pendingPrompt) seedFromReferences(pendingPrompt, autoSend);
+      };
+
+      consumeAndSeed();
+      // A prompt set while Chat is already focused (Saved sheet in the drawer).
+      const unsubscribe = subscribePendingChatPrompt(consumeAndSeed);
 
       return () => {
         cancelled = true;
+        unsubscribe();
       };
     }, [])
   );

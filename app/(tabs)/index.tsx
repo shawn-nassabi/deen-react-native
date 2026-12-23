@@ -33,6 +33,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
 import DeenWordmark from "@/components/home/DeenWordmark";
@@ -65,27 +66,21 @@ import {
   isQuizReminderOn,
 } from "@/utils/quizReminder";
 
-// Short prompts for the Home chips: curious, natural, quick to read.
-const SUGGESTED_QUESTIONS = [
-  "How do I strengthen my iman?",
-  "Why do we make dua?",
-  "What is tawakkul?",
-  "How can I focus in salah?",
-  "What is the meaning of sabr?",
-];
+// Short prompts for the Home chips live in homeScreen.suggestedQuestions.
 
 
 
 // "quiz" scrolls Home down to the Daily quiz instead of navigating.
 const SHORTCUTS: {
+  /** i18n key under homeScreen. */
   label: string;
   icon: React.ComponentProps<typeof Ionicons>["name"];
   href: Href | "quiz";
 }[] = [
-  { label: "Quiz", icon: "bulb", href: "quiz" },
-  { label: "Hikmah", icon: "leaf", href: "/hikmah" },
-  { label: "Library", icon: "library", href: "/references" },
-  { label: "Settings", icon: "settings-sharp", href: "/settings" as Href },
+  { label: "shortcutQuiz", icon: "bulb", href: "quiz" },
+  { label: "shortcutHikmah", icon: "leaf", href: "/hikmah" },
+  { label: "shortcutLibrary", icon: "library", href: "/references" },
+  { label: "shortcutSettings", icon: "settings-sharp", href: "/settings" as Href },
 ];
 
 /** Staggered rise-in for Home sections; Reduce Motion skips it. */
@@ -98,6 +93,11 @@ const enter = (i: number) =>
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
+  const suggestedQuestions = useMemo(() => {
+    const list = t("homeScreen.suggestedQuestions", { returnObjects: true });
+    return Array.isArray(list) ? (list as string[]) : [];
+  }, [t]);
   const insets = useSafeAreaInsets();
   const learning = useLearningProgress();
   const theme = useDeenTheme();
@@ -125,15 +125,15 @@ export default function HomeScreen() {
     if (reminderOn) {
       await disableQuizReminder();
       setReminderOn(false);
-      setReminderNote("Daily reminder turned off");
+      setReminderNote(t("homeScreen.reminderOff"));
       return;
     }
     const ok = await enableQuizReminder();
     setReminderOn(ok);
     setReminderNote(
       ok
-        ? `We’ll remind you every day at ${REMINDER_HOUR} AM`
-        : "Turn on notifications for Deen in Settings to get reminders"
+        ? t("homeScreen.reminderOn", { hour: REMINDER_HOUR })
+        : t("homeScreen.reminderDenied")
     );
   };
   const answerQuiz = (letter: string) => {
@@ -175,7 +175,8 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle(theme.statusBar);
-      return () => setStatusBarStyle("auto");
+      // Hand back to the app theme (root layout), not the phone's setting.
+      return () => setStatusBarStyle(theme.statusBar);
     }, [theme.statusBar])
   );
 
@@ -209,7 +210,7 @@ export default function HomeScreen() {
 
   const handleVoicePress = () => {
     setShowVoiceHint(true);
-    AccessibilityInfo.announceForAccessibility("Voice input is coming soon.");
+    AccessibilityInfo.announceForAccessibility(t("homeScreen.voiceSoon"));
   };
 
   const quizAnswered = quizAnswer !== null;
@@ -237,7 +238,7 @@ export default function HomeScreen() {
           <PressableScale
             ref={menuButtonRef}
             accessibilityRole="button"
-            accessibilityLabel="Open menu"
+            accessibilityLabel={t("homeScreen.openMenu")}
             accessibilityState={{ expanded: menuOpen }}
             onPress={() => setMenuOpen(true)}
             scaleTo={0.88}
@@ -250,9 +251,9 @@ export default function HomeScreen() {
 
         <Animated.View entering={enter(0)}>
 <View style={styles.intro}>
-          <Text style={styles.greeting}>Salam Alaykom,</Text>
+          <Text style={styles.greeting}>{t("homeScreen.greeting")}</Text>
           <Text style={styles.title} accessibilityRole="header">
-            Ask About Islam.
+            {t("homeScreen.title")}
           </Text>
         </View>
         </Animated.View>
@@ -266,13 +267,13 @@ export default function HomeScreen() {
             onChangeText={setQuestion}
             onFocus={() => (focus.value = withTiming(1, { duration: 220 }))}
             onBlur={() => (focus.value = withTiming(0, { duration: 220 }))}
-            placeholder="What’s on your mind?"
+            placeholder={t("homeScreen.placeholder")}
             placeholderTextColor={theme.textMuted}
             selectionColor={theme.accent}
             multiline
             textAlignVertical="top"
             style={styles.promptInput}
-            accessibilityLabel="Your question for Deen"
+            accessibilityLabel={t("homeScreen.inputLabel")}
             returnKeyType="send"
             submitBehavior="blurAndSubmit"
             onSubmitEditing={() => askDeen()}
@@ -286,13 +287,13 @@ export default function HomeScreen() {
                   style={styles.voiceHint}
                   pointerEvents="none"
                 >
-                  <Text style={styles.voiceHintText}>Voice input is coming soon</Text>
+                  <Text style={styles.voiceHintText}>{t("homeScreen.voiceSoon")}</Text>
                 </Animated.View>
               )}
               <PressableScale
                 accessibilityRole="button"
-                accessibilityLabel="Voice input"
-                accessibilityHint="Not available yet"
+                accessibilityLabel={t("homeScreen.voiceLabel")}
+                accessibilityHint={t("homeScreen.voiceHint")}
                 onPress={handleVoicePress}
                 scaleTo={0.88}
                 style={styles.voiceButton}
@@ -302,13 +303,13 @@ export default function HomeScreen() {
             </View>
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel="Ask Deen"
-              accessibilityHint="Opens chat with your question"
+              accessibilityLabel={t("homeScreen.askDeen")}
+              accessibilityHint={t("homeScreen.askDeenHint")}
               onPress={() => askDeen()}
               scaleTo={0.94}
               style={styles.askButton}
             >
-              <Text style={styles.askButtonText}>Ask Deen</Text>
+              <Text style={styles.askButtonText}>{t("homeScreen.askDeen")}</Text>
               <Ionicons name="arrow-forward" size={15} color={theme.accentText} />
             </PressableScale>
           </View>
@@ -317,20 +318,20 @@ export default function HomeScreen() {
 
         {/* Suggested questions, scrolling edge to edge */}
         <Animated.View entering={enter(2)}>
-        {SUGGESTED_QUESTIONS.length > 0 && (
+        {suggestedQuestions.length > 0 && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.suggestionsScroller}
             contentContainerStyle={styles.suggestions}
-            accessibilityLabel="Suggested questions"
+            accessibilityLabel={t("homeScreen.suggestedLabel")}
           >
-            {SUGGESTED_QUESTIONS.map((q) => (
+            {suggestedQuestions.map((q) => (
               <PressableScale
                 key={q}
                 accessibilityRole="button"
                 accessibilityLabel={q}
-                accessibilityHint="Asks Deen this question"
+                accessibilityHint={t("homeScreen.suggestedHint")}
                 onPress={() => askDeen(q)}
                 scaleTo={0.95}
                 style={styles.suggestionChip}
@@ -350,8 +351,8 @@ export default function HomeScreen() {
             <PressableScale
               key={item.label}
               accessibilityRole="button"
-              accessibilityLabel={item.href === "quiz" ? "Daily quiz" : item.label}
-              accessibilityHint={item.href === "quiz" ? "Scrolls to today's question" : undefined}
+              accessibilityLabel={item.href === "quiz" ? t("homeScreen.quizShortcutLabel") : t(`homeScreen.${item.label}`)}
+              accessibilityHint={item.href === "quiz" ? t("homeScreen.quizShortcutHint") : undefined}
               onPress={() =>
                 item.href === "quiz"
                   ? scrollRef.current?.scrollTo({ y: Math.max(quizY.current - 12, 0), animated: true })
@@ -363,14 +364,14 @@ export default function HomeScreen() {
               <View style={styles.shortcutIcon} importantForAccessibility="no-hide-descendants">
                 <Ionicons name={item.icon} size={21} color={theme.text} />
               </View>
-              <Text style={styles.shortcutLabel}>{item.label}</Text>
+              <Text style={styles.shortcutLabel}>{t(`homeScreen.${item.label}`)}</Text>
             </PressableScale>
           ))}
         </Animated.View>
 
         {/* Continue Learning */}
         <Animated.View entering={enter(4)}>
-        <Text style={[styles.sectionTitle, styles.learningHeading]}>Continue learning</Text>
+        <Text style={[styles.sectionTitle, styles.learningHeading]}>{t("homeScreen.continueLearning")}</Text>
         <ContinueLearningCard
           learning={learning}
           styles={styles}
@@ -386,14 +387,14 @@ export default function HomeScreen() {
           entering={enter(5)}
           onLayout={(e) => (quizY.current = e.nativeEvent.layout.y)}
         >
-        <Text style={[styles.sectionTitle, styles.quizHeading]}>Daily quiz</Text>
+        <Text style={[styles.sectionTitle, styles.quizHeading]}>{t("homeScreen.dailyQuiz")}</Text>
         <View style={styles.quizCard}>
           <View style={styles.quizTop}>
             <View style={styles.quizIcon}>
               <Ionicons name="bulb" size={17} color={theme.accent} />
             </View>
             <View style={styles.quizTopText}>
-              <Text style={styles.quizEyebrow}>Today’s question</Text>
+              <Text style={styles.quizEyebrow}>{t("homeScreen.todaysQuestion")}</Text>
               <Text style={styles.quizDate}>{todayLabel}</Text>
             </View>
             <PressableScale
@@ -402,7 +403,7 @@ export default function HomeScreen() {
               hitSlop={6}
               accessibilityRole="switch"
               accessibilityState={{ checked: reminderOn }}
-              accessibilityLabel="Daily quiz reminder"
+              accessibilityLabel={t("homeScreen.reminderLabel")}
               style={[styles.bellButton, reminderOn && styles.bellButtonOn]}
             >
               <Ionicons
@@ -415,11 +416,11 @@ export default function HomeScreen() {
               <View
                 style={styles.streakPill}
                 accessible
-                accessibilityLabel={`${streak.count} day streak`}
+                accessibilityLabel={t("homeScreen.streakLabel", { count: streak.count })}
               >
                 <Ionicons name="flame" size={14} color={theme.accent} />
                 <Text style={styles.streakText}>
-                  {streak.count} {streak.count === 1 ? "day" : "days"}
+                  {t("homeScreen.streakDays", { count: streak.count })}
                 </Text>
               </View>
             ) : null}
@@ -500,18 +501,18 @@ export default function HomeScreen() {
                         { color: quizCorrect ? theme.accent : theme.danger },
                       ]}
                     >
-                      {quizCorrect ? "Correct. " : `Not quite. The answer is ${quiz.correct}. `}
+                      {quizCorrect ? t("homeScreen.correct") : t("homeScreen.notQuite", { answer: quiz.correct })}
                       <Text style={styles.quizExplanation}>{quiz.explanation}</Text>
                       <Text style={styles.quizSource}>{"\n"}{quiz.source}</Text>
                     </Text>
                     <PressableScale
                       accessibilityRole="button"
-                      accessibilityLabel="Try the quiz again"
+                      accessibilityLabel={t("homeScreen.tryAgainLabel")}
                       onPress={() => setQuizAnswer(null)}
                       hitSlop={8}
                       style={styles.retryButton}
                     >
-                      <Text style={styles.retryText}>Try again</Text>
+                      <Text style={styles.retryText}>{t("homeScreen.tryAgain")}</Text>
                     </PressableScale>
                   </Animated.View>
                 )}
@@ -522,7 +523,7 @@ export default function HomeScreen() {
           <View style={styles.quizFooter}>
             <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
             <Text style={styles.quizFooterText}>
-              New question in {hoursToNext} {hoursToNext === 1 ? "hour" : "hours"}
+              {t("homeScreen.nextQuestion", { count: hoursToNext })}
             </Text>
           </View>
         </View>
@@ -557,28 +558,29 @@ interface ContinueLearningCardProps {
 }
 
 function ContinueLearningCard({ learning, styles, theme, onPress }: ContinueLearningCardProps) {
+  const { t } = useTranslation();
   const { status, tree, percent, lessonsLeft, total } = learning;
 
   let title = tree?.title ?? "";
-  let meta = total > 0 ? `Hikmah Tree · ${total} ${total === 1 ? "lesson" : "lessons"}` : "Hikmah Tree";
-  let action = percent > 0 ? "Continue" : "Start learning";
+  let meta = total > 0 ? t("homeScreen.treeLessons", { count: total }) : t("homeScreen.treeLabel");
+  let action = percent > 0 ? t("homeScreen.continue") : t("homeScreen.startLearning");
 
   if (status === "loading" && !tree) {
-    title = "Loading your progress…";
-    meta = "Hikmah Tree";
+    title = t("homeScreen.loadingProgress");
+    meta = t("homeScreen.treeLabel");
   } else if (status === "error" && !tree) {
-    title = "Explore Hikmah Trees";
-    meta = "Couldn’t load your progress";
-    action = "Browse";
+    title = t("homeScreen.exploreTrees");
+    meta = t("homeScreen.progressFailed");
+    action = t("homeScreen.browse");
   } else if (status === "empty" || !tree) {
-    title = "Start your learning journey";
-    meta = "Guided lessons, one branch at a time";
-    action = "Browse trees";
+    title = t("homeScreen.startJourney");
+    meta = t("homeScreen.journeyMeta");
+    action = t("homeScreen.browseTrees");
   } else if (total > 0 && lessonsLeft === 0) {
-    meta = `Hikmah Tree · Completed`;
-    action = "Review";
+    meta = t("homeScreen.treeCompleted");
+    action = t("homeScreen.review");
   } else if (percent > 0) {
-    meta = `Hikmah Tree · ${lessonsLeft} ${lessonsLeft === 1 ? "lesson" : "lessons"} left`;
+    meta = t("homeScreen.treeLessonsLeft", { count: lessonsLeft });
   }
 
   const showBar = !!tree && status !== "empty" && total > 0;
@@ -588,7 +590,7 @@ function ContinueLearningCard({ learning, styles, theme, onPress }: ContinueLear
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${meta}. ${action}`}
-      accessibilityHint="Opens your Hikmah lesson"
+      accessibilityHint={t("homeScreen.openLessonHint")}
       onPress={onPress}
       scaleTo={0.985}
       style={styles.learningCard}
@@ -627,7 +629,7 @@ function ContinueLearningCard({ learning, styles, theme, onPress }: ContinueLear
             <ProgressPill
               done={done}
               total={total}
-              unit={total === 1 ? "lesson" : "lessons"}
+              unit={t("homeScreen.lessonUnit", { count: total })}
               trackColor="rgba(255,255,255,0.18)"
               fillColor="#FFFFFF"
               textColor="#FFFFFF"

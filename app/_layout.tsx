@@ -187,7 +187,9 @@ function RootNavigator() {
           options={{ presentation: "modal", headerShown: false }}
         />
       </Stack>
-      <StatusBar style="auto" />
+      {/* Follow the app's theme, not the phone's: "auto" gave white text on
+          light screens when the phone is dark and the app is light. */}
+      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
     </NavigationThemeProvider>
   );
 }

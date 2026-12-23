@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   FadeIn,
@@ -147,6 +148,7 @@ function PillTabBar({ state, descriptors, navigation }: TabBarProps) {
 }
 
 export default function MobileTabLayout() {
+  const { t } = useTranslation();
   return (
     <Tabs
       tabBar={(props) => <PillTabBar {...props} />}
@@ -159,7 +161,7 @@ export default function MobileTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tabs.home"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               focused={focused}
@@ -172,7 +174,7 @@ export default function MobileTabLayout() {
       <Tabs.Screen
         name="chat"
         options={{
-          title: "Chat",
+          title: t("tabs.chat"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               focused={focused}
@@ -185,7 +187,7 @@ export default function MobileTabLayout() {
       <Tabs.Screen
         name="hikmah"
         options={{
-          title: "Hikmah",
+          title: t("tabs.hikmah"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               focused={focused}
@@ -198,7 +200,7 @@ export default function MobileTabLayout() {
       <Tabs.Screen
         name="references"
         options={{
-          title: "Library",
+          title: t("tabs.library"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               focused={focused}

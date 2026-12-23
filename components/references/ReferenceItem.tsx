@@ -54,12 +54,15 @@ interface ReferenceItemProps {
   reference: ReferenceMetadata;
   type: "shia" | "sunni";
   animationDelay?: number;
+  /** Called when "Ask about this" is tapped, before Chat opens (e.g. to close a sheet). */
+  onAskAbout?: () => void;
 }
 
 export default function ReferenceItem({
   reference,
   type,
   animationDelay = 0,
+  onAskAbout,
 }: ReferenceItemProps) {
   const colorScheme = useColorScheme();
   const colors = useDeenLegacyColors();
@@ -235,6 +238,7 @@ export default function ReferenceItem({
       `Reference text: ${referenceText || "(no English text available)"}`;
 
     setPendingChatPrompt(prompt);
+    onAskAbout?.();
     router.push("/(tabs)/chat");
   };
 

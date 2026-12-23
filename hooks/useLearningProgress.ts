@@ -14,6 +14,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useHikmahProgress } from "@/hooks/useHikmahProgress";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import {
   getHikmahTree,
   getHikmahTrees,
@@ -42,7 +43,8 @@ export interface LearningProgress {
 
 async function resolveTreeId(
   userId: string | undefined,
-  backendProgress: UserProgress[]
+  backendProgress: UserProgress[],
+  language: string
 ): Promise<number | null> {
   const lastRead = await getLastRead();
   if (lastRead?.treeId != null && lastRead.treeId !== "") {
@@ -57,13 +59,16 @@ async function resolveTreeId(
     if (latest?.hikmah_tree_id != null) return Number(latest.hikmah_tree_id);
   }
 
-  const trees = await getHikmahTrees({ limit: 1 });
+  const trees = await getHikmahTrees({ limit: 1, language });
   return Array.isArray(trees) && trees[0]?.id != null ? trees[0].id : null;
 }
 
 export function useLearningProgress(): LearningProgress {
   const { user } = useAuth();
   const userId = user?.id;
+  // Same language the Hikmah tab and tree page ask for, so the card's titles
+  // match them and reload when the language changes.
+  const { apiCode } = useLanguagePreference();
   const [status, setStatus] = useState<LearningProgressStatus>("loading");
   const [tree, setTree] = useState<HikmahTree | null>(null);
   const requestRef = useRef(0);
@@ -76,7 +81,8 @@ export function useLearningProgress(): LearningProgress {
         : [];
       const treeId = await resolveTreeId(
         userId,
-        Array.isArray(backendProgress) ? backendProgress : []
+        Array.isArray(backendProgress) ? backendProgress : [],
+        apiCode
       );
       if (treeId == null || Number.isNaN(treeId)) {
         if (requestId === requestRef.current) setStatus("empty");
@@ -84,8 +90,12 @@ export function useLearningProgress(): LearningProgress {
       }
 
       const [treeData, lessons] = await Promise.all([
-        getHikmahTree(treeId),
-        getLessonsByTreeId(treeId, { order_by: "order_position", limit: 200 }),
+        getHikmahTree(treeId, { language: apiCode }),
+        getLessonsByTreeId(treeId, {
+          order_by: "order_position",
+          limit: 200,
+          language: apiCode,
+        }),
       ]);
       const lessonList = Array.isArray(lessons) ? lessons : [];
       const validIds = new Set(lessonList.map((lesson) => String(lesson.id)));
@@ -121,7 +131,7 @@ export function useLearningProgress(): LearningProgress {
       console.warn("⚠️ Failed to load learning progress:", error);
       if (requestId === requestRef.current) setStatus("error");
     }
-  }, [userId]);
+  }, [userId, apiCode]);
 
   useFocusEffect(
     useCallback(() => {

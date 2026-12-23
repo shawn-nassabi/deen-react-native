@@ -46,17 +46,17 @@ export default function ChatWelcome({
         resizeMode="contain"
       />
       <Text style={styles.title} accessibilityRole="header">
-        How can I help you today?
+        {t("chatWelcome.title")}
       </Text>
       <Text style={styles.subtitle}>
-        Ask any question about Islam and I’ll do my best to give a helpful answer.
+        {t("chatWelcome.subtitle")}
       </Text>
 
       {showLanguageSelector && (
         <PressableScale
           accessibilityRole="button"
-          accessibilityLabel={`Answer language: ${selectedLanguageLabel}`}
-          accessibilityHint="Changes the language Deen answers in"
+          accessibilityLabel={t("chatWelcome.languageLabel", { language: selectedLanguageLabel })}
+          accessibilityHint={t("chatWelcome.languageHint")}
           onPress={onPressLanguageSelector}
           scaleTo={0.96}
           style={styles.language}
@@ -74,7 +74,7 @@ export default function ChatWelcome({
               key={q}
               accessibilityRole="button"
               accessibilityLabel={q}
-              accessibilityHint="Puts this question in the message box"
+              accessibilityHint={t("chatWelcome.questionHint")}
               onPress={() => onQuestionClick(q)}
               scaleTo={0.98}
               style={[styles.row, i > 0 && styles.rowDivider]}

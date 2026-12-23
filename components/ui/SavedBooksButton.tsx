@@ -17,7 +17,12 @@ import { DeenType as T } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useSavedReferences } from "@/utils/savedReferences";
 
-export default function SavedBooksButton() {
+interface SavedBooksButtonProps {
+  /** Called after "Ask about this" closes the sheet (e.g. to close a drawer too). */
+  onAskAbout?: () => void;
+}
+
+export default function SavedBooksButton({ onAskAbout }: SavedBooksButtonProps = {}) {
   const t = useDeenTheme();
   const insets = useSafeAreaInsets();
   const saved = useSavedReferences();
@@ -95,6 +100,10 @@ export default function SavedBooksButton() {
                     reference={item.reference}
                     type={item.sect}
                     animationDelay={Math.min(i, 6) * 60}
+                    onAskAbout={() => {
+                      setOpen(false);
+                      onAskAbout?.();
+                    }}
                   />
                 </View>
               ))}

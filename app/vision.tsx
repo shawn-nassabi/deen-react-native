@@ -63,9 +63,9 @@ export default function VisionScreen() {
             <Text style={styles.badgeText}>{t("vision.badge")}</Text>
           </View>
           <Text style={styles.title} accessibilityRole="header">
-            Support Deen
+            {t("support.title")}
           </Text>
-          <Text style={styles.subtitle}>Keep authentic Islamic knowledge free for everyone.</Text>
+          <Text style={styles.subtitle}>{t("support.subtitle")}</Text>
         </Animated.View>
 
         {/* Donate */}
@@ -80,7 +80,7 @@ export default function VisionScreen() {
                   scaleTo={0.97}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: active }}
-                  accessibilityLabel={f === "once" ? "One-time donation" : "Monthly donation"}
+                  accessibilityLabel={f === "once" ? t("support.oneTimeLabel") : t("support.monthlyLabel")}
                   style={styles.segmentItem}
                 >
                   {active && (
@@ -90,7 +90,7 @@ export default function VisionScreen() {
                     />
                   )}
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
-                    {f === "once" ? "One-time" : "Monthly"}
+                    {f === "once" ? t("support.oneTime") : t("support.monthly")}
                   </Text>
                 </PressableScale>
               );
@@ -99,10 +99,10 @@ export default function VisionScreen() {
 
           <Animated.Text key={frequency} entering={FadeIn.duration(200)} style={styles.frequencyNote}>
             {frequency === "once"
-              ? "Choose your amount on the next screen."
+              ? t("support.noteOnce")
               : monthlyReady
-                ? "Give every month. Cancel anytime."
-                : "Monthly giving is coming soon."}
+                ? t("support.noteMonthly")
+                : t("support.noteMonthlySoon")}
           </Animated.Text>
 
           <PressableScale
@@ -110,20 +110,20 @@ export default function VisionScreen() {
             disabled={!canDonate}
             scaleTo={0.97}
             accessibilityRole="button"
-            accessibilityLabel={frequency === "monthly" ? "Donate monthly" : "Donate once"}
-            accessibilityHint="Opens the secure Stripe donation page"
+            accessibilityLabel={frequency === "monthly" ? t("support.donateMonthly") : t("support.donateOnce")}
+            accessibilityHint={t("support.donateHint")}
             accessibilityState={{ disabled: !canDonate }}
             style={[styles.donateButton, !canDonate && styles.donateButtonDisabled]}
           >
             <Ionicons name="heart" size={18} color={canDonate ? theme.accentText : theme.textSecondary} />
             <Text style={[styles.donateButtonText, !canDonate && styles.donateButtonTextDisabled]}>
-              {frequency === "monthly" ? "Donate monthly" : "Donate once"}
+              {frequency === "monthly" ? t("support.donateMonthly") : t("support.donateOnce")}
             </Text>
           </PressableScale>
 
           <View style={styles.secureRow}>
             <Ionicons name="lock-closed" size={12} color={theme.textSecondary} />
-            <Text style={styles.secureText}>Secure payment by Stripe · Tax-deductible</Text>
+            <Text style={styles.secureText}>{t("support.secure")}</Text>
           </View>
         </Animated.View>
         {/* Sadaqah jariyah, in brief */}
@@ -134,12 +134,9 @@ export default function VisionScreen() {
             end={{ x: 1, y: 1 }}
             style={styles.jariyah}
           >
-            <Text style={styles.jariyahHeading}>A sadaqah jariyah</Text>
-            <Text style={styles.jariyahQuote}>
-              “When a person dies, their deeds end except for three: a continuing charity, beneficial
-              knowledge, or a righteous child who prays for them.”
-            </Text>
-            <Text style={styles.jariyahSource}>Sahih Muslim 1631</Text>
+            <Text style={styles.jariyahHeading}>{t("support.jariyahHeading")}</Text>
+            <Text style={styles.jariyahQuote}>{t("support.jariyahQuote")}</Text>
+            <Text style={styles.jariyahSource}>{t("support.jariyahSource")}</Text>
           </LinearGradient>
         </Animated.View>
       </ScrollView>
@@ -150,7 +147,7 @@ export default function VisionScreen() {
         scaleTo={0.9}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel="Close"
+        accessibilityLabel={t("support.close")}
         style={[styles.close, { top: insets.top + 10 }]}
       >
         <Ionicons name="close" size={20} color={theme.text} />

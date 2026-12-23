@@ -12,14 +12,17 @@ import {
   Animated,
   ActivityIndicator,
   Dimensions,
+  Modal,
   Platform,
 } from "react-native";
+import { useRouter } from "expo-router";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
+import SavedBooksButton from "@/components/ui/SavedBooksButton";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
@@ -96,6 +99,7 @@ export default function ChatHistoryDrawer({
     panel2: deen.surfaceRaised,
   };
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { isRTL } = useLanguagePreference();
 
   const translateX = useRef(new Animated.Value(isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH)).current;
@@ -177,6 +181,11 @@ export default function ChatHistoryDrawer({
     onNewChat();
     onClose();
   }, [onNewChat, onClose]);
+
+  const handleSupport = useCallback(() => {
+    onClose();
+    router.push("/vision");
+  }, [onClose, router]);
 
   const renderItem = useCallback(
     ({ item }: { item: SavedChatListItem }) => {
@@ -292,7 +301,7 @@ export default function ChatHistoryDrawer({
   const drawerBackground = colorScheme === "dark" ? colors.panel : colors.panel;
   const blurIntensity = Platform.OS === "android" ? 120 : 70;
 
-  return (
+  const content = (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {/* Backdrop overlay */}
       {!isInline ? (
@@ -349,14 +358,36 @@ export default function ChatHistoryDrawer({
                 </ThemedText>
               ) : null}
             </View>
-            <TouchableOpacity
-              hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
-              onPress={onClose}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="close" size={22} color={colors.muted} />
-            </TouchableOpacity>
+            <View style={styles.headerActions}>
+              {!isInline ? <SavedBooksButton onAskAbout={onClose} /> : null}
+              <TouchableOpacity
+                hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
+                onPress={onClose}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
+              >
+                <Ionicons name="close" size={22} color={colors.muted} />
+              </TouchableOpacity>
+            </View>
           </View>
+
+          {/* Support Deen, matching the Home sidebar */}
+          {!isInline ? (
+            <TouchableOpacity
+              style={[styles.supportButton, { backgroundColor: deen.accent, shadowColor: deen.accent }]}
+              onPress={handleSupport}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={t("sidebar.supportDeen")}
+              accessibilityHint={t("sidebar.supportDeenHint")}
+            >
+              <Ionicons name="heart" size={18} color={deen.accentText} />
+              <ThemedText style={[styles.supportText, { color: deen.accentText }]}>
+                {t("sidebar.supportDeen")}
+              </ThemedText>
+            </TouchableOpacity>
+          ) : null}
 
           {/* Saved chats list or states */}
           <View style={styles.listWrapper}>{renderListContent()}</View>
@@ -385,6 +416,22 @@ export default function ChatHistoryDrawer({
         </View>
       </Animated.View>
     </View>
+  );
+
+  // Inline (web) stays in the layout. The overlay drawer goes in a Modal so it
+  // draws above the floating tab bar, the way HomeSidebar does.
+  if (isInline) return content;
+
+  return (
+    <Modal
+      visible
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      onRequestClose={onClose}
+    >
+      {content}
+    </Modal>
   );
 }
 
@@ -427,6 +474,29 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
     paddingRight: 12,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  supportButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 46,
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 23,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  supportText: {
+    fontSize: 15,
+    fontWeight: "600",
   },
   drawerTitle: {
     fontSize: 17,
