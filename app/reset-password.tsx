@@ -27,6 +27,7 @@ import { ThemedText } from "@/components/themed-text";
 import { supabase } from "@/utils/supabase";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Types ----
 
@@ -39,6 +40,7 @@ export default function ResetPasswordScreen() {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
 
   const params = useLocalSearchParams<{ code?: string }>();
   const code = typeof params.code === "string" ? params.code : undefined;
@@ -125,7 +127,15 @@ export default function ResetPasswordScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.inner}>
+        <View
+          style={[
+            styles.inner,
+            isDesktop && {
+              maxWidth: formMaxWidth,
+              paddingHorizontal: pagePadding,
+            },
+          ]}
+        >
           {/* Logo above card */}
           <Image
             source={require("@/assets/images/deen-logo-with-text.png")}
@@ -291,6 +301,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   inner: {
+    width: "100%",
+    alignSelf: "center",
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 32,

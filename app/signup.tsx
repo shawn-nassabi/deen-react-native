@@ -18,10 +18,12 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ThemedView } from "@/components/themed-view";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { ThemedText } from "@/components/themed-text";
 import { useAuth } from "@/hooks/useAuth";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Screen ----
 
@@ -31,6 +33,7 @@ export default function SignUpScreen() {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
 
   const [displayName, setDisplayName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -97,7 +100,15 @@ export default function SignUpScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.content}>
+        <View
+          style={[
+            styles.content,
+            isDesktop && {
+              maxWidth: formMaxWidth,
+              paddingHorizontal: pagePadding,
+            },
+          ]}
+        >
           {/* Logo */}
           <Image
             source={require("@/assets/images/deen-logo-with-text.png")}
@@ -251,6 +262,8 @@ export default function SignUpScreen() {
                   )}
                 </TouchableOpacity>
 
+                <SocialSignInButtons disabled={busy} />
+
                 {/* Links row */}
                 <View style={styles.linksRow}>
                   <TouchableOpacity
@@ -281,6 +294,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   content: {
+    width: "100%",
+    alignSelf: "center",
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 32,

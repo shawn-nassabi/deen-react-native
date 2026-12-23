@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Image,
+  Platform,
 } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -12,6 +13,7 @@ import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import {
   getLessonById,
   getHikmahTree,
@@ -31,8 +33,10 @@ import { setLastRead } from "@/utils/hikmahStorage";
 import ElaborationModal from "@/components/hikmah/ElaborationModal";
 import { useHikmahProgress } from "@/hooks/useHikmahProgress";
 import LessonContentWebView from "@/components/hikmah/LessonContentWebView";
+import LessonContentMarkdownRenderer from "@/components/hikmah/LessonContentMarkdownRenderer";
 import LessonPrimerPage from "@/components/hikmah/LessonPrimerPage";
 import LessonQuizPage from "@/components/hikmah/LessonQuizPage";
+import ProgressBar from "@/components/ui/ProgressBar";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import LoadErrorState from "@/components/ui/LoadErrorState";
@@ -56,6 +60,7 @@ export default function LessonReaderScreen() {
     }
   };
   const colors = Colors[colorScheme];
+  const { width, isDesktop, readingMaxWidth } = useResponsiveLayout();
   const { user } = useAuth();
   const userId = user?.id;
   const { apiCode } = useLanguagePreference();
@@ -95,22 +100,52 @@ export default function LessonReaderScreen() {
   const pageUpsertSkipRef = useRef(false);
   const skipCompletionSyncRef = useRef(false);
   const personalizedPrimerAbortRef = useRef<AbortController | null>(null);
+  const effectiveTreeId =
+    treeId ??
+    (tree?.id != null
+      ? String(tree.id)
+      : lesson?.hikmah_tree_id != null
+        ? String(lesson.hikmah_tree_id)
+        : undefined);
 
   // Load Data
   useEffect(() => {
     let mounted = true;
     setLoading(true);
     setError(null);
+    setLesson(null);
+    setTree(null);
+    setLessons([]);
+    setPages([]);
+    setQuizzesByContentId({});
 
-    if (!lessonId || !treeId) return;
+    if (!lessonId) {
+      setError(new Error("Missing lesson id."));
+      setLoading(false);
+      return () => {
+        mounted = false;
+      };
+    }
 
-    Promise.all([
-      getLessonById(lessonId, { language: apiCode }),
-      getHikmahTree(treeId, { language: apiCode }),
-      getLessonsByTreeId(Number(treeId), { limit: 200, language: apiCode }),
-      getLessonContent(Number(lessonId), { limit: 500, language: apiCode }),
-    ])
-      .then(async ([lsn, tr, ls, content]) => {
+    const loadLesson = async () => {
+      try {
+        const lsn = await getLessonById(lessonId, { language: apiCode });
+        if (!mounted) return;
+
+        const resolvedTreeId =
+          treeId ??
+          (lsn?.hikmah_tree_id != null ? String(lsn.hikmah_tree_id) : "");
+
+        if (!resolvedTreeId || Number.isNaN(Number(resolvedTreeId))) {
+          throw new Error("Missing Hikmah tree for this lesson.");
+        }
+
+        const [tr, ls, content] = await Promise.all([
+          getHikmahTree(resolvedTreeId, { language: apiCode }),
+          getLessonsByTreeId(Number(resolvedTreeId), { limit: 200, language: apiCode }),
+          getLessonContent(Number(lessonId), { limit: 500, language: apiCode }),
+        ]);
+
         if (!mounted) return;
         setLesson(lsn);
         setTree(tr);
@@ -120,7 +155,8 @@ export default function LessonReaderScreen() {
           : [];
         setPages(sortedPages);
         setCurrentPageIndex(0);
-        setLastRead(treeId, lessonId);
+        setLastRead(resolvedTreeId, lessonId);
+        setLoading(false);
 
         // Fetch quizzes for all pages in parallel; failures are non-fatal
         const quizResults = await Promise.all(
@@ -139,16 +175,15 @@ export default function LessonReaderScreen() {
           }
         }
         setQuizzesByContentId(quizMap);
-      })
-      .catch((err) => {
+      } catch (err: any) {
         if (!mounted) return;
         console.error("Failed to load lesson content:", err);
         setError(err ?? new Error("Failed to load lesson content."));
-      })
-      .finally(() => {
-        if (!mounted) return;
         setLoading(false);
-      });
+      }
+    };
+
+    loadLesson();
 
     return () => {
       mounted = false;
@@ -311,13 +346,13 @@ export default function LessonReaderScreen() {
 
   // Hydrate Progress (Last Position)
   useEffect(() => {
-    if (!pages.length || !treeId || !lessonId || !progressLoaded) return;
+    if (!pages.length || !effectiveTreeId || !lessonId || !progressLoaded) return;
     if (!userId) return;
 
     let mounted = true;
     listUserProgress({
       user_id: userId,
-      hikmah_tree_id: Number(treeId),
+      hikmah_tree_id: Number(effectiveTreeId),
       lesson_id: Number(lessonId),
     })
       .then((arr) => {
@@ -361,7 +396,7 @@ export default function LessonReaderScreen() {
 
   // Upsert Progress on Page Change
   useEffect(() => {
-    if (!pages.length || !treeId || !lessonId) return;
+    if (!pages.length || !effectiveTreeId || !lessonId) return;
     if (!userId) return;
 
     // Clear selection on page change
@@ -394,7 +429,7 @@ export default function LessonReaderScreen() {
 
     upsertUserProgress({
       user_id: userId,
-      hikmah_tree_id: Number(treeId),
+      hikmah_tree_id: Number(effectiveTreeId),
       lesson_id: Number(lessonId),
       last_position: contentPosition,
       percent_complete: percent,
@@ -403,7 +438,7 @@ export default function LessonReaderScreen() {
     currentPageIndex,
     pages.length,
     lessonId,
-    treeId,
+    effectiveTreeId,
     userId,
     currentEntry,
     displayPages,
@@ -429,20 +464,22 @@ export default function LessonReaderScreen() {
 
     try {
       // Optimistic upsert
-      upsertUserProgress({
-        user_id: userId,
-        hikmah_tree_id: Number(treeId),
-        lesson_id: Number(lessonId),
-        is_completed: true,
-        percent_complete: 100,
-      }).catch((err) => console.warn("Progress complete upsert failed:", err));
+      if (userId && effectiveTreeId) {
+        upsertUserProgress({
+          user_id: userId,
+          hikmah_tree_id: Number(effectiveTreeId),
+          lesson_id: Number(lessonId),
+          is_completed: true,
+          percent_complete: 100,
+        }).catch((err) => console.warn("Progress complete upsert failed:", err));
+      }
     } catch {}
 
     if (nextLesson) {
       // Replace current screen with next lesson to avoid stack buildup if user reads many lessons
       router.replace({
         pathname: "/hikmah/lesson/[lessonId]",
-        params: { lessonId: nextLesson.id, treeId },
+        params: { lessonId: nextLesson.id, treeId: effectiveTreeId },
       });
     } else {
       router.back();
@@ -470,6 +507,17 @@ export default function LessonReaderScreen() {
 
   const hasSelection = !!selection.text;
   const isLastPage = totalPages > 0 && currentPageIndex >= totalPages - 1;
+  const safeTotalPages = Math.max(totalPages, 1);
+  const safeCurrentPage = Math.min(currentPageIndex + 1, safeTotalPages);
+  const lessonProgressValue =
+    totalPages > 0 ? (safeCurrentPage / safeTotalPages) * 100 : 0;
+  const lessonProgressLabel = t("hikmah.pageOf", {
+    current: safeCurrentPage,
+    total: safeTotalPages,
+  });
+  const desktopRailOffset = isDesktop
+    ? Math.max((width - readingMaxWidth) / 2 + 20, 20)
+    : 20;
 
   return (
     <ThemedView style={styles.container}>
@@ -488,19 +536,23 @@ export default function LessonReaderScreen() {
           <ThemedText type="defaultSemiBold" numberOfLines={1}>
             {lesson.title}
           </ThemedText>
-          <ThemedText style={{ fontSize: 10, color: colors.textSecondary }}>
-            {t("hikmah.pageOf", {
-              current: Math.min(currentPageIndex + 1, Math.max(totalPages, 1)),
-              total: Math.max(totalPages, 1),
-            })}
-          </ThemedText>
+          <ProgressBar
+            compact
+            value={lessonProgressValue}
+            label={lessonProgressLabel}
+          />
         </View>
 
         <View style={{ width: 40 }} />
       </View>
 
       {/* Content Area */}
-      <View style={styles.contentContainer}>
+      <View
+        style={[
+          styles.contentContainer,
+          isDesktop && { maxWidth: readingMaxWidth, alignSelf: "center", width: "100%" },
+        ]}
+      >
         {currentEntry?.kind === "primer" ? (
           <LessonPrimerPage
             lessonTitle={lesson.title}
@@ -519,6 +571,11 @@ export default function LessonReaderScreen() {
             questions={currentEntry.questions}
             userId={userId}
             onContinue={isLastPage ? handleCompleteAndNext : handleNextPage}
+          />
+        ) : currentEntry?.kind === "content" && Platform.OS === "web" ? (
+          <LessonContentMarkdownRenderer
+            markdown={currentEntry.content.content_body}
+            onSelectionChange={setSelection}
           />
         ) : currentEntry?.kind === "content" ? (
           <LessonContentWebView
@@ -539,6 +596,7 @@ export default function LessonReaderScreen() {
         style={[
           styles.bottomControls,
           { backgroundColor: colors.panel, borderTopColor: colors.border },
+          isDesktop && { maxWidth: readingMaxWidth, alignSelf: "center", width: "100%" },
         ]}
       >
         <View style={styles.navRow}>
@@ -557,12 +615,12 @@ export default function LessonReaderScreen() {
             {isLastPage ? (
               <TouchableOpacity
                 onPress={() => {
-                  if (!userId) return;
+                  if (!userId || !effectiveTreeId) return;
                   skipCompletionSyncRef.current = true;
                   toggleComplete(lessonId!);
                   upsertUserProgress({
                     user_id: userId,
-                    hikmah_tree_id: Number(treeId),
+                    hikmah_tree_id: Number(effectiveTreeId),
                     lesson_id: Number(lessonId),
                     is_completed: !done,
                     percent_complete: !done
@@ -639,6 +697,7 @@ export default function LessonReaderScreen() {
               borderWidth: hasSelection ? 2 : 1,
               shadowColor: hasSelection ? colors.primary : "#000",
               shadowOpacity: hasSelection ? 0.3 : 0.2,
+              right: desktopRailOffset,
             },
           ]}
           onPress={() => setModalVisible(true)}
@@ -755,7 +814,6 @@ const styles = StyleSheet.create({
   fab: {
     position: "absolute",
     bottom: 100, // Raised above bottom controls
-    right: 20,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,

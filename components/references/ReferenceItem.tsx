@@ -18,11 +18,17 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { Colors } from "@/constants/theme";
+import { useDeenLegacyColors } from "@/hooks/use-deen-legacy-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { setPendingChatPrompt } from "@/utils/pendingChatPrompt";
+import {
+  referenceId,
+  toggleSavedReference,
+  useSavedReferences,
+} from "@/utils/savedReferences";
 
 interface ReferenceMetadata {
+  type?: "hadith" | "quran";
   text?: string;
   text_ar?: string;
   author?: string;
@@ -35,23 +41,40 @@ interface ReferenceMetadata {
   chapter_title?: string;
   hadith_no?: string;
   grade_en?: string;
+  surah_name?: string;
+  title?: string;
+  verses_covered?: string;
+  starting_verse?: string;
+  ending_verse?: string;
+  quran_translation?: string;
+  tafsir_text?: string;
 }
 
 interface ReferenceItemProps {
   reference: ReferenceMetadata;
   type: "shia" | "sunni";
   animationDelay?: number;
+  /** Called when "Ask about this" is tapped, before Chat opens (e.g. to close a sheet). */
+  onAskAbout?: () => void;
 }
 
 export default function ReferenceItem({
   reference,
   type,
   animationDelay = 0,
+  onAskAbout,
 }: ReferenceItemProps) {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const colors = useDeenLegacyColors();
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const saved = useSavedReferences();
+  const isSaved = saved.some(
+    (item) => item.id === referenceId(reference as Record<string, unknown>)
+  );
+  const handleToggleSave = () => {
+    toggleSavedReference(reference as Record<string, unknown>, type);
+  };
 
   // Animation values for reveal
   const translateX = useRef(new Animated.Value(-50)).current;
@@ -76,36 +99,49 @@ export default function ReferenceItem({
   }, [animationDelay]);
 
   const metadata = reference || {};
-  const en = (reference?.text || "").trim();
-  const ar = (reference?.text_ar || "").trim();
+  const isQuran =
+    metadata.type === "quran" || Boolean(metadata.surah_name);
+  const en = (metadata.text || "").trim();
+  const ar = (metadata.text_ar || "").trim();
+  const quranTranslation = (metadata.quran_translation || "").trim();
+  const tafsirText = (metadata.tafsir_text || "").trim();
+  const quranVerseLabel =
+    metadata.verses_covered ||
+    (metadata.starting_verse && metadata.ending_verse
+      ? `${metadata.starting_verse}-${metadata.ending_verse}`
+      : metadata.starting_verse || metadata.ending_verse);
+
+  const isEmpty = (value: any) =>
+    !value ||
+    String(value).trim() === "" ||
+    String(value).trim() === "N/A" ||
+    String(value).trim() === "unspecified";
 
   // Build condensed preview with essential metadata
-  const buildMetadataLine = () => {
-    const parts = [];
-    
-    // Primary identifiers
-    if (metadata.collection) parts.push(metadata.collection);
-    if (metadata.author) parts.push(metadata.author);
-    if (metadata.hadith_no) parts.push(`Hadith #${metadata.hadith_no}`);
-    
-    return parts.filter(Boolean).join(" • ");
-  };
-
-  const buildSecondaryLine = () => {
-    const parts = [];
-    
-    // Secondary details
-    if (metadata.chapter_number) parts.push(`Ch. ${metadata.chapter_number}`);
-    if (metadata.chapter_title) parts.push(metadata.chapter_title);
-    if (metadata.book_title) parts.push(metadata.book_title);
-    if (metadata.volume) parts.push(`Vol. ${metadata.volume}`);
-    
-    return parts.filter(Boolean).join(" • ");
-  };
-
-  const metadataLine1 = buildMetadataLine() || "Reference";
-  const metadataLine2 = buildSecondaryLine();
-  const textPreview = en ? en.substring(0, 80) : "No text available";
+  // Condensed card: title on top, author below, chapter or verses on the right.
+  const cardTitle = isQuran
+    ? (metadata.surah_name ? String(metadata.surah_name) : "Quran")
+    : prettifyTitle(metadata.collection || metadata.book_title || "") || "Reference";
+  const cardAuthor = isQuran
+    ? [metadata.author, metadata.title].filter((v) => !isEmpty(v)).map(String).join(" · ")
+    : !isEmpty(metadata.author)
+      ? String(metadata.author)
+      : "";
+  const cardSide = isQuran
+    ? quranVerseLabel
+      ? `Verses ${quranVerseLabel}`
+      : ""
+    : !isEmpty(metadata.chapter_number)
+      ? `Ch. ${String(metadata.chapter_number).trim()}`
+      : !isEmpty(metadata.hadith_no)
+        ? `#${String(metadata.hadith_no).trim()}`
+        : "";
+  const textPreview = isQuran
+    ? (quranTranslation || tafsirText).substring(0, 80) ||
+      "No translation available"
+    : en
+      ? en.substring(0, 80)
+      : "No text available";
 
   const buildCopyText = () => {
     const lines: string[] = [];
@@ -116,37 +152,64 @@ export default function ReferenceItem({
       }
     };
 
-    // Header line
-    const header = [metadata.collection, metadata.hadith_no ? `Hadith #${metadata.hadith_no}` : ""].filter(Boolean).join(" — ");
-    if (header) lines.push(header);
+    if (isQuran) {
+      const header = [
+        metadata.surah_name,
+        quranVerseLabel ? `Verses ${quranVerseLabel}` : "",
+      ].filter(Boolean).join(" — ");
+      if (header) lines.push(header);
 
-    add("Author", metadata.author);
-    add("Reference", metadata.reference);
+      add("Title", metadata.title);
 
-    // Book line
-    const bookParts = [
-      metadata.book_title,
-      metadata.volume ? `Vol. ${metadata.volume}` : "",
-      metadata.book_number ? `Book ${metadata.book_number}` : "",
-    ].filter(Boolean);
-    if (bookParts.length) lines.push(`Book: ${bookParts.join(", ")}`);
+      const sourceParts = [
+        metadata.author ? `Author: ${metadata.author}` : "",
+        metadata.collection ? `Source: ${metadata.collection}` : "",
+      ].filter(Boolean);
+      if (sourceParts.length) lines.push(sourceParts.join(" | "));
 
-    // Chapter line
-    const chapterParts = [
-      metadata.chapter_number ? `Chapter ${metadata.chapter_number}` : "",
-      metadata.chapter_title,
-    ].filter(Boolean);
-    if (chapterParts.length) lines.push(chapterParts.join(": "));
+      if (quranTranslation) {
+        lines.push("");
+        lines.push("Translation:");
+        lines.push(quranTranslation);
+      }
+      if (tafsirText) {
+        lines.push("");
+        lines.push("Tafsir:");
+        lines.push(tafsirText);
+      }
+    } else {
+      // Header line
+      const header = [metadata.collection, metadata.hadith_no ? `Hadith #${metadata.hadith_no}` : ""].filter(Boolean).join(" — ");
+      if (header) lines.push(header);
 
-    add("Grade", metadata.grade_en);
+      add("Author", metadata.author);
+      add("Reference", metadata.reference);
 
-    if (en) {
-      lines.push("");
-      lines.push(en);
-    }
-    if (ar) {
-      lines.push("");
-      lines.push(ar);
+      // Book line
+      const bookParts = [
+        metadata.book_title,
+        metadata.volume ? `Vol. ${metadata.volume}` : "",
+        metadata.book_number ? `Book ${metadata.book_number}` : "",
+      ].filter(Boolean);
+      if (bookParts.length) lines.push(`Book: ${bookParts.join(", ")}`);
+
+      // Chapter line
+      const chapterParts = [
+        metadata.chapter_number ? `Chapter ${metadata.chapter_number}` : "",
+        metadata.chapter_title,
+      ].filter(Boolean);
+      if (chapterParts.length) lines.push(chapterParts.join(": "));
+
+      add("Grade", metadata.grade_en);
+
+      if (en) {
+        lines.push("");
+        lines.push(en);
+      }
+      if (ar) {
+        lines.push("");
+        lines.push(ar);
+      }
     }
 
     return lines.join("\n");
@@ -160,18 +223,22 @@ export default function ReferenceItem({
 
   const handleAskAboutThis = () => {
     const citation = buildCitation();
-    const englishText = (reference?.text || "").trim();
+    const referenceText = isQuran
+      ? quranTranslation || tafsirText
+      : (reference?.text || "").trim();
 
     // Template MUST match the spec exactly. Citation is required-ish; if empty,
     // fall back to "this reference" so the sentence stays grammatical.
     const citationSegment = citation || "this reference";
+    const referenceKind = isQuran ? "Quran/tafsir reference" : "reference";
     const prompt =
-      `Please elaborate on this reference from ${citationSegment}. ` +
+      `Please elaborate on this ${referenceKind} from ${citationSegment}. ` +
       `Help me understand its meaning, the context in which it was given, ` +
       `and how it has traditionally been understood in Islamic scholarship.\n\n` +
-      `Reference text: ${englishText || "(no English text available)"}`;
+      `Reference text: ${referenceText || "(no English text available)"}`;
 
     setPendingChatPrompt(prompt);
+    onAskAbout?.();
     router.push("/(tabs)/chat");
   };
 
@@ -184,41 +251,44 @@ export default function ReferenceItem({
   };
 
   const buildCitation = () => {
-    const isEmpty = (value: any) =>
-      !value ||
-      String(value).trim() === "" ||
-      String(value).trim() === "N/A" ||
-      String(value).trim() === "unspecified";
-
     const parts: string[] = [];
 
-    if (!isEmpty(metadata.collection)) parts.push(String(metadata.collection).trim());
-    if (!isEmpty(metadata.author)) parts.push(String(metadata.author).trim());
-    if (!isEmpty(metadata.hadith_no)) parts.push(`Hadith #${String(metadata.hadith_no).trim()}`);
+    if (isQuran) {
+      if (!isEmpty(metadata.surah_name)) parts.push(String(metadata.surah_name).trim());
+      if (!isEmpty(quranVerseLabel)) parts.push(`Verses ${String(quranVerseLabel).trim()}`);
+      if (!isEmpty(metadata.title)) parts.push(String(metadata.title).trim());
+      if (!isEmpty(metadata.author)) parts.push(String(metadata.author).trim());
+      if (!isEmpty(metadata.collection)) parts.push(String(metadata.collection).trim());
+      if (!isEmpty(metadata.volume)) parts.push(`Vol. ${String(metadata.volume).trim()}`);
+    } else {
+      if (!isEmpty(metadata.collection)) parts.push(String(metadata.collection).trim());
+      if (!isEmpty(metadata.author)) parts.push(String(metadata.author).trim());
+      if (!isEmpty(metadata.hadith_no)) parts.push(`Hadith #${String(metadata.hadith_no).trim()}`);
 
-    const bookNumber = !isEmpty(metadata.book_number) ? String(metadata.book_number).trim() : "";
-    const bookTitle = !isEmpty(metadata.book_title) ? String(metadata.book_title).trim() : "";
-    if (bookNumber && bookTitle) {
-      parts.push(`Book ${bookNumber}: ${bookTitle}`);
-    } else if (bookNumber) {
-      parts.push(`Book ${bookNumber}`);
-    } else if (bookTitle) {
-      parts.push(bookTitle);
+      const bookNumber = !isEmpty(metadata.book_number) ? String(metadata.book_number).trim() : "";
+      const bookTitle = !isEmpty(metadata.book_title) ? String(metadata.book_title).trim() : "";
+      if (bookNumber && bookTitle) {
+        parts.push(`Book ${bookNumber}: ${bookTitle}`);
+      } else if (bookNumber) {
+        parts.push(`Book ${bookNumber}`);
+      } else if (bookTitle) {
+        parts.push(bookTitle);
+      }
+
+      const chapterNumber = !isEmpty(metadata.chapter_number) ? String(metadata.chapter_number).trim() : "";
+      const chapterTitle = !isEmpty(metadata.chapter_title) ? String(metadata.chapter_title).trim() : "";
+      if (chapterNumber && chapterTitle) {
+        parts.push(`Ch. ${chapterNumber}: ${chapterTitle}`);
+      } else if (chapterNumber) {
+        parts.push(`Ch. ${chapterNumber}`);
+      } else if (chapterTitle) {
+        parts.push(chapterTitle);
+      }
+
+      if (!isEmpty(metadata.volume)) parts.push(`Vol. ${String(metadata.volume).trim()}`);
+      if (!isEmpty(metadata.reference)) parts.push(String(metadata.reference).trim());
+      if (!isEmpty(metadata.grade_en)) parts.push(`Graded ${String(metadata.grade_en).trim()}`);
     }
-
-    const chapterNumber = !isEmpty(metadata.chapter_number) ? String(metadata.chapter_number).trim() : "";
-    const chapterTitle = !isEmpty(metadata.chapter_title) ? String(metadata.chapter_title).trim() : "";
-    if (chapterNumber && chapterTitle) {
-      parts.push(`Ch. ${chapterNumber}: ${chapterTitle}`);
-    } else if (chapterNumber) {
-      parts.push(`Ch. ${chapterNumber}`);
-    } else if (chapterTitle) {
-      parts.push(chapterTitle);
-    }
-
-    if (!isEmpty(metadata.volume)) parts.push(`Vol. ${String(metadata.volume).trim()}`);
-    if (!isEmpty(metadata.reference)) parts.push(String(metadata.reference).trim());
-    if (!isEmpty(metadata.grade_en)) parts.push(`Graded ${String(metadata.grade_en).trim()}`);
 
     return parts.join(" · ");
   };
@@ -259,24 +329,64 @@ export default function ReferenceItem({
 
             {/* Text Section */}
             <View style={styles.textSection}>
-              <View>
-                {en && (
-                  <Text style={[styles.textContent, { color: colors.text }]}>
-                    {en}
-                  </Text>
-                )}
-                {ar && (
-                  <Text
-                    style={[
-                      styles.textContent,
-                      styles.arabicText,
-                      { color: colors.text },
-                    ]}
-                  >
-                    {ar}
-                  </Text>
-                )}
-              </View>
+              {isQuran ? (
+                <>
+                  {quranTranslation ? (
+                    <>
+                      <Text style={[styles.textLabel, { color: colors.textSecondary }]}>
+                        Translation
+                      </Text>
+                      <Text style={[styles.textContent, { color: colors.text }]}>
+                        {quranTranslation}
+                      </Text>
+                    </>
+                  ) : null}
+                  {tafsirText ? (
+                    <>
+                      <Text
+                        style={[
+                          styles.textLabel,
+                          { color: colors.textSecondary, marginTop: 12 },
+                        ]}
+                      >
+                        Tafsir
+                      </Text>
+                      <Text style={[styles.textContent, { color: colors.text }]}>
+                        {tafsirText}
+                      </Text>
+                    </>
+                  ) : null}
+                  {!quranTranslation && !tafsirText ? (
+                    <Text style={[styles.textContent, { color: colors.textSecondary }]}>
+                      No translation available
+                    </Text>
+                  ) : null}
+                </>
+              ) : (
+                <View>
+                  {en && (
+                    <Text style={[styles.textContent, { color: colors.text }]}>
+                      {en}
+                    </Text>
+                  )}
+                  {ar && (
+                    <Text
+                      style={[
+                        styles.textContent,
+                        styles.arabicText,
+                        { color: colors.text },
+                      ]}
+                    >
+                      {ar}
+                    </Text>
+                  )}
+                  {!en && !ar ? (
+                    <Text style={[styles.textContent, { color: colors.textSecondary }]}>
+                      No text available
+                    </Text>
+                  ) : null}
+                </View>
+              )}
             </View>
 
             {/* Expanded Footer: Copy + Ask about this + Chevron Up */}
@@ -289,6 +399,24 @@ export default function ReferenceItem({
                 />
                 <Text style={[styles.copyButtonText, { color: colors.primary }]}>
                   {copied ? "Copied!" : "Copy"}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={handleToggleSave}
+                style={styles.copyButton}
+                accessibilityRole="button"
+                accessibilityLabel={isSaved ? "Remove from saved" : "Save reference"}
+                accessibilityState={{ selected: isSaved }}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name={isSaved ? "bookmark" : "bookmark-outline"}
+                  size={18}
+                  color={colors.primary}
+                />
+                <Text style={[styles.copyButtonText, { color: colors.primary }]}>
+                  {isSaved ? "Saved" : "Save"}
                 </Text>
               </TouchableOpacity>
 
@@ -313,36 +441,42 @@ export default function ReferenceItem({
           // Condensed View - Show 3-line preview
           <>
             <View style={styles.condensedContent}>
-              {/* Line 1: Primary metadata */}
-              <Text
-                style={[styles.condensedLine1, { color: colors.text }]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {metadataLine1}
-              </Text>
-              
-              {/* Line 2: Secondary metadata (if available) */}
-              {metadataLine2 && (
-                <Text
-                  style={[styles.condensedLine2, { color: colors.textSecondary }]}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {metadataLine2}
-                </Text>
-              )}
-              
-              {/* Line 3: Text preview */}
+              <View style={styles.cardHeadRow}>
+                <View style={styles.cardHeadText}>
+                  <Text
+                    style={[styles.cardTitle, { color: colors.text }]}
+                    numberOfLines={1}
+                  >
+                    {cardTitle}
+                  </Text>
+                  {cardAuthor ? (
+                    <Text
+                      style={[styles.cardAuthor, { color: colors.textSecondary }]}
+                      numberOfLines={1}
+                    >
+                      {cardAuthor}
+                    </Text>
+                  ) : null}
+                </View>
+                {cardSide ? (
+                  <View style={[styles.cardSidePill, { backgroundColor: colors.primary + "1A" }]}>
+                    <Text style={[styles.cardSideText, { color: colors.primary }]} numberOfLines={1}>
+                      {cardSide}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+
+              {/* Text preview */}
               <Text
                 style={[styles.condensedLine3, { color: colors.textSecondary }]}
-                numberOfLines={1}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {textPreview}
               </Text>
             </View>
-            
+
             <View style={styles.chevronContainer} key="chevron-down">
               <Ionicons
                 name="chevron-down"
@@ -357,7 +491,39 @@ export default function ReferenceItem({
   );
 }
 
+/**
+ * Turns collection slugs into readable titles:
+ * "nahjul-balagha" → "Nahjul Balagha", "al-kafi" → "Al-Kafi".
+ */
+function prettifyTitle(raw: string): string {
+  const words = String(raw).trim().split(/[-_\s]+/).filter(Boolean);
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const cap = w.charAt(0).toUpperCase() + w.slice(1);
+    // Keep the Arabic article attached: "al kafi" → "Al-Kafi".
+    if (w.toLowerCase() === "al" && i + 1 < words.length) {
+      const next = words[++i];
+      out.push(`${cap}-${next.charAt(0).toUpperCase()}${next.slice(1)}`);
+    } else {
+      out.push(cap);
+    }
+  }
+  return out.join(" ");
+}
+
 const styles = StyleSheet.create({
+  cardHeadRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  cardHeadText: { flex: 1, minWidth: 0 },
+  cardTitle: { fontSize: 16.5, fontWeight: "600", letterSpacing: -0.2 },
+  cardAuthor: { fontSize: 13.5, marginTop: 2 },
+  cardSidePill: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    maxWidth: 120,
+  },
+  cardSideText: { fontSize: 12.5, fontWeight: "600" },
   container: {
     borderRadius: 16,
     borderWidth: 1,
@@ -414,8 +580,10 @@ const styles = StyleSheet.create({
   },
   expandedFooter: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 12,
     marginTop: 16,
   },
   copyButton: {
@@ -452,6 +620,11 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     gap: 8,
   },
+  textLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    letterSpacing: -0.1,
+  },
   textContent: {
     fontSize: 14,
     lineHeight: 22,
@@ -463,4 +636,3 @@ const styles = StyleSheet.create({
     writingDirection: "rtl",
   },
 });
-

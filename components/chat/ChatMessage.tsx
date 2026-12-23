@@ -3,20 +3,21 @@
  * Displays individual user or bot messages
  */
 
-import React, { useState, useEffect, useRef } from "react";
-import { View, StyleSheet, Image, TouchableOpacity } from "react-native";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { View, StyleSheet, Platform, Pressable, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
-import { ThemedText } from "@/components/themed-text";
-import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
+import ReferencesContainer from "@/components/references/ReferencesContainer";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { localizeNumber } from "@/utils/languageConfig";
 import ReferencesModal from "./ReferencesModal";
+import ChatMessageMarkdownRenderer from "./ChatMessageMarkdownRenderer";
 import ChatMessageWebView from "./ChatMessageWebView";
-import type { Message } from "@/utils/chatStorage";
+import type { Message, Reference } from "@/utils/chatStorage";
 
 interface ChatMessageProps {
   message: Message;
@@ -25,14 +26,36 @@ interface ChatMessageProps {
 }
 
 export default function ChatMessage({ message, onSelectionChange, isStreaming = false }: ChatMessageProps) {
-  const { t } = useTranslation();
+  const { t: t2 } = useTranslation();
+  const t = useDeenTheme();
   const { languageCode } = useLanguagePreference();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const isUser = message.sender === "user";
   const [showReferencesModal, setShowReferencesModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isWeb = Platform.OS === "web";
+
+  const referenceGroups = useMemo(() => {
+    const allReferences = Array.isArray(message.references)
+      ? message.references
+      : [];
+    const shia = allReferences.filter(
+      (ref) => String(ref.sect || "").toLowerCase() === "shia"
+    );
+    const sunni = allReferences.filter(
+      (ref) => String(ref.sect || "").toLowerCase() === "sunni"
+    );
+
+    return {
+      allReferences,
+      results: { shia, sunni },
+      totalCounts: {
+        shia: shia.length,
+        sunni: sunni.length,
+      },
+    };
+  }, [message.references]);
 
   useEffect(() => {
     return () => {
@@ -54,202 +77,267 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
 
   if (isUser) {
     return (
-      <View style={styles.messageRow}>
-        <View style={styles.userMessageContainer}>
-          <View
-            style={[
-              styles.userMessage,
-              {
-                backgroundColor: colors.primary,
-              },
-            ]}
-          >
-            <ThemedText style={styles.userLabel}>{t("chat.you")}</ThemedText>
-            <ThemedText style={styles.userText}>{message.text}</ThemedText>
-          </View>
+      <Animated.View
+        entering={FadeInDown.springify().damping(18).stiffness(180)}
+        style={[styles.messageRow, styles.userRow]}
+      >
+        <View
+          accessible
+          accessibilityLabel={`You: ${message.text}`}
+          style={[styles.userBubble, { backgroundColor: t.userBubble }]}
+        >
+          <Text selectable style={[styles.userText, { color: t.userBubbleText }]}>
+            {message.text}
+          </Text>
         </View>
-      </View>
+      </Animated.View>
     );
   }
 
-  // Bot message
+  const references = referenceGroups.allReferences;
+  const hasReferences = references.length > 0;
+
+  // Bot message: set straight on the page, like a well-typeset article.
   return (
-    <View style={styles.messageRow}>
-      <View style={styles.botMessageContainer}>
-        <View style={styles.botHeader}>
-          <Image
-            source={require("@/assets/images/deen-logo-icon.png")}
-            style={styles.botLogo}
-          />
-          <ThemedText style={[styles.botName, { color: colors.primary }]}>
-            Deen
-          </ThemedText>
-        </View>
-        <View
-          style={[
-            styles.botMessage,
-            {
-              backgroundColor: colors.panel,
-              borderColor: colors.border,
-            },
-          ]}
-        >
-          <ChatMessageWebView
-            markdown={message.text}
-            onSelectionChange={onSelectionChange}
-          />
-        </View>
-        {!isStreaming && (
-          <TouchableOpacity
-            style={[
-              styles.copyButton,
-              { backgroundColor: colors.panel2, borderColor: colors.border },
-            ]}
-            onPress={handleCopy}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={
-              copied ? t("chat.copiedAccessibility") : t("chat.copyAccessibility")
-            }
-          >
-            <Ionicons
-              name={copied ? "checkmark" : "copy-outline"}
-              size={16}
-              color={colors.primary}
-              style={styles.copyIcon}
-            />
-            <ThemedText
-              style={[styles.copyButtonText, { color: colors.textSecondary }]}
-            >
-              {copied ? t("chat.copied") : t("chat.copy")}
-            </ThemedText>
-          </TouchableOpacity>
+    <Animated.View
+      entering={FadeIn.duration(380)}
+      layout={LinearTransition.duration(220)}
+      style={styles.messageRow}
+    >
+      <View style={[styles.botBody, isWeb && styles.webBotBody]}>
+        {isWeb ? (
+          <ChatMessageMarkdownRenderer markdown={message.text} onSelectionChange={onSelectionChange} />
+        ) : (
+          <ChatMessageWebView markdown={message.text} onSelectionChange={onSelectionChange} />
         )}
-        {message.references && message.references.length > 0 && (
-          <>
-            <TouchableOpacity
-              style={[
-                styles.referencesHint,
-                {
-                  backgroundColor: colors.panel2,
-                  borderColor: colors.border,
-                },
-              ]}
-              onPress={() => setShowReferencesModal(true)}
-              activeOpacity={0.7}
+
+        {!isStreaming && (
+          <View style={styles.actions}>
+            <Pressable
+              onPress={handleCopy}
+              hitSlop={8}
+              style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel={copied ? t2("chat.copiedAccessibility") : t2("chat.copyAccessibility")}
             >
-              <ThemedText
-                style={[styles.referencesText, { color: colors.textSecondary }]}
-              >
-                {t("chat.referencesAvailable", {
-                  count: message.references.length,
-                  localizedCount: localizeNumber(message.references.length, languageCode),
-                })}
-              </ThemedText>
               <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.primary}
-                style={styles.chevronIcon}
+                name={copied ? "checkmark" : "copy-outline"}
+                size={15}
+                color={copied ? t.accent : t.textMuted}
               />
-            </TouchableOpacity>
-            <ReferencesModal
-              visible={showReferencesModal}
-              onClose={() => setShowReferencesModal(false)}
-              references={message.references}
-            />
-          </>
+              <Text style={[styles.actionText, { color: copied ? t.accent : t.textMuted }]}>
+                {copied ? t2("chat.copied") : t2("chat.copy")}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+
+        {hasReferences && !isStreaming && (
+          <View style={[styles.sources, { borderColor: t.border }]}>
+            <Pressable
+              onPress={() => setSourcesOpen((v) => !v)}
+              style={({ pressed }) => [styles.sourcesHeader, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: sourcesOpen }}
+              accessibilityLabel={`Sources and references, ${references.length}`}
+            >
+              <Ionicons name="book-outline" size={15} color={t.accent} />
+              <Text style={[styles.sourcesTitle, { color: t.text }]}>Sources & references</Text>
+              <Text style={[styles.sourcesCount, { color: t.textMuted }]}>
+                {localizeNumber(references.length, languageCode)}
+              </Text>
+              <Ionicons
+                name={sourcesOpen ? "chevron-up" : "chevron-down"}
+                size={15}
+                color={t.textMuted}
+              />
+            </Pressable>
+
+            {sourcesOpen && (
+              <View>
+                {references.map((ref, i) => {
+                  const { title, detail } = describeReference(ref);
+                  return (
+                    <View
+                      key={`${title}-${i}`}
+                      style={[styles.sourceRow, { borderTopColor: t.border }]}
+                    >
+                      <View style={[styles.sourceDot, { backgroundColor: ref.type === "quran" ? t.accent : t.textMuted }]} />
+                      <View style={styles.sourceTextWrap}>
+                        <Text style={[styles.sourceTitle, { color: t.text }]} numberOfLines={2}>
+                          {title}
+                        </Text>
+                        {detail ? (
+                          <Text style={[styles.sourceDetail, { color: t.textMuted }]} numberOfLines={1}>
+                            {detail}
+                          </Text>
+                        ) : null}
+                      </View>
+                    </View>
+                  );
+                })}
+                <Pressable
+                  onPress={() => setShowReferencesModal((current) => (isWeb ? !current : true))}
+                  style={({ pressed }) => [styles.sourceOpen, { borderTopColor: t.border }, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[styles.sourceOpenText, { color: t.accent }]}>
+                    {isWeb && showReferencesModal ? "Hide full text" : "Read full text"}
+                  </Text>
+                  <Ionicons name="arrow-forward" size={14} color={t.accent} />
+                </Pressable>
+              </View>
+            )}
+
+            {isWeb && showReferencesModal ? (
+              <View style={styles.inlineReferencesPanel}>
+                <ReferencesContainer
+                  results={referenceGroups.results}
+                  isLoading={false}
+                  searchPerformed={true}
+                  submittedQuery="Chat response references"
+                  bottomPadding={0}
+                  topPadding={0}
+                  variant="webPanel"
+                  totalCounts={referenceGroups.totalCounts}
+                  embedded
+                />
+              </View>
+            ) : null}
+            {!isWeb ? (
+              <ReferencesModal
+                visible={showReferencesModal}
+                onClose={() => setShowReferencesModal(false)}
+                references={references}
+              />
+            ) : null}
+          </View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
+}
+
+/** A short, honest label for a citation, built only from fields the API sent. */
+function describeReference(ref: Reference): { title: string; detail: string } {
+  if (ref.type === "quran") {
+    const verses = ref.verses_covered || [ref.starting_verse, ref.ending_verse].filter(Boolean).join("–");
+    const title = [ref.surah_name || ref.title || "Quran", verses].filter(Boolean).join(" ");
+    return { title, detail: ref.tafsir_text ? "Quran · Tafsir" : "Quran" };
+  }
+  const book = ref.book_title || ref.collection || ref.reference || "Hadith";
+  const title = ref.hadith_no ? `${book}, no. ${ref.hadith_no}` : book;
+  const sect = ref.sect ? ref.sect.charAt(0).toUpperCase() + ref.sect.slice(1).toLowerCase() : "";
+  const detail = [ref.author, sect, ref.grade_en].filter(Boolean).join(" · ");
+  return { title, detail };
 }
 
 const styles = StyleSheet.create({
   messageRow: {
-    paddingHorizontal: 16,
-    marginBottom: 16,
+    paddingHorizontal: 20,
+    marginBottom: 22,
   },
-  userMessageContainer: {
+  userRow: {
     alignItems: "flex-end",
   },
-  userMessage: {
-    maxWidth: "85%",
-    borderRadius: 16,
-    padding: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  userLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    opacity: 0.9,
-    marginBottom: 4,
-    color: "#fff",
+  userBubble: {
+    maxWidth: "82%",
+    borderRadius: 20,
+    borderBottomRightRadius: 6,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
   },
   userText: {
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 22,
-    color: "#fff",
+    letterSpacing: -0.25,
   },
-  botMessageContainer: {
-    maxWidth: "90%",
+  botBody: {
+    width: "100%",
   },
-  botHeader: {
+  webBotBody: {
+    maxWidth: "100%",
+  },
+  actions: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
+    gap: 16,
+    marginTop: 10,
   },
-  botLogo: {
-    width: 20,
-    height: 20,
-    marginRight: 8,
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingVertical: 4,
   },
-  botName: {
+  actionText: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "500",
   },
-  botMessage: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 12,
+  pressed: {
+    opacity: 0.55,
   },
-  referencesHint: {
-    marginTop: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
+  sources: {
+    marginTop: 14,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
+  },
+  sourcesHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  referencesText: {
-    fontSize: 12,
+  sourcesTitle: {
+    flex: 1,
+    fontSize: 14.5,
+    fontWeight: "500",
+    letterSpacing: -0.2,
+  },
+  sourcesCount: {
+    fontSize: 13.5,
+  },
+  sourceRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  sourceDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    marginTop: 7,
+  },
+  sourceTextWrap: {
     flex: 1,
   },
-  chevronIcon: {
-    marginLeft: 8,
+  sourceTitle: {
+    fontSize: 14,
+    lineHeight: 19,
   },
-  copyButton: {
-    marginTop: 8,
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
+  sourceDetail: {
+    fontSize: 12.5,
+    marginTop: 2,
+  },
+  sourceOpen: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  copyIcon: {
-    marginRight: 6,
+  sourceOpenText: {
+    fontSize: 14,
+    fontWeight: "600",
   },
-  copyButtonText: {
-    fontSize: 12,
+  inlineReferencesPanel: {
+    marginTop: 10,
+    width: "100%",
   },
 });

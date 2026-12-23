@@ -30,6 +30,12 @@ import LoadErrorState from "@/components/ui/LoadErrorState";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import LessonRowSkeleton from "@/components/hikmah/LessonRowSkeleton";
+import PressableScale from "@/components/ui/PressableScale";
+import ProgressPill from "@/components/ui/ProgressPill";
+import ScrollArrow from "@/components/ui/ScrollArrow";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
+import Reanimated, { FadeInDown } from "react-native-reanimated";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 export default function TreeDetailScreen() {
   const { treeId } = useLocalSearchParams<{ treeId: string }>();
@@ -37,6 +43,12 @@ export default function TreeDetailScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const insets = useSafeAreaInsets();
+  const deen = useDeenTheme();
+  const scrollRef = useRef<ScrollView>(null);
+  const [scrollY, setScrollY] = useState(0);
+  const [contentH, setContentH] = useState(0);
+  const [viewportH, setViewportH] = useState(0);
+  const { isDesktop, pagePadding, readingMaxWidth } = useResponsiveLayout();
   const { apiCode } = useLanguagePreference();
   const { t } = useTranslation();
 
@@ -103,8 +115,10 @@ export default function TreeDetailScreen() {
     };
   }, [tree, sortedLessons]);
 
-  const { percent, isCompleted, completedCount, total } =
+  const { isCompleted, completedCount, total } =
     useHikmahProgress(treeWithLessons);
+  // The first unfinished lesson is highlighted as "Up next".
+  const nextLessonId = sortedLessons.find((l) => !isCompleted(l.id))?.id;
 
   const headerPaddingTop = Math.max(
     insets.top + 12,
@@ -151,7 +165,12 @@ export default function TreeDetailScreen() {
             },
           ]}
         >
-          <View style={styles.headerContent}>
+          <View
+            style={[
+              styles.headerContent,
+              isDesktop && { maxWidth: readingMaxWidth, alignSelf: "center", width: "100%" },
+            ]}
+          >
             <View style={styles.headerLeft}>
               <TouchableOpacity
                 onPress={() => router.back()}
@@ -186,7 +205,15 @@ export default function TreeDetailScreen() {
           style={styles.scroll}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingTop: headerPaddingTop + 72 + 16 },
+            {
+              paddingTop: headerPaddingTop + 72 + 16,
+              paddingHorizontal: pagePadding,
+            },
+            isDesktop && {
+              maxWidth: readingMaxWidth,
+              alignSelf: "center",
+              width: "100%",
+            },
           ]}
           scrollEnabled={false}
           showsVerticalScrollIndicator={false}
@@ -225,7 +252,12 @@ export default function TreeDetailScreen() {
           setHeaderHeight(nativeEvent.layout.height)
         }
       >
-        <View style={styles.headerContent}>
+        <View
+          style={[
+            styles.headerContent,
+            isDesktop && { maxWidth: readingMaxWidth, alignSelf: "center", width: "100%" },
+          ]}
+        >
           <View style={styles.headerLeft}>
             <TouchableOpacity
               onPress={() => router.back()}
@@ -256,17 +288,36 @@ export default function TreeDetailScreen() {
       </PlatformBlurView>
 
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
+        onScroll={(e) => setScrollY(e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={64}
+        onContentSizeChange={(_, h) => setContentH(h)}
+        onLayout={(e) => setViewportH(e.nativeEvent.layout.height)}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: contentTopOffset },
+          { paddingTop: contentTopOffset, paddingHorizontal: pagePadding, paddingBottom: 120 },
+          isDesktop && {
+            maxWidth: readingMaxWidth,
+            alignSelf: "center",
+            width: "100%",
+          },
         ]}
       >
         {/* Hero / Summary Card */}
-        <View
+        <Reanimated.View
+          entering={FadeInDown.duration(420)}
           style={[
             styles.heroCard,
-            { backgroundColor: colors.panel, borderColor: colors.border },
+            {
+              backgroundColor: deen.surface,
+              borderColor: deen.border,
+              borderRadius: 26,
+              shadowColor: "#1E2A25",
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: deen.scheme === "dark" ? 0 : 0.07,
+              shadowRadius: 20,
+            },
           ]}
         >
           <ThemedText type="title" style={styles.treeTitle}>
@@ -320,26 +371,21 @@ export default function TreeDetailScreen() {
             )}
           </View>
 
-          {/* Progress Bar */}
-          <View
-            style={[
-              styles.progressContainer,
-              { backgroundColor: colors.border },
-            ]}
-          >
-            <View
-              style={[
-                styles.progressBar,
-                { width: `${percent}%`, backgroundColor: colors.primary },
-              ]}
-            />
-          </View>
-          <ThemedText
-            style={[styles.percentText, { color: colors.textSecondary }]}
-          >
-            {t("hikmah.percentComplete", { percent })}
-          </ThemedText>
-        </View>
+          {/* Progress */}
+          {total > 0 && (
+            <View style={{ marginTop: 14 }}>
+              <ProgressPill
+                done={completedCount}
+                total={total}
+                unit={t(total === 1 ? "hikmah.lesson" : "hikmah.lessons")}
+                trackColor={deen.scheme === "dark" ? "rgba(255,255,255,0.06)" : deen.bg}
+                fillColor={deen.accent}
+                textColor={deen.text}
+                mutedColor={deen.textMuted}
+              />
+            </View>
+          )}
+        </Reanimated.View>
 
         {/* Lessons List */}
         <View style={styles.lessonsList}>
@@ -352,23 +398,28 @@ export default function TreeDetailScreen() {
           ) : (
             sortedLessons.map((lesson, idx) => {
               const done = isCompleted(lesson.id);
+              const isNext = lesson.id === nextLessonId;
               return (
-                <TouchableOpacity
+                <Reanimated.View
                   key={lesson.id}
+                  entering={FadeInDown.delay(120 + Math.min(idx, 8) * 60).springify().damping(20).stiffness(160)}
+                >
+                <PressableScale
+                  scaleTo={0.97}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Lesson ${idx + 1}: ${lesson.title}${done ? ", completed" : isNext ? ", up next" : ""}`}
                   style={[
                     styles.lessonItem,
                     {
-                      backgroundColor: done
-                        ? colors.panel + "80"
-                        : colors.panel, // slightly transparent if done
-                      borderColor: done ? colors.primary + "50" : colors.border,
-                      borderWidth: 1,
+                      borderColor: isNext ? deen.accent : done ? deen.accent + "50" : deen.border,
+                      borderWidth: isNext ? 1.5 : 1,
+                      backgroundColor: deen.surface,
+                      borderRadius: 20,
                     },
                   ]}
                   onPress={() =>
                     router.push(`/hikmah/lesson/${lesson.id}?treeId=${tree.id}`)
                   }
-                  activeOpacity={0.7}
                 >
                   <View style={styles.lessonLeft}>
                     <View
@@ -399,6 +450,11 @@ export default function TreeDetailScreen() {
                       >
                         {lesson.title}
                       </ThemedText>
+                      {isNext ? (
+                        <ThemedText style={{ color: deen.accent, fontSize: 12, fontWeight: "600" }}>
+                          Up next
+                        </ThemedText>
+                      ) : null}
                       {lesson.estMinutes ? (
                         <ThemedText
                           style={{ color: colors.textSecondary, fontSize: 11 }}
@@ -416,12 +472,23 @@ export default function TreeDetailScreen() {
                       color={colors.primary}
                     />
                   )}
-                </TouchableOpacity>
+                  {!done && (
+                    <Ionicons name="chevron-forward" size={18} color={isNext ? deen.accent : deen.textMuted} />
+                  )}
+                </PressableScale>
+                </Reanimated.View>
               );
             })
           )}
         </View>
       </ScrollView>
+      <ScrollArrow
+        offsetY={scrollY}
+        contentHeight={contentH}
+        viewportHeight={viewportH}
+        onScrollTo={(y) => scrollRef.current?.scrollTo({ y, animated: true })}
+        bottom={insets.bottom + 20}
+      />
     </ThemedView>
   );
 }

@@ -4,17 +4,18 @@
  * ChatGPT-style input field
  */
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   View,
   TextInput,
   TouchableOpacity,
   StyleSheet,
   Platform,
+  type TextStyle,
 } from "react-native";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "@/constants/theme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTranslation } from "react-i18next";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
@@ -25,11 +26,21 @@ interface SearchInputProps {
   onSubmit: () => void;
   isLoading: boolean;
   placeholder?: string;
+  focusRequest?: number;
+  onFocus?: () => void;
+  onBlur?: () => void;
 }
 
 // Height constants
 const MIN_INPUT_HEIGHT = 40;
 const MAX_INPUT_HEIGHT = 120; // Roughly 4 lines
+const webInputFocusReset = Platform.select({
+  web: {
+    outlineStyle: "none",
+    outlineWidth: 0,
+    boxShadow: "none",
+  } as unknown as TextStyle,
+});
 
 export default function SearchInput({
   value,
@@ -37,9 +48,19 @@ export default function SearchInput({
   onSubmit,
   isLoading,
   placeholder,
+  focusRequest = 0,
+  onFocus,
+  onBlur,
 }: SearchInputProps) {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const deen = useDeenTheme();
+  const colors = {
+    text: deen.text,
+    textSecondary: deen.textMuted,
+    panel2: deen.surfaceRaised,
+    primary: deen.accent,
+    muted: deen.textMuted,
+  };
   const { t } = useTranslation();
   const { isRTL } = useLanguagePreference();
   const resolvedPlaceholder = placeholder ?? t("references.placeholder");
@@ -51,7 +72,23 @@ export default function SearchInput({
     }
   };
 
+  const handleKeyPress = (event: any) => {
+    if (Platform.OS !== "web") return;
+
+    const key = event?.key ?? event?.nativeEvent?.key;
+    if (key !== "Enter" || event?.shiftKey) return;
+
+    event.preventDefault?.();
+    handleSubmit();
+  };
+
   const isDisabled = isLoading || !value.trim();
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || focusRequest <= 0) return;
+
+    inputRef.current?.focus();
+  }, [focusRequest]);
 
   return (
     <View style={styles.container}>
@@ -61,34 +98,34 @@ export default function SearchInput({
         style={[
           styles.blurContainer,
           {
-            borderColor:
-              colorScheme === "dark"
-                ? "rgba(255, 255, 255, 0.15)"
-                : "rgba(0, 0, 0, 0.1)",
-            backgroundColor:
-              colorScheme === "dark"
-                ? "rgba(30, 30, 30, 0.8)"
-                : "rgba(255, 255, 255, 0.8)",
+            borderColor: deen.borderStrong,
+            backgroundColor: deen.composer,
           },
         ]}
       >
         <TextInput
           ref={inputRef}
+          onFocus={onFocus}
+          onBlur={onBlur}
           style={[
             styles.input,
+            webInputFocusReset,
             {
               color: colors.text,
               textAlign: isRTL ? "right" : "left",
             },
           ]}
           placeholder={resolvedPlaceholder}
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={deen.textMuted}
+          accessibilityLabel="Search references"
           value={value}
           onChangeText={onChange}
           multiline
           editable={!isLoading}
-          returnKeyType="default"
+          returnKeyType={Platform.OS === "web" ? "search" : "default"}
+          enterKeyHint={Platform.OS === "web" ? "search" : undefined}
           blurOnSubmit={false}
+          onKeyPress={handleKeyPress}
           textAlignVertical="center"
         />
         <TouchableOpacity
@@ -101,11 +138,15 @@ export default function SearchInput({
           onPress={handleSubmit}
           disabled={isDisabled}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Search"
+          hitSlop={6}
+          accessibilityState={{ disabled: isDisabled }}
         >
           <Ionicons
             name="search"
             size={18}
-            color={isDisabled ? colors.muted : "#fff"}
+            color={isDisabled ? deen.textSecondary : deen.accentText}
           />
         </TouchableOpacity>
       </PlatformBlurView>
@@ -125,9 +166,9 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 8,
     paddingVertical: 8,
-    borderRadius: 24,
+    borderRadius: 22,
     overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     ...Platform.select({
       ios: {
         shadowColor: "#000",
@@ -151,9 +192,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   submitButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 8,
