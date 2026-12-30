@@ -7,6 +7,7 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +16,9 @@ import ReferenceItem from "@/components/references/ReferenceItem";
 import PressableScale from "@/components/ui/PressableScale";
 import { DeenType as T } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useSavedReferences } from "@/utils/savedReferences";
+import { startTextAlign } from "@/utils/textAlign";
 
 interface SavedBooksButtonProps {
   /** Called after "Ask about this" closes the sheet (e.g. to close a drawer too). */
@@ -24,6 +27,8 @@ interface SavedBooksButtonProps {
 
 export default function SavedBooksButton({ onAskAbout }: SavedBooksButtonProps = {}) {
   const t = useDeenTheme();
+  const { t: translate } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const insets = useSafeAreaInsets();
   const saved = useSavedReferences();
   const [open, setOpen] = useState(false);
@@ -36,7 +41,7 @@ export default function SavedBooksButton({ onAskAbout }: SavedBooksButtonProps =
         scaleTo={0.9}
         hitSlop={4}
         accessibilityRole="button"
-        accessibilityLabel={`Saved references, ${count}`}
+        accessibilityLabel={translate("saved.openLabel", { total: count })}
         style={[
           styles.button,
           {
@@ -66,13 +71,13 @@ export default function SavedBooksButton({ onAskAbout }: SavedBooksButtonProps =
         <View style={[styles.sheet, { backgroundColor: t.bg, paddingBottom: insets.bottom }]}>
           <View style={styles.sheetHeader}>
             <Text style={[styles.sheetTitle, { color: t.heading }]} accessibilityRole="header">
-              Saved
+              {translate("saved.title")}
             </Text>
             <Pressable
               onPress={() => setOpen(false)}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Close saved references"
+              accessibilityLabel={translate("saved.closeLabel")}
               style={[styles.close, { backgroundColor: t.surfaceRaised }]}
             >
               <Ionicons name="close" size={20} color={t.text} />
@@ -84,15 +89,17 @@ export default function SavedBooksButton({ onAskAbout }: SavedBooksButtonProps =
               <View style={[styles.emptyIcon, { backgroundColor: t.accentSoft }]}>
                 <Ionicons name="bookmark-outline" size={26} color={t.accent} />
               </View>
-              <Text style={[styles.emptyTitle, { color: t.text }]}>Nothing saved yet</Text>
+              <Text style={[styles.emptyTitle, { color: t.text }]}>{translate("saved.emptyTitle")}</Text>
               <Text style={[styles.emptyBody, { color: t.textSecondary }]}>
-                Open a reference in the Library and tap Save to keep it here.
+                {translate("saved.emptyBody")}
               </Text>
             </Animated.View>
           ) : (
             <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-              <Text style={[styles.count, { color: t.textSecondary }]}>
-                {count} {count === 1 ? "reference" : "references"}
+              <Text
+                style={[styles.count, { color: t.textSecondary, textAlign: startTextAlign(isRTL) }]}
+              >
+                {translate("library.referencesFound", { count })}
               </Text>
               {saved.map((item, i) => (
                 <View key={item.id} style={styles.item}>

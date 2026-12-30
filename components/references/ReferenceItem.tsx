@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -66,6 +67,7 @@ export default function ReferenceItem({
 }: ReferenceItemProps) {
   const colorScheme = useColorScheme();
   const colors = useDeenLegacyColors();
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const saved = useSavedReferences();
@@ -398,7 +400,7 @@ export default function ReferenceItem({
                   color={colors.primary}
                 />
                 <Text style={[styles.copyButtonText, { color: colors.primary }]}>
-                  {copied ? "Copied!" : "Copy"}
+                  {copied ? t("chat.copied") : t("chat.copy")}
                 </Text>
               </TouchableOpacity>
 
@@ -406,7 +408,7 @@ export default function ReferenceItem({
                 onPress={handleToggleSave}
                 style={styles.copyButton}
                 accessibilityRole="button"
-                accessibilityLabel={isSaved ? "Remove from saved" : "Save reference"}
+                accessibilityLabel={t(isSaved ? "saved.removeLabel" : "saved.saveLabel")}
                 accessibilityState={{ selected: isSaved }}
                 hitSlop={8}
               >
@@ -416,7 +418,7 @@ export default function ReferenceItem({
                   color={colors.primary}
                 />
                 <Text style={[styles.copyButtonText, { color: colors.primary }]}>
-                  {isSaved ? "Saved" : "Save"}
+                  {t(isSaved ? "saved.savedButton" : "saved.saveButton")}
                 </Text>
               </TouchableOpacity>
 
@@ -430,7 +432,7 @@ export default function ReferenceItem({
               >
                 <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.primary} />
                 <Text style={[styles.askAboutButtonText, { color: colors.primary }]}>
-                  Ask about this
+                  {t("saved.askAbout")}
                 </Text>
               </TouchableOpacity>
 

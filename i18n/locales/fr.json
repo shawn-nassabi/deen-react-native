@@ -352,6 +352,18 @@
     "daysAgo_other": "il y a {{count}} jours",
     "backToLibrary": "Bibliothèque"
   },
+  "saved": {
+    "title": "Enregistrés",
+    "openLabel": "Références enregistrées, {{total}}",
+    "closeLabel": "Fermer les références enregistrées",
+    "emptyTitle": "Rien d'enregistré pour l'instant",
+    "emptyBody": "Ouvrez une référence dans la Bibliothèque et touchez « Enregistrer » pour la garder ici.",
+    "saveButton": "Enregistrer",
+    "savedButton": "Enregistré",
+    "saveLabel": "Enregistrer la référence",
+    "removeLabel": "Retirer des enregistrements",
+    "askAbout": "Poser une question"
+  },
   "chatWelcome": {
     "title": "Comment puis-je vous aider aujourd'hui ?",
     "subtitle": "Posez n'importe quelle question sur l'Islam et je ferai de mon mieux pour vous donner une réponse utile.",
@@ -443,6 +455,10 @@
     "jariyahHeading": "Une sadaqa jariya",
     "jariyahQuote": "« Lorsqu'une personne meurt, ses œuvres prennent fin, sauf trois : une aumône continue, une science utile, ou un enfant pieux qui invoque pour elle. »",
     "jariyahSource": "Sahih Muslim 1631",
-    "close": "Fermer"
+    "close": "Fermer",
+    "promptTitle": "Gardons Deen gratuit pour tous",
+    "promptBody": "Deen est géré par une organisation à but non lucratif. Un petit don, ponctuel ou mensuel, peut être une sadaqa jariya.",
+    "promptLater": "Peut-être plus tard",
+    "promptOptOut": "Ne plus afficher"
   }
 }

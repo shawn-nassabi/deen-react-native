@@ -352,6 +352,18 @@
     "daysAgo_other": "vor {{count}} Tagen",
     "backToLibrary": "Bibliothek"
   },
+  "saved": {
+    "title": "Gespeichert",
+    "openLabel": "Gespeicherte Quellen, {{total}}",
+    "closeLabel": "Gespeicherte Quellen schließen",
+    "emptyTitle": "Noch nichts gespeichert",
+    "emptyBody": "Öffne eine Quelle in der Bibliothek und tippe auf „Speichern“, um sie hier abzulegen.",
+    "saveButton": "Speichern",
+    "savedButton": "Gespeichert",
+    "saveLabel": "Quelle speichern",
+    "removeLabel": "Aus Gespeichert entfernen",
+    "askAbout": "Dazu fragen"
+  },
   "chatWelcome": {
     "title": "Wie kann ich dir heute helfen?",
     "subtitle": "Stelle eine beliebige Frage zum Islam und ich werde mein Bestes tun, eine hilfreiche Antwort zu geben.",
@@ -443,6 +455,10 @@
     "jariyahHeading": "Eine Sadaqa Jariya",
     "jariyahQuote": "„Wenn ein Mensch stirbt, enden seine Taten außer in dreien: einer fortlaufenden Spende, nützlichem Wissen oder einem rechtschaffenen Kind, das für ihn betet.“",
     "jariyahSource": "Sahih Muslim 1631",
-    "close": "Schließen"
+    "close": "Schließen",
+    "promptTitle": "Halte Deen für alle kostenlos",
+    "promptBody": "Deen wird von einer gemeinnützigen Organisation betrieben. Eine kleine Spende, einmalig oder monatlich, kann eine Sadaqa Jariya sein.",
+    "promptLater": "Vielleicht später",
+    "promptOptOut": "Nicht mehr anzeigen"
   }
 }

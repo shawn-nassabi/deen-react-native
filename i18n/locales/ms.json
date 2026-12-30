@@ -352,6 +352,18 @@
     "daysAgo_other": "{{count}} hari lalu",
     "backToLibrary": "Perpustakaan"
   },
+  "saved": {
+    "title": "Disimpan",
+    "openLabel": "Rujukan disimpan, {{total}}",
+    "closeLabel": "Tutup rujukan disimpan",
+    "emptyTitle": "Belum ada yang disimpan",
+    "emptyBody": "Buka rujukan dalam Perpustakaan dan ketik “Simpan” untuk menyimpannya di sini.",
+    "saveButton": "Simpan",
+    "savedButton": "Disimpan",
+    "saveLabel": "Simpan rujukan",
+    "removeLabel": "Buang daripada simpanan",
+    "askAbout": "Tanya tentang ini"
+  },
   "chatWelcome": {
     "title": "Bagaimana saya boleh membantu anda hari ini?",
     "subtitle": "Tanya sebarang soalan tentang Islam dan saya akan berusaha memberikan jawapan yang berguna.",
@@ -443,6 +455,10 @@
     "jariyahHeading": "Sedekah jariah",
     "jariyahQuote": "“Apabila seseorang meninggal dunia, terputuslah amalannya kecuali tiga perkara: sedekah jariah, ilmu yang bermanfaat, atau anak soleh yang mendoakannya.”",
     "jariyahSource": "Sahih Muslim 1631",
-    "close": "Tutup"
+    "close": "Tutup",
+    "promptTitle": "Kekalkan Deen percuma untuk semua",
+    "promptBody": "Deen dikendalikan oleh organisasi bukan berasaskan keuntungan. Derma kecil, sekali atau setiap bulan, boleh menjadi sedekah jariah.",
+    "promptLater": "Mungkin nanti",
+    "promptOptOut": "Jangan tunjukkan lagi"
   }
 }

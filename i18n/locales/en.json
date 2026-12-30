@@ -352,6 +352,18 @@
     "daysAgo_other": "{{count}} days ago",
     "backToLibrary": "Library"
   },
+  "saved": {
+    "title": "Saved",
+    "openLabel": "Saved references, {{total}}",
+    "closeLabel": "Close saved references",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Open a reference in the Library and tap Save to keep it here.",
+    "saveButton": "Save",
+    "savedButton": "Saved",
+    "saveLabel": "Save reference",
+    "removeLabel": "Remove from saved",
+    "askAbout": "Ask about this"
+  },
   "chatWelcome": {
     "title": "How can I help you today?",
     "subtitle": "Ask any question about Islam and I’ll do my best to give a helpful answer.",
@@ -443,6 +455,10 @@
     "jariyahHeading": "A sadaqah jariyah",
     "jariyahQuote": "“When a person dies, their deeds end except for three: a continuing charity, beneficial knowledge, or a righteous child who prays for them.”",
     "jariyahSource": "Sahih Muslim 1631",
-    "close": "Close"
+    "close": "Close",
+    "promptTitle": "Keep Deen free for everyone",
+    "promptBody": "Deen is run by a non-profit. A small gift, once or monthly, can be a sadaqah jariyah.",
+    "promptLater": "Maybe later",
+    "promptOptOut": "Don’t show again"
   }
 }

@@ -13,6 +13,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -55,6 +56,7 @@ async function writeState(state: PromptState) {
 
 export default function SupportPrompt() {
   const router = useRouter();
+  const { t } = useTranslation();
   const theme = useDeenTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
@@ -106,7 +108,7 @@ export default function SupportPrompt() {
           style={StyleSheet.absoluteFill}
           onPress={close}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t("common.close")}
         />
         <Animated.View
           entering={FadeInDown.springify().damping(20).stiffness(170)}
@@ -117,10 +119,10 @@ export default function SupportPrompt() {
             <Ionicons name="heart" size={24} color={theme.accentText} />
           </View>
           <Text style={styles.title} accessibilityRole="header">
-            Keep Deen free for everyone
+            {t("support.promptTitle")}
           </Text>
           <Text style={styles.body}>
-            Deen is run by a non-profit. A small gift, once or monthly, can be a sadaqah jariyah.
+            {t("support.promptBody")}
           </Text>
 
           <PressableScale
@@ -129,7 +131,7 @@ export default function SupportPrompt() {
             accessibilityRole="button"
             style={styles.primary}
           >
-            <Text style={styles.primaryText}>Support Deen</Text>
+            <Text style={styles.primaryText}>{t("support.title")}</Text>
           </PressableScale>
           <PressableScale
             onPress={close}
@@ -137,7 +139,7 @@ export default function SupportPrompt() {
             accessibilityRole="button"
             style={styles.secondary}
           >
-            <Text style={styles.secondaryText}>Maybe later</Text>
+            <Text style={styles.secondaryText}>{t("support.promptLater")}</Text>
           </PressableScale>
           <Pressable
             onPress={optOut}
@@ -145,7 +147,7 @@ export default function SupportPrompt() {
             accessibilityRole="button"
             style={styles.optOut}
           >
-            <Text style={styles.optOutText}>Don’t show again</Text>
+            <Text style={styles.optOutText}>{t("support.promptOptOut")}</Text>
           </Pressable>
         </Animated.View>
       </Animated.View>
