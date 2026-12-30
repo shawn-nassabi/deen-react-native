@@ -9,10 +9,12 @@ import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import ReferencesContainer from "@/components/references/ReferencesContainer";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 import { localizeNumber } from "@/utils/languageConfig";
 import ReferencesModal from "./ReferencesModal";
 import ChatMessageMarkdownRenderer from "./ChatMessageMarkdownRenderer";
@@ -28,7 +30,8 @@ interface ChatMessageProps {
 export default function ChatMessage({ message, onSelectionChange, isStreaming = false }: ChatMessageProps) {
   const { t: t2 } = useTranslation();
   const t = useDeenTheme();
-  const { languageCode } = useLanguagePreference();
+  const { languageCode, isRTL } = useLanguagePreference();
+  const textAlign = startTextAlign(isRTL);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const isUser = message.sender === "user";
   const [showReferencesModal, setShowReferencesModal] = useState(false);
@@ -83,7 +86,7 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
       >
         <View
           accessible
-          accessibilityLabel={`You: ${message.text}`}
+          accessibilityLabel={`${t2("chat.you")}: ${message.text}`}
           style={[styles.userBubble, { backgroundColor: t.userBubble }]}
         >
           <Text selectable style={[styles.userText, { color: t.userBubbleText }]}>
@@ -139,10 +142,10 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
               style={({ pressed }) => [styles.sourcesHeader, pressed && styles.pressed]}
               accessibilityRole="button"
               accessibilityState={{ expanded: sourcesOpen }}
-              accessibilityLabel={`Sources and references, ${references.length}`}
+              accessibilityLabel={`${t2("chat.sourcesTitle")}, ${localizeNumber(references.length, languageCode)}`}
             >
               <Ionicons name="book-outline" size={15} color={t.accent} />
-              <Text style={[styles.sourcesTitle, { color: t.text }]}>Sources & references</Text>
+              <Text style={[styles.sourcesTitle, { color: t.text, textAlign }]}>{t2("chat.sourcesTitle")}</Text>
               <Text style={[styles.sourcesCount, { color: t.textMuted }]}>
                 {localizeNumber(references.length, languageCode)}
               </Text>
@@ -156,7 +159,7 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
             {sourcesOpen && (
               <View>
                 {references.map((ref, i) => {
-                  const { title, detail } = describeReference(ref);
+                  const { title, detail } = describeReference(ref, t2);
                   return (
                     <View
                       key={`${title}-${i}`}
@@ -164,11 +167,11 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
                     >
                       <View style={[styles.sourceDot, { backgroundColor: ref.type === "quran" ? t.accent : t.textMuted }]} />
                       <View style={styles.sourceTextWrap}>
-                        <Text style={[styles.sourceTitle, { color: t.text }]} numberOfLines={2}>
+                        <Text style={[styles.sourceTitle, { color: t.text, textAlign }]} numberOfLines={2}>
                           {title}
                         </Text>
                         {detail ? (
-                          <Text style={[styles.sourceDetail, { color: t.textMuted }]} numberOfLines={1}>
+                          <Text style={[styles.sourceDetail, { color: t.textMuted, textAlign }]} numberOfLines={1}>
                             {detail}
                           </Text>
                         ) : null}
@@ -182,7 +185,7 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
                   accessibilityRole="button"
                 >
                   <Text style={[styles.sourceOpenText, { color: t.accent }]}>
-                    {isWeb && showReferencesModal ? "Hide full text" : "Read full text"}
+                    {isWeb && showReferencesModal ? "Hide full text" : t2("chat.readFullText")}
                   </Text>
                   <Ionicons name="arrow-forward" size={14} color={t.accent} />
                 </Pressable>
@@ -219,15 +222,19 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
 }
 
 /** A short, honest label for a citation, built only from fields the API sent. */
-function describeReference(ref: Reference): { title: string; detail: string } {
+function describeReference(ref: Reference, t: TFunction): { title: string; detail: string } {
   if (ref.type === "quran") {
     const verses = ref.verses_covered || [ref.starting_verse, ref.ending_verse].filter(Boolean).join("–");
-    const title = [ref.surah_name || ref.title || "Quran", verses].filter(Boolean).join(" ");
-    return { title, detail: ref.tafsir_text ? "Quran · Tafsir" : "Quran" };
+    const title = [ref.surah_name || ref.title || t("references.quran"), verses].filter(Boolean).join(" ");
+    return { title, detail: ref.tafsir_text ? `${t("references.quran")} · ${t("references.tafsir")}` : t("references.quran") };
   }
-  const book = ref.book_title || ref.collection || ref.reference || "Hadith";
+  const book = ref.book_title || ref.collection || ref.reference || t("references.hadith");
   const title = ref.hadith_no ? `${book}, no. ${ref.hadith_no}` : book;
-  const sect = ref.sect ? ref.sect.charAt(0).toUpperCase() + ref.sect.slice(1).toLowerCase() : "";
+  const sectKey = ref.sect?.toLowerCase();
+  const sect =
+    sectKey === "shia" ? t("references.shiaLabel")
+    : sectKey === "sunni" ? t("references.sunniLabel")
+    : ref.sect ?? "";
   const detail = [ref.author, sect, ref.grade_en].filter(Boolean).join(" · ");
   return { title, detail };
 }

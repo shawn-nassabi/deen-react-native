@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-14)
 Phase: —
 Plan: —
 Status: v1.0 milestone complete — archived 2026-04-14
-Last activity: 2026-12-30 - Support pop-up and Saved list translations on PR 11
+Last activity: 2026-12-30 - Remaining mobile labels translated on PR 11
 
 Progress: [██████████] 100%
 
@@ -121,6 +121,7 @@ None yet.
 | 261216-fast | fast: RTL alignment — LessonPrimerCard bullets/state text and Ask Deen markdown, selected-text preview and error line switched to startTextAlign | 2026-12-16 | (this commit) | — |
 | 261229-fast | fast: PR 11 retest fixes on salwa_dev — first Home question on a cold start no longer wiped (skipLoadForSessionRef holds a session ID instead of a flag in useChatController), library.* translated in 6 locales, Settings/Chat labels back on i18n keys, RTL alignment for primer headings and Library via startTextAlign | 2026-12-29 | (this commit) | — |
 | 261230-fast | fast: support pop-up, Saved list and reference card buttons moved to i18n keys (support.prompt*, saved.*) and translated in 6 locales | 2026-12-30 | (this commit) | — |
+| 261230-fast-2 | fast: remaining mobile English labels moved to i18n keys (side menu, chat sources, reference cards, Hikmah cards, accessibility labels) in 6 locales; dates follow the app language via utils/dateLocale; RTL alignment in side menu, chat sources and tree cards | 2026-12-30 | (this commit) | — |
 
 ### Blockers/Concerns
 

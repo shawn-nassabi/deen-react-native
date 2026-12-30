@@ -5,6 +5,7 @@
  */
 
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -32,6 +33,7 @@ export default function ProgressPill({
   mutedColor,
   unit,
 }: ProgressPillProps) {
+  const { t } = useTranslation();
   const percent = total > 0 ? Math.min(100, (done / total) * 100) : 0;
   const progress = useSharedValue(0);
 
@@ -48,7 +50,7 @@ export default function ProgressPill({
     <View
       style={[styles.track, { backgroundColor: trackColor }]}
       accessibilityRole="progressbar"
-      accessibilityLabel={`${done} of ${total}${unit ? ` ${unit}` : ""} completed`}
+      accessibilityLabel={t("hikmah.progressLabel", { done, total, unit: unit ?? "" })}
       accessibilityValue={{ min: 0, max: total, now: done }}
     >
       <View style={styles.fillArea} pointerEvents="none">

@@ -40,7 +40,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { searchReferences } from "@/utils/api";
-import { ERROR_MESSAGES } from "@/utils/constants";
 import { startTextAlign } from "@/utils/textAlign";
 import ReferencesContainer from "@/components/references/ReferencesContainer";
 import SearchInput from "@/components/references/SearchInput";
@@ -118,7 +117,7 @@ export default function ReferencesScreen() {
     } catch (error) {
       console.error("❌ Reference search failed:", error);
       setResults({
-        error: ERROR_MESSAGES.REFERENCES_FAILED,
+        error: t("errors.referencesFailed"),
       });
     } finally {
       setIsLoading(false);
@@ -126,7 +125,7 @@ export default function ReferencesScreen() {
     setHistory(
       await addReferenceSearch({ query: q, resultCount, searchedAt: Date.now() })
     );
-  }, [query]);
+  }, [query, t]);
 
   const handleClearHistory = useCallback(async () => {
     await clearReferenceHistory();
@@ -430,7 +429,7 @@ export default function ReferencesScreen() {
               onPress={handleClearHistory}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Clear recent searches"
+              accessibilityLabel={t("references.clearRecentLabel")}
             >
               <Text style={[styles.suggestClear, { color: deen.accent }]}>{t("library.clear")}</Text>
             </TouchableOpacity>
@@ -446,7 +445,7 @@ export default function ReferencesScreen() {
                 handleSearch(entry.query);
               }}
               accessibilityRole="button"
-              accessibilityLabel={`Search again: ${entry.query}`}
+              accessibilityLabel={t("references.searchAgainLabel", { query: entry.query })}
             >
               <Ionicons name="time-outline" size={18} color={deen.textMuted} />
               <Text style={[styles.suggestText, { color: deen.text }]} numberOfLines={1}>

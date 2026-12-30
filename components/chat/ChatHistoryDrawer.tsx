@@ -26,6 +26,8 @@ import SavedBooksButton from "@/components/ui/SavedBooksButton";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { dateLocale } from "@/utils/dateLocale";
+import type { LanguageCode } from "@/utils/languageConfig";
 import {
   fetchSavedChats,
   type SavedChatListItem,
@@ -35,7 +37,7 @@ const DRAWER_MAX_WIDTH = 320;
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const DRAWER_WIDTH = Math.min(SCREEN_WIDTH * 0.82, DRAWER_MAX_WIDTH);
 
-function formatRelativeTime(dateStr: string, t: TFunction): string {
+function formatRelativeTime(dateStr: string, t: TFunction, languageCode: LanguageCode): string {
   try {
     const date = new Date(dateStr);
     const now = new Date();
@@ -50,7 +52,7 @@ function formatRelativeTime(dateStr: string, t: TFunction): string {
     if (diffDays === 1) return t("chat.yesterday");
     if (diffDays < 7) return t("chat.daysAgo", { count: diffDays });
 
-    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return date.toLocaleDateString(dateLocale(languageCode), { month: "short", day: "numeric" });
   } catch {
     return "";
   }
@@ -100,7 +102,7 @@ export default function ChatHistoryDrawer({
   };
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { isRTL } = useLanguagePreference();
+  const { isRTL, languageCode } = useLanguagePreference();
 
   const translateX = useRef(new Animated.Value(isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
@@ -215,7 +217,7 @@ export default function ChatHistoryDrawer({
             </ThemedText>
             <View style={styles.chatItemMeta}>
               <ThemedText style={[styles.chatItemTime, { color: colors.muted }]}>
-                {formatRelativeTime(item.last_message_at, t)}
+                {formatRelativeTime(item.last_message_at, t, languageCode)}
               </ThemedText>
             </View>
           </View>
@@ -227,7 +229,7 @@ export default function ChatHistoryDrawer({
         </TouchableOpacity>
       );
     },
-    [activeSessionId, colors, handleSelectChat, isLoadingChat, t]
+    [activeSessionId, colors, handleSelectChat, isLoadingChat, languageCode, t]
   );
 
   const renderListContent = () => {

@@ -39,6 +39,8 @@ import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
 import DeenWordmark from "@/components/home/DeenWordmark";
 import HomeSidebar from "@/components/home/HomeSidebar";
 import SupportPrompt from "@/components/support/SupportPrompt";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { dateLocale } from "@/utils/dateLocale";
 import { getTabBarClearance } from "@/components/navigation/tabBarMetrics";
 import PressableScale from "@/components/ui/PressableScale";
 import ProgressPill from "@/components/ui/ProgressPill";
@@ -141,7 +143,8 @@ export default function HomeScreen() {
     recordQuizAnswer(letter).then(setStreak);
   };
   const hoursToNext = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 3600000));
-  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  const { languageCode } = useLanguagePreference();
+  const todayLabel = new Date().toLocaleDateString(dateLocale(languageCode), { weekday: "long", month: "short", day: "numeric" });
   useFocusEffect(
     useCallback(() => {
       const today = localDayNumber();

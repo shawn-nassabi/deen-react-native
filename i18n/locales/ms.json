@@ -16,7 +16,9 @@
     "back": "Kembali",
     "loading": "Memuatkan...",
     "ok": "OK",
-    "error": "Ralat"
+    "error": "Ralat",
+    "backToTop": "Kembali ke atas",
+    "scrollForMore": "Tatal ke bawah untuk lagi"
   },
   "errors": {
     "chatFailed": "Mohon maaf, saya menghadapi masalah untuk membalas sekarang. Sila cuba lagi sebentar.",
@@ -63,7 +65,12 @@
     "copyAccessibility": "Salin respons ke papan klip",
     "copiedAccessibility": "Respons disalin ke papan klip",
     "referencesAvailable_one": "{{localizedCount}} rujukan tersedia",
-    "referencesAvailable_other": "{{localizedCount}} rujukan tersedia"
+    "referencesAvailable_other": "{{localizedCount}} rujukan tersedia",
+    "sourcesTitle": "Sumber & rujukan",
+    "readFullText": "Baca teks penuh",
+    "messageLabel": "Mesej",
+    "send": "Hantar",
+    "chooseLanguage": "Pilih bahasa"
   },
   "settings": {
     "title": "Tetapan",
@@ -237,7 +244,14 @@
     "selectedText": "TEKS DIPILIH",
     "deenAi": "Deen AI",
     "elaborationFailed": "Maaf, saya tidak dapat memperoleh jawapan sekarang. Sila cuba lagi.",
-    "signInAgain": "Sila log masuk semula untuk meneruskan."
+    "signInAgain": "Sila log masuk semula untuk meneruskan.",
+    "upNext": "Seterusnya",
+    "lessonLabel": "Pelajaran {{number}}: {{title}}",
+    "progressLabel": "{{done}} daripada {{total}} {{unit}} selesai",
+    "openTreeHint": "Membuka pokok Hikmah ini",
+    "courseFoundations": "Asas-Asas Islam",
+    "courseMasumeen": "14 Maksumin",
+    "courseTawheed": "Tauhid"
   },
   "references": {
     "title": "Rujukan",
@@ -253,7 +267,22 @@
     "noShiaRefs": "Tiada rujukan Syiah ditemui",
     "noSunniRefs": "Tiada rujukan Sunni ditemui",
     "found": "{{count}} ditemui",
-    "languageNotice": "Rujukan buat masa ini hanya tersedia dalam bahasa Inggeris dan Arab."
+    "languageNotice": "Rujukan buat masa ini hanya tersedia dalam bahasa Inggeris dan Arab.",
+    "translation": "Terjemahan",
+    "tafsir": "Tafsir",
+    "noTranslation": "Tiada terjemahan tersedia",
+    "noText": "Tiada teks tersedia",
+    "quran": "Al-Quran",
+    "hadith": "Hadis",
+    "reference": "Rujukan",
+    "quranReference": "Rujukan Al-Quran",
+    "shiaLabel": "Syiah",
+    "sunniLabel": "Sunni",
+    "verses": "Ayat {{range}}",
+    "chapterShort": "Bab {{number}}",
+    "searchAgainHint": "Menjalankan carian ini sekali lagi",
+    "searchAgainLabel": "Cari semula: {{query}}",
+    "clearRecentLabel": "Kosongkan carian terkini"
   },
   "home": {
     "joinVision": "Sertai Visi",
@@ -373,7 +402,25 @@
   },
   "sidebar": {
     "supportDeen": "Sokong Deen",
-    "supportDeenHint": "Membuka halaman derma"
+    "supportDeenHint": "Membuka halaman derma",
+    "menu": "Menu",
+    "closeMenu": "Tutup menu",
+    "searchChats": "Cari chat",
+    "clearSearch": "Kosongkan carian",
+    "recentChats": "Chat terkini",
+    "newChat": "Chat baharu",
+    "newChatHint": "Memulakan perbualan baharu",
+    "signIn": "Log masuk untuk melihat chat anda yang lalu.",
+    "loadingChats": "Memuatkan chat…",
+    "loadFailed": "Chat anda tidak dapat dimuatkan.",
+    "retryLabel": "Muat semula chat",
+    "noChats": "Belum ada chat. Tanya Deen satu soalan untuk bermula.",
+    "noMatches": "Tiada chat sepadan dengan “{{query}}”",
+    "openChatHint": "Membuka chat ini",
+    "untitledChat": "Chat tanpa tajuk",
+    "today": "Hari ini",
+    "weeksAgo_one": "{{count}} minggu lalu",
+    "weeksAgo_other": "{{count}} minggu lalu"
   },
   "homeScreen": {
     "openMenu": "Buka menu",

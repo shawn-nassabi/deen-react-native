@@ -16,7 +16,9 @@
     "back": "واپس",
     "loading": "لوڈ ہو رہا ہے...",
     "ok": "ٹھیک ہے",
-    "error": "خرابی"
+    "error": "خرابی",
+    "backToTop": "اوپر واپس جائیں",
+    "scrollForMore": "مزید دیکھنے کے لیے نیچے جائیں"
   },
   "errors": {
     "chatFailed": "معذرت، ابھی جواب دینے میں مشکل ہو رہی ہے۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔",
@@ -63,7 +65,12 @@
     "copyAccessibility": "جواب کو کلپ بورڈ پر کاپی کریں",
     "copiedAccessibility": "جواب کلپ بورڈ پر کاپی ہو گیا",
     "referencesAvailable_one": "{{localizedCount}} حوالہ دستیاب",
-    "referencesAvailable_other": "{{localizedCount}} حوالہ جات دستیاب"
+    "referencesAvailable_other": "{{localizedCount}} حوالہ جات دستیاب",
+    "sourcesTitle": "مصادر اور حوالہ جات",
+    "readFullText": "مکمل متن پڑھیں",
+    "messageLabel": "پیغام",
+    "send": "بھیجیں",
+    "chooseLanguage": "زبان منتخب کریں"
   },
   "settings": {
     "title": "ترتیبات",
@@ -237,7 +244,14 @@
     "selectedText": "منتخب متن",
     "deenAi": "Deen AI",
     "elaborationFailed": "معذرت، ابھی جواب حاصل نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔",
-    "signInAgain": "جاری رکھنے کے لیے براہِ کرم دوبارہ سائن ان کریں۔"
+    "signInAgain": "جاری رکھنے کے لیے براہِ کرم دوبارہ سائن ان کریں۔",
+    "upNext": "اگلا",
+    "lessonLabel": "سبق {{number}}: {{title}}",
+    "progressLabel": "{{total}} میں سے {{done}} {{unit}} مکمل",
+    "openTreeHint": "یہ حکمت کا درخت کھولتا ہے",
+    "courseFoundations": "اسلام کی بنیادیں",
+    "courseMasumeen": "چودہ معصومین",
+    "courseTawheed": "توحید"
   },
   "references": {
     "title": "حوالہ جات",
@@ -253,7 +267,22 @@
     "noShiaRefs": "کوئی شیعہ حوالہ نہیں ملا",
     "noSunniRefs": "کوئی سنی حوالہ نہیں ملا",
     "found": "{{count}} ملے",
-    "languageNotice": "حوالہ جات فی الحال صرف انگریزی اور عربی میں دستیاب ہیں۔"
+    "languageNotice": "حوالہ جات فی الحال صرف انگریزی اور عربی میں دستیاب ہیں۔",
+    "translation": "ترجمہ",
+    "tafsir": "تفسیر",
+    "noTranslation": "ترجمہ دستیاب نہیں",
+    "noText": "متن دستیاب نہیں",
+    "quran": "قرآن",
+    "hadith": "حدیث",
+    "reference": "حوالہ",
+    "quranReference": "قرآنی حوالہ",
+    "shiaLabel": "شیعہ",
+    "sunniLabel": "سنی",
+    "verses": "آیات {{range}}",
+    "chapterShort": "باب {{number}}",
+    "searchAgainHint": "یہ تلاش دوبارہ کرتا ہے",
+    "searchAgainLabel": "دوبارہ تلاش کریں: {{query}}",
+    "clearRecentLabel": "حالیہ تلاشیں صاف کریں"
   },
   "home": {
     "joinVision": "وژن میں شامل ہوں",
@@ -373,7 +402,25 @@
   },
   "sidebar": {
     "supportDeen": "دین کی مدد کریں",
-    "supportDeenHint": "عطیہ کا صفحہ کھولتا ہے"
+    "supportDeenHint": "عطیہ کا صفحہ کھولتا ہے",
+    "menu": "مینو",
+    "closeMenu": "مینو بند کریں",
+    "searchChats": "چیٹس تلاش کریں",
+    "clearSearch": "تلاش صاف کریں",
+    "recentChats": "حالیہ چیٹس",
+    "newChat": "نئی چیٹ",
+    "newChatHint": "نئی گفتگو شروع کرتا ہے",
+    "signIn": "اپنی پچھلی چیٹس دیکھنے کے لیے سائن ان کریں۔",
+    "loadingChats": "چیٹس لوڈ ہو رہی ہیں…",
+    "loadFailed": "آپ کی چیٹس لوڈ نہیں ہو سکیں۔",
+    "retryLabel": "چیٹس دوبارہ لوڈ کریں",
+    "noChats": "ابھی کوئی چیٹ نہیں۔ شروع کرنے کے لیے دین سے سوال پوچھیں۔",
+    "noMatches": "«{{query}}» سے ملتی کوئی چیٹ نہیں",
+    "openChatHint": "یہ چیٹ کھولتا ہے",
+    "untitledChat": "بے نام چیٹ",
+    "today": "آج",
+    "weeksAgo_one": "{{count}} ہفتہ پہلے",
+    "weeksAgo_other": "{{count}} ہفتے پہلے"
   },
   "homeScreen": {
     "openMenu": "مینو کھولیں",

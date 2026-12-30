@@ -10,6 +10,7 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import type { TFunction } from "i18next";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -24,6 +25,7 @@ import {
   findNodeHandle,
   useWindowDimensions,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -39,9 +41,13 @@ import PressableScale from "@/components/ui/PressableScale";
 import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
 import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchSavedChats, type SavedChatListItem } from "@/utils/api";
+import { dateLocale } from "@/utils/dateLocale";
+import type { LanguageCode } from "@/utils/languageConfig";
 import { requestNewChat, setPendingChatSession } from "@/utils/pendingChatPrompt";
+import { startTextAlign } from "@/utils/textAlign";
 
 export interface HomeSidebarProps {
   visible: boolean;
@@ -65,17 +71,16 @@ function startOfDay(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-function formatChatDate(dateStr: string): string {
+function formatChatDate(dateStr: string, t: TFunction, languageCode: LanguageCode): string {
   const date = new Date(dateStr);
   if (Number.isNaN(date.getTime())) return "";
   const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86400000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
+  if (days <= 0) return t("sidebar.today");
+  if (days === 1) return t("chat.yesterday");
+  if (days < 7) return t("library.daysAgo", { count: days });
   const weeks = Math.floor(days / 7);
-  if (weeks === 1) return "1 week ago";
-  if (weeks <= 5) return `${weeks} weeks ago`;
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (weeks <= 5) return t("sidebar.weeksAgo", { count: weeks });
+  return date.toLocaleDateString(dateLocale(languageCode), { month: "short", day: "numeric" });
 }
 
 /** Dark green ink on the light-green New chat pill (≥4.5:1). */
@@ -92,10 +97,12 @@ export default function HomeSidebar({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { status: authStatus } = useAuth();
+  const { t } = useTranslation();
+  const { languageCode, isRTL } = useLanguagePreference();
   const isSignedIn = authStatus === "signedIn";
 
   const theme = useDeenTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const styles = useMemo(() => makeStyles(theme, startTextAlign(isRTL)), [theme, isRTL]);
   const drawerWidth = Math.min(Math.round(width * 0.8), MAX_DRAWER_WIDTH);
 
   const [mounted, setMounted] = useState(visible);
@@ -227,7 +234,7 @@ export default function HomeSidebar({
             pressedOpacity={1}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Close menu"
+            accessibilityLabel={t("sidebar.closeMenu")}
             focusable={false}
           />
         </Animated.View>
@@ -236,7 +243,7 @@ export default function HomeSidebar({
           style={[styles.panel, { width: drawerWidth }, panelStyle]}
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
-          accessibilityLabel="Menu"
+          accessibilityLabel={t("sidebar.menu")}
         >
           <AtmosphereBackground variant="quiet" />
           <ScrollView
@@ -259,7 +266,7 @@ export default function HomeSidebar({
                 scaleTo={0.9}
                 hitSlop={6}
                 accessibilityRole="button"
-                accessibilityLabel="Close menu"
+                accessibilityLabel={t("sidebar.closeMenu")}
               >
                 <Ionicons name="close" size={24} color={theme.textSecondary} />
               </PressableScale>
@@ -272,15 +279,15 @@ export default function HomeSidebar({
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search chats"
+                placeholder={t("sidebar.searchChats")}
                 placeholderTextColor={theme.textMuted}
                 selectionColor={theme.accent}
                 keyboardAppearance={theme.scheme}
-                style={styles.searchInput}
+                style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
                 returnKeyType="search"
                 autoCorrect={false}
                 autoCapitalize="none"
-                accessibilityLabel="Search chats"
+                accessibilityLabel={t("sidebar.searchChats")}
               />
               {query.length > 0 && (
                 <PressableScale
@@ -288,7 +295,7 @@ export default function HomeSidebar({
                   style={styles.clearButton}
                   scaleTo={0.88}
                   accessibilityRole="button"
-                  accessibilityLabel="Clear search"
+                  accessibilityLabel={t("sidebar.clearSearch")}
                 >
                   <Ionicons name="close-circle" size={18} color={theme.textMuted} />
                 </PressableScale>
@@ -301,16 +308,16 @@ export default function HomeSidebar({
               style={styles.supportButton}
               scaleTo={0.97}
               accessibilityRole="button"
-              accessibilityLabel="Support Deen"
-              accessibilityHint="Opens the donation page"
+              accessibilityLabel={t("sidebar.supportDeen")}
+              accessibilityHint={t("sidebar.supportDeenHint")}
             >
               <Ionicons name="heart" size={18} color={theme.accentText} />
-              <Text style={styles.supportText}>Support Deen</Text>
+              <Text style={styles.supportText}>{t("sidebar.supportDeen")}</Text>
             </PressableScale>
 
             {/* Past chats */}
             <Text style={styles.sectionLabel} accessibilityRole="header">
-              Recent chats
+              {t("sidebar.recentChats")}
             </Text>
             <View>{renderChats()}</View>
           </ScrollView>
@@ -322,11 +329,11 @@ export default function HomeSidebar({
               style={styles.newChatButton}
               scaleTo={0.97}
               accessibilityRole="button"
-              accessibilityLabel="New chat"
-              accessibilityHint="Starts a new conversation"
+              accessibilityLabel={t("sidebar.newChat")}
+              accessibilityHint={t("sidebar.newChatHint")}
             >
               <Ionicons name="create-outline" size={17} color={newChatInk(theme)} />
-              <Text style={styles.newChatText}>New chat</Text>
+              <Text style={styles.newChatText}>{t("sidebar.newChat")}</Text>
             </PressableScale>
           </View>
         </Animated.View>
@@ -336,40 +343,40 @@ export default function HomeSidebar({
 
   function renderChats() {
     if (!isSignedIn) {
-      return <Text style={styles.stateText}>Sign in to see your past chats.</Text>;
+      return <Text style={styles.stateText}>{t("sidebar.signIn")}</Text>;
     }
     if (chats.kind === "loading" || chats.kind === "idle") {
       return (
         <View style={styles.stateRow}>
           <ActivityIndicator color={theme.accent} />
-          <Text style={styles.stateText}>Loading chats…</Text>
+          <Text style={styles.stateText}>{t("sidebar.loadingChats")}</Text>
         </View>
       );
     }
     if (chats.kind === "error") {
       return (
         <View>
-          <Text style={styles.stateText}>Couldn’t load your chats.</Text>
+          <Text style={styles.stateText}>{t("sidebar.loadFailed")}</Text>
           <PressableScale
             onPress={loadChats}
             style={styles.retryButton}
             accessibilityRole="button"
-            accessibilityLabel="Retry loading chats"
+            accessibilityLabel={t("sidebar.retryLabel")}
           >
-            <Text style={styles.retryText}>Try again</Text>
+            <Text style={styles.retryText}>{t("homeScreen.tryAgain")}</Text>
           </PressableScale>
         </View>
       );
     }
     if (chats.items.length === 0) {
-      return <Text style={styles.stateText}>No chats yet. Ask Deen a question to start one.</Text>;
+      return <Text style={styles.stateText}>{t("sidebar.noChats")}</Text>;
     }
     if (filteredChats.length === 0) {
-      return <Text style={styles.stateText}>No chats match “{trimmedQuery}”</Text>;
+      return <Text style={styles.stateText}>{t("sidebar.noMatches", { query: trimmedQuery })}</Text>;
     }
     return filteredChats.map((item) => {
-      const title = item.title?.trim() || "Untitled chat";
-      const dateLabel = formatChatDate(item.last_message_at || item.updated_at);
+      const title = item.title?.trim() || t("sidebar.untitledChat");
+      const dateLabel = formatChatDate(item.last_message_at || item.updated_at, t, languageCode);
       return (
         <PressableScale
           key={item.session_id}
@@ -378,7 +385,7 @@ export default function HomeSidebar({
           scaleTo={0.98}
           accessibilityRole="button"
           accessibilityLabel={`${title}, ${dateLabel}`}
-          accessibilityHint="Opens this chat"
+          accessibilityHint={t("sidebar.openChatHint")}
         >
           <Text style={styles.chatTitle} numberOfLines={1}>
             {title}
@@ -390,7 +397,7 @@ export default function HomeSidebar({
   }
 }
 
-function makeStyles(t: DeenTheme) {
+function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
   return StyleSheet.create({
     root: { flex: 1 },
     backdrop: { backgroundColor: t.scheme === "dark" ? "rgba(0,0,0,0.55)" : "rgba(6,30,22,0.28)" },
@@ -518,16 +525,16 @@ function makeStyles(t: DeenTheme) {
       backgroundColor: t.surfaceRaised,
     },
     soonText: { fontSize: 12, fontWeight: "500", color: t.textMuted },
-    sectionLabel: { ...T.meta, fontWeight: "600", color: t.textSecondary, marginTop: 10, marginBottom: -4 },
+    sectionLabel: { ...T.meta, textAlign, fontWeight: "600", color: t.textSecondary, marginTop: 10, marginBottom: -4 },
     chatRow: {
       paddingVertical: 10,
       paddingHorizontal: 2,
       borderRadius: 10,
     },
-    chatTitle: { ...T.body, fontSize: 15, color: t.text },
-    chatDate: { ...T.meta, fontSize: 12.5, color: t.textMuted, marginTop: 2 },
+    chatTitle: { ...T.body, textAlign, fontSize: 15, color: t.text },
+    chatDate: { ...T.meta, textAlign, fontSize: 12.5, color: t.textMuted, marginTop: 2 },
     stateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
-    stateText: { ...T.body, fontSize: 14.5, lineHeight: 20, color: t.textSecondary, paddingVertical: 8 },
+    stateText: { ...T.body, textAlign, fontSize: 14.5, lineHeight: 20, color: t.textSecondary, paddingVertical: 8 },
     retryButton: {
       alignSelf: "flex-start",
       minHeight: 40,

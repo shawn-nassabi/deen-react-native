@@ -8,8 +8,10 @@ import PressableScale from "@/components/ui/PressableScale";
 import ProgressPill from "@/components/ui/ProgressPill";
 import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useHikmahProgress } from "@/hooks/useHikmahProgress";
 import { HikmahTree } from "@/utils/api";
+import { startTextAlign } from "@/utils/textAlign";
 
 interface TreeCardProps {
   tree: HikmahTree;
@@ -21,12 +23,17 @@ export default function TreeCard({ tree, style }: TreeCardProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const theme = useDeenTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const { isRTL } = useLanguagePreference();
+  const styles = useMemo(() => makeStyles(theme, startTextAlign(isRTL)), [theme, isRTL]);
   const { total, completedCount } = useHikmahProgress(tree);
 
   const started = completedCount > 0;
   const finished = total > 0 && completedCount >= total;
-  const action = finished ? "Review" : started ? "Continue" : t("hikmah.viewTree");
+  const action = finished
+    ? t("homeScreen.review")
+    : started
+      ? t("homeScreen.continue")
+      : t("hikmah.viewTree");
   const unit = t(total === 1 ? "hikmah.lesson" : "hikmah.lessons");
 
   const handlePress = () => router.push(`/hikmah/${tree.id}`);
@@ -36,8 +43,8 @@ export default function TreeCard({ tree, style }: TreeCardProps) {
       onPress={handlePress}
       scaleTo={0.97}
       accessibilityRole="button"
-      accessibilityLabel={`${tree.title}. ${completedCount} of ${total} ${unit} completed`}
-      accessibilityHint="Opens this Hikmah tree"
+      accessibilityLabel={`${tree.title}. ${t("hikmah.progressLabel", { done: completedCount, total, unit })}`}
+      accessibilityHint={t("hikmah.openTreeHint")}
       style={[styles.card, style]}
     >
       <View style={styles.header}>
@@ -92,7 +99,7 @@ export default function TreeCard({ tree, style }: TreeCardProps) {
   );
 }
 
-function makeStyles(t: DeenTheme) {
+function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
   const dark = t.scheme === "dark";
   return StyleSheet.create({
     card: {
@@ -123,8 +130,8 @@ function makeStyles(t: DeenTheme) {
       backgroundColor: t.accentSoft,
     },
     count: { ...T.meta, fontWeight: "500", color: t.textSecondary },
-    title: { ...T.cardTitle, fontSize: 20, lineHeight: 25, color: t.heading },
-    summary: { ...T.body, fontSize: 15, lineHeight: 21, color: t.textSecondary, marginTop: 6 },
+    title: { ...T.cardTitle, textAlign, fontSize: 20, lineHeight: 25, color: t.heading },
+    summary: { ...T.body, textAlign, fontSize: 15, lineHeight: 21, color: t.textSecondary, marginTop: 6 },
     tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
     tag: {
       borderRadius: R.pill,

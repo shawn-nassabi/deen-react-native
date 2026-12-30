@@ -122,8 +122,8 @@ export default function ReferenceItem({
   // Build condensed preview with essential metadata
   // Condensed card: title on top, author below, chapter or verses on the right.
   const cardTitle = isQuran
-    ? (metadata.surah_name ? String(metadata.surah_name) : "Quran")
-    : prettifyTitle(metadata.collection || metadata.book_title || "") || "Reference";
+    ? (metadata.surah_name ? String(metadata.surah_name) : t("references.quran"))
+    : prettifyTitle(metadata.collection || metadata.book_title || "") || t("references.reference");
   const cardAuthor = isQuran
     ? [metadata.author, metadata.title].filter((v) => !isEmpty(v)).map(String).join(" · ")
     : !isEmpty(metadata.author)
@@ -131,19 +131,19 @@ export default function ReferenceItem({
       : "";
   const cardSide = isQuran
     ? quranVerseLabel
-      ? `Verses ${quranVerseLabel}`
+      ? t("references.verses", { range: quranVerseLabel })
       : ""
     : !isEmpty(metadata.chapter_number)
-      ? `Ch. ${String(metadata.chapter_number).trim()}`
+      ? t("references.chapterShort", { number: String(metadata.chapter_number).trim() })
       : !isEmpty(metadata.hadith_no)
         ? `#${String(metadata.hadith_no).trim()}`
         : "";
   const textPreview = isQuran
     ? (quranTranslation || tafsirText).substring(0, 80) ||
-      "No translation available"
+      t("references.noTranslation")
     : en
       ? en.substring(0, 80)
-      : "No text available";
+      : t("references.noText");
 
   const buildCopyText = () => {
     const lines: string[] = [];
@@ -336,7 +336,7 @@ export default function ReferenceItem({
                   {quranTranslation ? (
                     <>
                       <Text style={[styles.textLabel, { color: colors.textSecondary }]}>
-                        Translation
+                        {t("references.translation")}
                       </Text>
                       <Text style={[styles.textContent, { color: colors.text }]}>
                         {quranTranslation}
@@ -351,7 +351,7 @@ export default function ReferenceItem({
                           { color: colors.textSecondary, marginTop: 12 },
                         ]}
                       >
-                        Tafsir
+                        {t("references.tafsir")}
                       </Text>
                       <Text style={[styles.textContent, { color: colors.text }]}>
                         {tafsirText}
@@ -360,7 +360,7 @@ export default function ReferenceItem({
                   ) : null}
                   {!quranTranslation && !tafsirText ? (
                     <Text style={[styles.textContent, { color: colors.textSecondary }]}>
-                      No translation available
+                      {t("references.noTranslation")}
                     </Text>
                   ) : null}
                 </>
@@ -384,7 +384,7 @@ export default function ReferenceItem({
                   )}
                   {!en && !ar ? (
                     <Text style={[styles.textContent, { color: colors.textSecondary }]}>
-                      No text available
+                      {t("references.noText")}
                     </Text>
                   ) : null}
                 </View>

@@ -16,7 +16,9 @@
     "back": "Retour",
     "loading": "Chargement...",
     "ok": "OK",
-    "error": "Erreur"
+    "error": "Erreur",
+    "backToTop": "Retour en haut",
+    "scrollForMore": "Faites défiler pour voir la suite"
   },
   "errors": {
     "chatFailed": "Je suis désolé, mais j'ai du mal à répondre en ce moment. Veuillez réessayer dans un instant.",
@@ -63,7 +65,12 @@
     "copyAccessibility": "Copier la réponse dans le presse-papiers",
     "copiedAccessibility": "Réponse copiée dans le presse-papiers",
     "referencesAvailable_one": "{{localizedCount}} référence disponible",
-    "referencesAvailable_other": "{{localizedCount}} références disponibles"
+    "referencesAvailable_other": "{{localizedCount}} références disponibles",
+    "sourcesTitle": "Sources et références",
+    "readFullText": "Lire le texte intégral",
+    "messageLabel": "Message",
+    "send": "Envoyer",
+    "chooseLanguage": "Choisir la langue"
   },
   "settings": {
     "title": "Paramètres",
@@ -237,7 +244,14 @@
     "selectedText": "TEXTE SÉLECTIONNÉ",
     "deenAi": "Deen AI",
     "elaborationFailed": "Désolé, je n'ai pas pu obtenir de réponse pour le moment. Veuillez réessayer.",
-    "signInAgain": "Veuillez vous reconnecter pour continuer."
+    "signInAgain": "Veuillez vous reconnecter pour continuer.",
+    "upNext": "À suivre",
+    "lessonLabel": "Leçon {{number}} : {{title}}",
+    "progressLabel": "{{done}} sur {{total}} {{unit}} terminées",
+    "openTreeHint": "Ouvre cet arbre Hikmah",
+    "courseFoundations": "Les fondements de l'islam",
+    "courseMasumeen": "Les 14 Masumin",
+    "courseTawheed": "Tawhid"
   },
   "references": {
     "title": "Références",
@@ -253,7 +267,22 @@
     "noShiaRefs": "Aucune référence chiite trouvée",
     "noSunniRefs": "Aucune référence sunnite trouvée",
     "found": "{{count}} trouvé",
-    "languageNotice": "Les références sont actuellement disponibles uniquement en anglais et en arabe."
+    "languageNotice": "Les références sont actuellement disponibles uniquement en anglais et en arabe.",
+    "translation": "Traduction",
+    "tafsir": "Tafsir",
+    "noTranslation": "Aucune traduction disponible",
+    "noText": "Aucun texte disponible",
+    "quran": "Coran",
+    "hadith": "Hadith",
+    "reference": "Référence",
+    "quranReference": "Référence coranique",
+    "shiaLabel": "Chiite",
+    "sunniLabel": "Sunnite",
+    "verses": "Versets {{range}}",
+    "chapterShort": "Chap. {{number}}",
+    "searchAgainHint": "Relance cette recherche",
+    "searchAgainLabel": "Rechercher à nouveau : {{query}}",
+    "clearRecentLabel": "Effacer les recherches récentes"
   },
   "home": {
     "joinVision": "Rejoindre la vision",
@@ -373,7 +402,25 @@
   },
   "sidebar": {
     "supportDeen": "Soutenir Deen",
-    "supportDeenHint": "Ouvre la page de don"
+    "supportDeenHint": "Ouvre la page de don",
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu",
+    "searchChats": "Rechercher des chats",
+    "clearSearch": "Effacer la recherche",
+    "recentChats": "Chats récents",
+    "newChat": "Nouveau chat",
+    "newChatHint": "Démarre une nouvelle conversation",
+    "signIn": "Connectez-vous pour voir vos chats précédents.",
+    "loadingChats": "Chargement des chats…",
+    "loadFailed": "Impossible de charger vos chats.",
+    "retryLabel": "Recharger les chats",
+    "noChats": "Aucun chat pour l'instant. Posez une question à Deen pour commencer.",
+    "noMatches": "Aucun chat ne correspond à « {{query}} »",
+    "openChatHint": "Ouvre ce chat",
+    "untitledChat": "Chat sans titre",
+    "today": "Aujourd'hui",
+    "weeksAgo_one": "il y a {{count}} semaine",
+    "weeksAgo_other": "il y a {{count}} semaines"
   },
   "homeScreen": {
     "openMenu": "Ouvrir le menu",

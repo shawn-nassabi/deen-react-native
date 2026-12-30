@@ -95,7 +95,7 @@ export default function ReferencesHome({
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={`${t("library.pickUp")}: ${last.query}`}
-          accessibilityHint="Runs this search again"
+          accessibilityHint={t("references.searchAgainHint")}
           onPress={() => onSearch(last.query)}
           scaleTo={0.97}
           style={styles.resumeCard}

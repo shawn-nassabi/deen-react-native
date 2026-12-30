@@ -16,7 +16,9 @@
     "back": "Zurück",
     "loading": "Wird geladen...",
     "ok": "OK",
-    "error": "Fehler"
+    "error": "Fehler",
+    "backToTop": "Nach oben",
+    "scrollForMore": "Für mehr nach unten scrollen"
   },
   "errors": {
     "chatFailed": "Es tut mir leid, ich habe gerade Schwierigkeiten zu antworten. Bitte versuche es in einem Moment erneut.",
@@ -63,7 +65,12 @@
     "copyAccessibility": "Antwort in die Zwischenablage kopieren",
     "copiedAccessibility": "Antwort in die Zwischenablage kopiert",
     "referencesAvailable_one": "{{localizedCount}} Quelle verfügbar",
-    "referencesAvailable_other": "{{localizedCount}} Quellen verfügbar"
+    "referencesAvailable_other": "{{localizedCount}} Quellen verfügbar",
+    "sourcesTitle": "Quellen & Belege",
+    "readFullText": "Vollständigen Text lesen",
+    "messageLabel": "Nachricht",
+    "send": "Senden",
+    "chooseLanguage": "Sprache wählen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -237,7 +244,14 @@
     "selectedText": "AUSGEWÄHLTER TEXT",
     "deenAi": "Deen AI",
     "elaborationFailed": "Leider konnte ich gerade keine Antwort abrufen. Bitte versuch es noch einmal.",
-    "signInAgain": "Bitte melde dich erneut an, um fortzufahren."
+    "signInAgain": "Bitte melde dich erneut an, um fortzufahren.",
+    "upNext": "Als Nächstes",
+    "lessonLabel": "Lektion {{number}}: {{title}}",
+    "progressLabel": "{{done}} von {{total}} {{unit}} abgeschlossen",
+    "openTreeHint": "Öffnet diesen Hikmah-Baum",
+    "courseFoundations": "Die Grundlagen des Islam",
+    "courseMasumeen": "Die 14 Masumin",
+    "courseTawheed": "Tauhid"
   },
   "references": {
     "title": "Quellen",
@@ -253,7 +267,22 @@
     "noShiaRefs": "Keine schiitischen Quellen gefunden",
     "noSunniRefs": "Keine sunnitischen Quellen gefunden",
     "found": "{{count}} gefunden",
-    "languageNotice": "Quellen sind derzeit nur auf Englisch und Arabisch verfügbar."
+    "languageNotice": "Quellen sind derzeit nur auf Englisch und Arabisch verfügbar.",
+    "translation": "Übersetzung",
+    "tafsir": "Tafsir",
+    "noTranslation": "Keine Übersetzung verfügbar",
+    "noText": "Kein Text verfügbar",
+    "quran": "Koran",
+    "hadith": "Hadith",
+    "reference": "Quelle",
+    "quranReference": "Koran-Quelle",
+    "shiaLabel": "Schiitisch",
+    "sunniLabel": "Sunnitisch",
+    "verses": "Verse {{range}}",
+    "chapterShort": "Kap. {{number}}",
+    "searchAgainHint": "Führt diese Suche erneut aus",
+    "searchAgainLabel": "Erneut suchen: {{query}}",
+    "clearRecentLabel": "Letzte Suchen löschen"
   },
   "home": {
     "joinVision": "Der Vision beitreten",
@@ -373,7 +402,25 @@
   },
   "sidebar": {
     "supportDeen": "Deen unterstützen",
-    "supportDeenHint": "Öffnet die Spendenseite"
+    "supportDeenHint": "Öffnet die Spendenseite",
+    "menu": "Menü",
+    "closeMenu": "Menü schließen",
+    "searchChats": "Chats durchsuchen",
+    "clearSearch": "Suche löschen",
+    "recentChats": "Letzte Chats",
+    "newChat": "Neuer Chat",
+    "newChatHint": "Startet eine neue Unterhaltung",
+    "signIn": "Melde dich an, um deine bisherigen Chats zu sehen.",
+    "loadingChats": "Chats werden geladen…",
+    "loadFailed": "Deine Chats konnten nicht geladen werden.",
+    "retryLabel": "Chats erneut laden",
+    "noChats": "Noch keine Chats. Stelle Deen eine Frage, um einen zu starten.",
+    "noMatches": "Keine Chats zu „{{query}}“ gefunden",
+    "openChatHint": "Öffnet diesen Chat",
+    "untitledChat": "Unbenannter Chat",
+    "today": "Heute",
+    "weeksAgo_one": "vor {{count}} Woche",
+    "weeksAgo_other": "vor {{count}} Wochen"
   },
   "homeScreen": {
     "openMenu": "Menü öffnen",

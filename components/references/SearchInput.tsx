@@ -117,7 +117,7 @@ export default function SearchInput({
           ]}
           placeholder={resolvedPlaceholder}
           placeholderTextColor={deen.textMuted}
-          accessibilityLabel="Search references"
+          accessibilityLabel={t("home.searchReferences")}
           value={value}
           onChangeText={onChange}
           multiline
@@ -139,7 +139,7 @@ export default function SearchInput({
           disabled={isDisabled}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Search"
+          accessibilityLabel={t("common.search")}
           hitSlop={6}
           accessibilityState={{ disabled: isDisabled }}
         >

@@ -10,6 +10,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet } from "react-native";
 import Animated, {
   FadeIn,
@@ -44,6 +45,7 @@ export default function ScrollArrow({
   bottom,
 }: ScrollArrowProps) {
   const t = useDeenTheme();
+  const { t: translate } = useTranslation();
   const reducedMotion = useReducedMotion();
   const canScroll = contentHeight > viewportHeight + 40;
   const atEnd = offsetY + viewportHeight >= contentHeight - 40;
@@ -92,7 +94,7 @@ export default function ScrollArrow({
         onPress={handlePress}
         scaleTo={0.9}
         accessibilityRole="button"
-        accessibilityLabel={mode === "up" ? "Back to top" : "Scroll down for more"}
+        accessibilityLabel={translate(mode === "up" ? "common.backToTop" : "common.scrollForMore")}
         style={[
           styles.button,
           {

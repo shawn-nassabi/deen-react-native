@@ -16,7 +16,9 @@
     "back": "Back",
     "loading": "Loading...",
     "ok": "OK",
-    "error": "Error"
+    "error": "Error",
+    "backToTop": "Back to top",
+    "scrollForMore": "Scroll down for more"
   },
   "errors": {
     "chatFailed": "I apologize, but I'm having trouble responding right now. Please try again in a moment.",
@@ -63,7 +65,12 @@
     "copyAccessibility": "Copy response to clipboard",
     "copiedAccessibility": "Response copied to clipboard",
     "referencesAvailable_one": "{{localizedCount}} reference available",
-    "referencesAvailable_other": "{{localizedCount}} references available"
+    "referencesAvailable_other": "{{localizedCount}} references available",
+    "sourcesTitle": "Sources & references",
+    "readFullText": "Read full text",
+    "messageLabel": "Message",
+    "send": "Send",
+    "chooseLanguage": "Choose language"
   },
   "settings": {
     "title": "Settings",
@@ -237,7 +244,14 @@
     "selectedText": "SELECTED TEXT",
     "deenAi": "Deen AI",
     "elaborationFailed": "Sorry, I couldn't get an answer right now. Please try again.",
-    "signInAgain": "Please sign in again to continue."
+    "signInAgain": "Please sign in again to continue.",
+    "upNext": "Up next",
+    "lessonLabel": "Lesson {{number}}: {{title}}",
+    "progressLabel": "{{done}} of {{total}} {{unit}} completed",
+    "openTreeHint": "Opens this Hikmah tree",
+    "courseFoundations": "The Foundations of Islam",
+    "courseMasumeen": "The 14 Masumeen",
+    "courseTawheed": "Tawheed"
   },
   "references": {
     "title": "References",
@@ -253,7 +267,22 @@
     "noShiaRefs": "No Shia references found",
     "noSunniRefs": "No Sunni references found",
     "found": "{{count}} found",
-    "languageNotice": "References are currently available in English and Arabic only."
+    "languageNotice": "References are currently available in English and Arabic only.",
+    "translation": "Translation",
+    "tafsir": "Tafsir",
+    "noTranslation": "No translation available",
+    "noText": "No text available",
+    "quran": "Quran",
+    "hadith": "Hadith",
+    "reference": "Reference",
+    "quranReference": "Quran Reference",
+    "shiaLabel": "Shia",
+    "sunniLabel": "Sunni",
+    "verses": "Verses {{range}}",
+    "chapterShort": "Ch. {{number}}",
+    "searchAgainHint": "Runs this search again",
+    "searchAgainLabel": "Search again: {{query}}",
+    "clearRecentLabel": "Clear recent searches"
   },
   "home": {
     "joinVision": "Join the Vision",
@@ -373,7 +402,25 @@
   },
   "sidebar": {
     "supportDeen": "Support Deen",
-    "supportDeenHint": "Opens the donation page"
+    "supportDeenHint": "Opens the donation page",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "searchChats": "Search chats",
+    "clearSearch": "Clear search",
+    "recentChats": "Recent chats",
+    "newChat": "New chat",
+    "newChatHint": "Starts a new conversation",
+    "signIn": "Sign in to see your past chats.",
+    "loadingChats": "Loading chats…",
+    "loadFailed": "Couldn’t load your chats.",
+    "retryLabel": "Retry loading chats",
+    "noChats": "No chats yet. Ask Deen a question to start one.",
+    "noMatches": "No chats match “{{query}}”",
+    "openChatHint": "Opens this chat",
+    "untitledChat": "Untitled chat",
+    "today": "Today",
+    "weeksAgo_one": "{{count}} week ago",
+    "weeksAgo_other": "{{count}} weeks ago"
   },
   "homeScreen": {
     "openMenu": "Open menu",

@@ -16,7 +16,9 @@
     "back": "بازگشت",
     "loading": "در حال بارگذاری...",
     "ok": "باشه",
-    "error": "خطا"
+    "error": "خطا",
+    "backToTop": "بازگشت به بالا",
+    "scrollForMore": "برای موارد بیشتر پایین بروید"
   },
   "errors": {
     "chatFailed": "عذرخواهی می‌کنم، در حال حاضر مشکلی در پاسخ‌دهی دارم. لطفاً کمی بعد دوباره امتحان کنید.",
@@ -63,7 +65,12 @@
     "copyAccessibility": "کپی پاسخ به کلیپ‌بورد",
     "copiedAccessibility": "پاسخ در کلیپ‌بورد کپی شد",
     "referencesAvailable_one": "{{localizedCount}} منبع موجود",
-    "referencesAvailable_other": "{{localizedCount}} منبع موجود"
+    "referencesAvailable_other": "{{localizedCount}} منبع موجود",
+    "sourcesTitle": "منابع و مراجع",
+    "readFullText": "خواندن متن کامل",
+    "messageLabel": "پیام",
+    "send": "ارسال",
+    "chooseLanguage": "انتخاب زبان"
   },
   "settings": {
     "title": "تنظیمات",
@@ -237,7 +244,14 @@
     "selectedText": "متن انتخاب‌شده",
     "deenAi": "Deen AI",
     "elaborationFailed": "متأسفیم، در حال حاضر نتوانستم پاسخی دریافت کنم. لطفاً دوباره تلاش کنید.",
-    "signInAgain": "لطفاً برای ادامه دوباره وارد شوید."
+    "signInAgain": "لطفاً برای ادامه دوباره وارد شوید.",
+    "upNext": "بعدی",
+    "lessonLabel": "درس {{number}}: {{title}}",
+    "progressLabel": "{{done}} از {{total}} {{unit}} تکمیل شده",
+    "openTreeHint": "این درخت حکمت را باز می‌کند",
+    "courseFoundations": "مبانی اسلام",
+    "courseMasumeen": "چهارده معصوم",
+    "courseTawheed": "توحید"
   },
   "references": {
     "title": "منابع",
@@ -253,7 +267,22 @@
     "noShiaRefs": "هیچ منبع شیعی یافت نشد",
     "noSunniRefs": "هیچ منبع سنی یافت نشد",
     "found": "{{count}} یافت شد",
-    "languageNotice": "منابع در حال حاضر فقط به زبان‌های انگلیسی و عربی در دسترس هستند."
+    "languageNotice": "منابع در حال حاضر فقط به زبان‌های انگلیسی و عربی در دسترس هستند.",
+    "translation": "ترجمه",
+    "tafsir": "تفسیر",
+    "noTranslation": "ترجمه‌ای موجود نیست",
+    "noText": "متنی موجود نیست",
+    "quran": "قرآن",
+    "hadith": "حدیث",
+    "reference": "منبع",
+    "quranReference": "منبع قرآنی",
+    "shiaLabel": "شیعه",
+    "sunniLabel": "سنی",
+    "verses": "آیات {{range}}",
+    "chapterShort": "باب {{number}}",
+    "searchAgainHint": "این جستجو را دوباره انجام می‌دهد",
+    "searchAgainLabel": "جستجوی دوباره: {{query}}",
+    "clearRecentLabel": "پاک کردن جستجوهای اخیر"
   },
   "home": {
     "joinVision": "به چشم‌انداز بپیوندید",
@@ -373,7 +402,25 @@
   },
   "sidebar": {
     "supportDeen": "حمایت از دین",
-    "supportDeenHint": "صفحه کمک مالی را باز می‌کند"
+    "supportDeenHint": "صفحه کمک مالی را باز می‌کند",
+    "menu": "منو",
+    "closeMenu": "بستن منو",
+    "searchChats": "جستجوی گفتگوها",
+    "clearSearch": "پاک کردن جستجو",
+    "recentChats": "گفتگوهای اخیر",
+    "newChat": "گفتگوی جدید",
+    "newChatHint": "گفتگوی تازه‌ای را آغاز می‌کند",
+    "signIn": "برای دیدن گفتگوهای قبلی وارد شوید.",
+    "loadingChats": "در حال بارگذاری گفتگوها…",
+    "loadFailed": "گفتگوهای شما بارگذاری نشد.",
+    "retryLabel": "بارگذاری دوباره گفتگوها",
+    "noChats": "هنوز گفتگویی ندارید. برای شروع، از دین سؤالی بپرسید.",
+    "noMatches": "گفتگویی مطابق با «{{query}}» یافت نشد",
+    "openChatHint": "این گفتگو را باز می‌کند",
+    "untitledChat": "گفتگوی بدون عنوان",
+    "today": "امروز",
+    "weeksAgo_one": "{{count}} هفته پیش",
+    "weeksAgo_other": "{{count}} هفته پیش"
   },
   "homeScreen": {
     "openMenu": "باز کردن منو",

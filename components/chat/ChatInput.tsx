@@ -108,7 +108,7 @@ export default function ChatInput({
           blurOnSubmit={false}
           onKeyPress={handleKeyPress}
           textAlignVertical="center"
-          accessibilityLabel="Message"
+          accessibilityLabel={t("chat.messageLabel")}
         />
         <Pressable
           style={({ pressed }) => [
@@ -122,7 +122,7 @@ export default function ChatInput({
           onPress={handleSubmit}
           disabled={isDisabled}
           accessibilityRole="button"
-          accessibilityLabel="Send"
+          accessibilityLabel={t("chat.send")}
           accessibilityState={{ disabled: isDisabled }}
         >
           <Ionicons

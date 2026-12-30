@@ -407,7 +407,10 @@ export default function TreeDetailScreen() {
                 <PressableScale
                   scaleTo={0.97}
                   accessibilityRole="button"
-                  accessibilityLabel={`Lesson ${idx + 1}: ${lesson.title}${done ? ", completed" : isNext ? ", up next" : ""}`}
+                  accessibilityLabel={[
+                    t("hikmah.lessonLabel", { number: idx + 1, title: lesson.title }),
+                    done ? t("hikmah.completed") : isNext ? t("hikmah.upNext") : "",
+                  ].filter(Boolean).join(", ")}
                   style={[
                     styles.lessonItem,
                     {
@@ -452,7 +455,7 @@ export default function TreeDetailScreen() {
                       </ThemedText>
                       {isNext ? (
                         <ThemedText style={{ color: deen.accent, fontSize: 12, fontWeight: "600" }}>
-                          Up next
+                          {t("hikmah.upNext")}
                         </ThemedText>
                       ) : null}
                       {lesson.estMinutes ? (

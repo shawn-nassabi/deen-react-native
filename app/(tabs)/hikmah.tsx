@@ -44,9 +44,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 
 const COMING_SOON_COURSES = [
-  { id: "foundations-islam", title: "The Foundations of Islam" },
-  { id: "14-masumeen", title: "The 14 Masumeen" },
-  { id: "tawheed", title: "Tawheed" },
+  { id: "foundations-islam", titleKey: "hikmah.courseFoundations" },
+  { id: "14-masumeen", titleKey: "hikmah.courseMasumeen" },
+  { id: "tawheed", titleKey: "hikmah.courseTawheed" },
 ];
 
 const WEB_TAG_ALL = "ALL";
@@ -237,16 +237,17 @@ export default function HikmahScreen() {
     if (selectedWebTag !== WEB_TAG_ALL) return [];
 
     const q = query.trim().toLowerCase();
-    if (!q) return COMING_SOON_COURSES;
-    return COMING_SOON_COURSES.filter((c) =>
+    const courses = COMING_SOON_COURSES.map(({ id, titleKey }) => ({ id, title: t(titleKey) }));
+    if (!q) return courses;
+    return courses.filter((c) =>
       c.title.toLowerCase().includes(q)
     );
-  }, [query, selectedWebTag]);
+  }, [query, selectedWebTag, t]);
 
   const emptyStateMessage =
     selectedWebTag !== WEB_TAG_ALL && !query.trim()
       ? `No topics found for ${selectedWebTag}`
-      : `No topics found matching "${query}"`;
+      : t("hikmah.noTopicsFound", { query });
 
   const handleSearchSubmit = useCallback(() => {
     searchInputRef.current?.blur();

@@ -341,7 +341,7 @@ export default function ChatScreen() {
         />
       </View>
       <ThemedText style={{ color: colors.primary, fontWeight: "600" }}>
-        Ask Deen
+        {t("chat.askDeen")}
       </ThemedText>
     </TouchableOpacity>
   ) : null;
@@ -417,7 +417,7 @@ export default function ChatScreen() {
             ]}
           >
             <ThemedText type="subtitle" style={styles.modalTitle}>
-              Choose language
+              {t("chat.chooseLanguage")}
             </ThemedText>
             <View style={styles.modalOptions}>
               {CHAT_LANGUAGES.map((language) => {
@@ -483,7 +483,7 @@ export default function ChatScreen() {
               onPress={() => setIsDrawerOpen((prev) => !prev)}
               activeOpacity={0.6}
               accessibilityRole="button"
-              accessibilityLabel="Chat history"
+              accessibilityLabel={t("chat.history")}
             >
               <Ionicons name="menu" size={22} color={deen.text} />
             </TouchableOpacity>
@@ -502,7 +502,7 @@ export default function ChatScreen() {
               disabled={isNewChatLoading || messages.length === 0}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel="New chat"
+              accessibilityLabel={t("sidebar.newChat")}
               accessibilityState={{ disabled: isNewChatLoading || messages.length === 0 }}
               style={[
                 styles.newChatButton,

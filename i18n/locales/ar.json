@@ -16,7 +16,9 @@
     "back": "رجوع",
     "loading": "جارٍ التحميل...",
     "ok": "حسناً",
-    "error": "خطأ"
+    "error": "خطأ",
+    "backToTop": "العودة إلى الأعلى",
+    "scrollForMore": "مرّر للأسفل لعرض المزيد"
   },
   "errors": {
     "chatFailed": "أعتذر، أواجه صعوبة في الرد الآن. يرجى المحاولة مرة أخرى بعد قليل.",
@@ -63,7 +65,12 @@
     "copyAccessibility": "نسخ الرد إلى الحافظة",
     "copiedAccessibility": "تم نسخ الرد إلى الحافظة",
     "referencesAvailable_one": "{{localizedCount}} مرجع متاح",
-    "referencesAvailable_other": "{{localizedCount}} مراجع متاحة"
+    "referencesAvailable_other": "{{localizedCount}} مراجع متاحة",
+    "sourcesTitle": "المصادر والمراجع",
+    "readFullText": "اقرأ النص كاملًا",
+    "messageLabel": "الرسالة",
+    "send": "إرسال",
+    "chooseLanguage": "اختر اللغة"
   },
   "settings": {
     "title": "الإعدادات",
@@ -237,7 +244,14 @@
     "selectedText": "النص المحدد",
     "deenAi": "Deen AI",
     "elaborationFailed": "عذرًا، لم أتمكن من الحصول على إجابة الآن. يُرجى المحاولة مرة أخرى.",
-    "signInAgain": "يُرجى تسجيل الدخول مرة أخرى للمتابعة."
+    "signInAgain": "يُرجى تسجيل الدخول مرة أخرى للمتابعة.",
+    "upNext": "التالي",
+    "lessonLabel": "الدرس {{number}}: {{title}}",
+    "progressLabel": "اكتمل {{done}} من {{total}} {{unit}}",
+    "openTreeHint": "يفتح شجرة الحكمة هذه",
+    "courseFoundations": "أسس الإسلام",
+    "courseMasumeen": "المعصومون الأربعة عشر",
+    "courseTawheed": "التوحيد"
   },
   "references": {
     "title": "المراجع",
@@ -253,7 +267,22 @@
     "noShiaRefs": "لا توجد مراجع شيعية",
     "noSunniRefs": "لا توجد مراجع سنية",
     "found": "{{count}} موجود",
-    "languageNotice": "المراجع متوفرة حاليًا باللغتين الإنجليزية والعربية فقط."
+    "languageNotice": "المراجع متوفرة حاليًا باللغتين الإنجليزية والعربية فقط.",
+    "translation": "الترجمة",
+    "tafsir": "التفسير",
+    "noTranslation": "لا تتوفر ترجمة",
+    "noText": "لا يتوفر نص",
+    "quran": "القرآن",
+    "hadith": "حديث",
+    "reference": "مرجع",
+    "quranReference": "مرجع قرآني",
+    "shiaLabel": "شيعي",
+    "sunniLabel": "سني",
+    "verses": "الآيات {{range}}",
+    "chapterShort": "باب {{number}}",
+    "searchAgainHint": "يعيد هذا البحث",
+    "searchAgainLabel": "البحث مجددًا: {{query}}",
+    "clearRecentLabel": "مسح عمليات البحث الأخيرة"
   },
   "home": {
     "joinVision": "انضم إلى الرؤية",
@@ -389,7 +418,29 @@
   },
   "sidebar": {
     "supportDeen": "ادعم دين",
-    "supportDeenHint": "يفتح صفحة التبرع"
+    "supportDeenHint": "يفتح صفحة التبرع",
+    "menu": "القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "searchChats": "ابحث في المحادثات",
+    "clearSearch": "مسح البحث",
+    "recentChats": "المحادثات الأخيرة",
+    "newChat": "محادثة جديدة",
+    "newChatHint": "يبدأ محادثة جديدة",
+    "signIn": "سجّل دخولك لعرض محادثاتك السابقة.",
+    "loadingChats": "جارٍ تحميل المحادثات…",
+    "loadFailed": "تعذّر تحميل محادثاتك.",
+    "retryLabel": "إعادة تحميل المحادثات",
+    "noChats": "لا توجد محادثات بعد. اطرح سؤالًا على دين لبدء محادثة.",
+    "noMatches": "لا توجد محادثات تطابق «{{query}}»",
+    "openChatHint": "يفتح هذه المحادثة",
+    "untitledChat": "محادثة بلا عنوان",
+    "today": "اليوم",
+    "weeksAgo_one": "قبل {{count}} أسبوع",
+    "weeksAgo_other": "قبل {{count}} أسبوع",
+    "weeksAgo_zero": "قبل {{count}} أسبوع",
+    "weeksAgo_two": "قبل {{count}} أسبوعين",
+    "weeksAgo_few": "قبل {{count}} أسابيع",
+    "weeksAgo_many": "قبل {{count}} أسبوعًا"
   },
   "homeScreen": {
     "openMenu": "فتح القائمة",
