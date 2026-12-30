@@ -3,7 +3,8 @@
     "home": "Home",
     "chat": "Chat",
     "references": "References",
-    "hikmah": "Hikmah"
+    "hikmah": "Hikmah",
+    "library": "Library"
   },
   "common": {
     "cancel": "Cancel",
@@ -15,7 +16,9 @@
     "back": "Back",
     "loading": "Loading...",
     "ok": "OK",
-    "error": "Error"
+    "error": "Error",
+    "backToTop": "Back to top",
+    "scrollForMore": "Scroll down for more"
   },
   "errors": {
     "chatFailed": "I apologize, but I'm having trouble responding right now. Please try again in a moment.",
@@ -32,7 +35,7 @@
     "newChatFull": "New Chat",
     "emptyTitle": "How can I help you today?",
     "emptySubtitle": "Ask any question about Islam and I'll do my best to provide a helpful response.",
-    "placeholder": "Type your message...",
+    "placeholder": "Ask Deen anything...",
     "thinking": "Thinking...",
     "askDeen": "Ask Deen",
     "history": "Chat History",
@@ -62,7 +65,12 @@
     "copyAccessibility": "Copy response to clipboard",
     "copiedAccessibility": "Response copied to clipboard",
     "referencesAvailable_one": "{{localizedCount}} reference available",
-    "referencesAvailable_other": "{{localizedCount}} references available"
+    "referencesAvailable_other": "{{localizedCount}} references available",
+    "sourcesTitle": "Sources & references",
+    "readFullText": "Read full text",
+    "messageLabel": "Message",
+    "send": "Send",
+    "chooseLanguage": "Choose language"
   },
   "settings": {
     "title": "Settings",
@@ -77,6 +85,7 @@
     "themeLightDescription": "Always use light mode",
     "themeDark": "Dark",
     "themeDarkDescription": "Always use dark mode",
+    "notifications": "Notifications",
     "account": "Account",
     "accountDescription": "Manage your account",
     "signOut": "Sign out",
@@ -94,10 +103,10 @@
   "auth": {
     "signIn": "Sign in",
     "signInSubtitle": "Sign in to continue",
-    "signingIn": "Signing in\u2026",
+    "signingIn": "Signing in…",
     "signUp": "Sign up",
     "signUpSubtitle": "Create account",
-    "creatingAccount": "Creating account\u2026",
+    "creatingAccount": "Creating account…",
     "email": "Email address",
     "password": "Password",
     "newPassword": "New password",
@@ -107,19 +116,19 @@
     "forgotPassword": "Forgot password?",
     "forgotPasswordTitle": "Reset your password",
     "sendResetEmail": "Send reset email",
-    "sending": "Sending\u2026",
+    "sending": "Sending…",
     "setNewPassword": "Set new password",
     "savePassword": "Save password",
-    "saving": "Saving\u2026",
+    "saving": "Saving…",
     "backToSignIn": "Back to sign in",
     "noAccountSignUp": "Don't have an account? Sign up",
     "alreadyHaveAccountSignIn": "Already have an account? Sign in",
     "hidePassword": "Hide password",
     "showPassword": "Show password",
     "checkEmail": "Check your email",
-    "checkEmailVerificationBody": "We've sent a verification link to {{email}}. Please verify before signing in \u2014 don't forget to check your junk folder.",
+    "checkEmailVerificationBody": "We've sent a verification link to {{email}}. Please verify before signing in — don't forget to check your junk folder.",
     "checkEmailResetBody": "We've sent a reset link to {{email}}. Check your inbox and junk folder.",
-    "verifyingResetLink": "Verifying reset link\u2026",
+    "verifyingResetLink": "Verifying reset link…",
     "linkExpired": "Link expired",
     "linkExpiredMessage": "This reset link has expired or has already been used. Request a new one from the sign in screen.",
     "displayNameRequired": "Please enter your display name.",
@@ -132,7 +141,12 @@
     "errorEmailInUse": "An account with this email already exists. Try signing in.",
     "errorWeakPassword": "Password must be at least 6 characters.",
     "errorPasswordMismatch": "Passwords do not match.",
-    "errorInvalidEmail": "Please enter a valid email address."
+    "errorInvalidEmail": "Please enter a valid email address.",
+    "orContinueWith": "or",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
+    "socialComingSoonTitle": "Coming soon",
+    "socialComingSoonBody": "Signing in with Google and Apple will be available soon. For now, please use your email and password."
   },
   "onboarding": {
     "tradition": {
@@ -140,42 +154,43 @@
       "options": {
         "twelverShia": "Twelver Shia (Ja'fari)",
         "sunni": "Sunni (General)",
-        "ismailiShia": "Ismaili Shia",
-        "zaydiShia": "Zaidi Shia",
-        "alawi": "Alawi",
-        "other": "Other / Still exploring"
+        "otherMuslim": "Other Muslim",
+        "nonMuslim": "Non-Muslim",
+        "notSure": "I'm not sure",
+        "preferNotToSay": "Prefer not to say"
       }
     },
     "goals": {
       "title": "What brings you to Deen?",
       "options": {
-        "learnFundamentals": "Learn the fundamentals",
-        "deepenKnowledge": "Deepen existing knowledge",
-        "findAnswers": "Find answers to specific questions",
-        "exploreHistory": "Explore Islamic history",
-        "understandFiqh": "Understand fiqh (jurisprudence)",
-        "other": "Other"
+        "structuredPath": "I want a structured learning path and don't know where to start",
+        "reliableAnswers": "I want reliable answers with sources",
+        "specificInterest": "I'm interested in something specific right now",
+        "curiosity": "Just general curiosity"
       }
     },
     "knowledge": {
       "title": "How familiar are you with Shi'a Islam?",
       "options": {
-        "beginner": "Beginner — just getting started",
-        "intermediate": "Intermediate — know the basics",
-        "advanced": "Advanced — studied in depth",
-        "scholar": "Scholar / Student of religious sciences"
+        "justStarting": "Just starting",
+        "beginner": "Beginner",
+        "advanced": "Advanced",
+        "notSure": "I'm not sure",
+        "preferNotToSay": "Prefer not to say"
       }
     },
     "topics": {
       "title": "What do you want to learn most?",
       "options": {
-        "theology": "Theology (Aqeedah)",
-        "jurisprudence": "Jurisprudence (Fiqh)",
-        "ethics": "Ethics & Spirituality",
-        "history": "Islamic History",
-        "quran": "Quran & Tafsir",
+        "beliefs": "Beliefs (Aqa'id)",
+        "history": "History (Seerah, Imams, events)",
+        "quran": "Qur'an & Tafsir",
         "hadith": "Hadith & Narrations",
-        "philosophy": "Islamic Philosophy & Kalam"
+        "akhlaq": "Akhlaq / Spiritual growth",
+        "duas": "Duas & Ziyarat",
+        "contemporary": "Contemporary questions",
+        "hawza": "Hawza-style study / deeper dives",
+        "notSure": "I'm not sure yet"
       }
     },
     "done": {
@@ -185,6 +200,104 @@
       "hint1": "Ask a question on the Chat tab",
       "hint2": "Explore lesson trees in Hikmah",
       "hint3": "Look up references directly"
+    },
+    "welcome": {
+      "slogan": "Islamic learning, powered by scholarship.",
+      "tagline": "Explore jurisprudence, hadith, and Quranic guidance — guided by authentic sources and a personal AI tutor.",
+      "consent": "I agree to the {link:0} and {link:1}"
+    },
+    "account": {
+      "createTitle": "Create your account",
+      "createSubtitle": "Sign up to save your progress and chat history.",
+      "signInTitle": "Welcome back",
+      "signInSubtitle": "Sign in to your Deen account.",
+      "createButton": "Create account",
+      "haveAccount": "Already have an account?",
+      "signInInstead": "Sign in instead",
+      "newToDeen": "New to Deen?",
+      "createLink": "Create an account",
+      "confirmSent": "We sent a confirmation link to",
+      "confirmNext": "Confirm your email, then sign in to continue.",
+      "alreadyRegistered": "This email is already registered. Try signing in instead."
+    },
+    "flow": {
+      "next": "Next",
+      "enter": "Enter Deen",
+      "letsGo": "Let's go",
+      "stepLabel": "Step {{step}} of {{total}}",
+      "changeAnytime": "You can change this anytime.",
+      "traditionHelper": "This helps tailor sources and learning paths. You can change this anytime.",
+      "selectAll": "Select all that apply",
+      "pickUpTo": "Pick up to {{max}}",
+      "maxSelected": "Max {{max}} selected",
+      "tooManyTopics": "Please pick at most 3 topics.",
+      "submitFailed": "Something went wrong. Please try again."
+    },
+    "about": {
+      "eyebrow": "Our mission",
+      "title": "Knowledge, grounded in tradition.",
+      "body": "Deen is an AI-powered Islamic education platform for Twelver Shia Muslims. Every answer is grounded in verified sources.",
+      "askTitle": "Ask anything",
+      "askBody": "An AI tutor trained on Shia Islamic scholarship — hadith, Quranic tafsir, and Ayatollah Sistani's rulings.",
+      "learnTitle": "Structured learning",
+      "learnBody": "Hikmah lesson trees guide you from foundational beliefs through advanced jurisprudence, step by step.",
+      "personalTitle": "Personalized for you",
+      "personalBody": "Deen learns about your knowledge level, adapting content to fill your gaps and match your interests."
+    },
+    "features": {
+      "chatbot": {
+        "title": "Ask Deen anything",
+        "subtitle": "Your AI tutor answers questions on fiqh, hadith, and Quranic tafsir — citing the exact sources it used.",
+        "bullet1": "Ask follow-up questions naturally — Deen remembers your conversation.",
+        "bullet2": "Every answer links to the hadith, ruling, or tafsir it's based on.",
+        "bullet3": "The chatbot supports English, Arabic, Farsi, and more."
+      },
+      "references": {
+        "title": "Islamic reference lookup",
+        "subtitle": "Search hadith, Quranic tafsir, and Ayatollah Sistani's rulings directly — no question required.",
+        "bullet1": "Semantic search — finds relevant passages even if you don't know the exact wording.",
+        "bullet2": "Browse results from multiple sources side by side.",
+        "bullet3": "Copy and share reference cards with a single tap."
+      },
+      "hikmah": {
+        "title": "Hikmah learning trees",
+        "subtitle": "Structured lesson paths take you from foundational beliefs to advanced fiqh, one step at a time.",
+        "bullet1": "Visual tree maps show your progress through interconnected topics.",
+        "bullet2": "Lessons include rich text, references, and knowledge checks.",
+        "bullet3": "Your place is saved — pick up exactly where you left off."
+      },
+      "askDeen": {
+        "title": "Ask Deen to elaborate",
+        "subtitle": "While reading a lesson, tap 'Ask Deen' to get a deeper explanation of any concept — in context.",
+        "bullet1": "Highlight any passage and ask the AI to explain it further.",
+        "bullet2": "Responses are aware of the lesson you're studying, so context is never lost.",
+        "bullet3": "Perfect for terms you don't recognise or concepts that need unpacking."
+      },
+      "primers": {
+        "title": "Personalized for you",
+        "subtitle": "Every lesson opens with a primer written just for you — connecting new material to what you already know.",
+        "bullet1": "AI-generated introductions link each lesson to your prior conversations and knowledge gaps.",
+        "bullet2": "Knowledge checks at the end of lessons reinforce what you've learned.",
+        "bullet3": "The more you use Deen, the more tailored your experience becomes."
+      }
+    },
+    "ai": {
+      "eyebrow": "AI USAGE DISCLOSURE",
+      "title": "How your data is used with AI",
+      "intro": "Your privacy matters to us. We want you to understand when and how your data may be handled by AI providers, so please take a moment to review the following information before continuing.",
+      "providerTitle": "AI provider: Anthropic (Claude)",
+      "providerBody": "Deen uses Anthropic's Claude AI models to power its chat assistant, personalized learning, and lesson primers.\n\nModels used: Claude Sonnet 5.5 (primary) and Claude Haiku 5.5 (lightweight tasks).",
+      "sentTitle": "What gets sent to the AI",
+      "sentBody": "When you use the chat assistant, Ask Deen elaboration, or open a lesson primer, the following is transmitted to Anthropic:\n\n• Your current message\n• Up to 30 recent chat messages\n• Your AI-inferred memory profile (your interests, knowledge, and preferences)\n• Relevant passages from our Islamic knowledge base (hadith, tafsir, Sistani's rulings)",
+      "whenTitle": "When data is sent",
+      "whenBody": "Data is only sent when you actively use an AI feature. It is never collected passively in the background.",
+      "storedTitle": "Where it's stored",
+      "storedBody": "Your conversation history and memory profile are stored on our secure servers. Short-term context used to personalize replies is held temporarily for about 3.3 hours, then deleted automatically. All data is encrypted in transit (TLS) and at rest.",
+      "controlTitle": "Your control",
+      "controlBody": "You can delete your account and all associated data at any time from Settings. We do not sell or share your data for advertising.",
+      "privacyLink": "Read our full Privacy Policy",
+      "anthropicLink": "Anthropic's Privacy Policy",
+      "consent": "I understand and agree to the AI usage terms described above."
     }
   },
   "hikmah": {
@@ -196,8 +309,6 @@
     "comingSoonSubtitle": "Inshallah...",
     "comingSoonButton": "Coming Soon",
     "viewTree": "View Tree",
-    "lesson": "lesson",
-    "lessons": "lessons",
     "primerTitle": "LESSON PREP",
     "quizTitle": "KNOWLEDGE CHECK",
     "startLesson": "Start Lesson",
@@ -210,7 +321,7 @@
     "readLess": "Read less",
     "percentComplete": "{{percent}}% Complete",
     "lessonsComing": "Lessons coming soon...",
-    "minRead": "{{min}} min read",
+    "minRead": "{{count}} min read",
     "questionOf": "Question {{current}} of {{total}}",
     "noQuestions": "No questions for this page.",
     "explanation": "Explanation",
@@ -230,7 +341,14 @@
     "selectedText": "SELECTED TEXT",
     "deenAi": "Deen AI",
     "elaborationFailed": "Sorry, I couldn't get an answer right now. Please try again.",
-    "signInAgain": "Please sign in again to continue."
+    "signInAgain": "Please sign in again to continue.",
+    "upNext": "Up next",
+    "lessonLabel": "Lesson {{number}}: {{title}}",
+    "progressLabel": "{{done}} of {{total}} {{unit}} completed",
+    "openTreeHint": "Opens this Hikmah tree",
+    "courseFoundations": "The Foundations of Islam",
+    "courseMasumeen": "The 14 Masumeen",
+    "courseTawheed": "Tawheed"
   },
   "references": {
     "title": "References",
@@ -239,14 +357,29 @@
     "lookup": "Reference Lookup",
     "lookupSubtitle": "Search for authentic Islamic references and sources",
     "noResults": "No references found for your query.",
-    "yourSearch": "Your Search",
+    "yourSearch": "Your search",
     "shia": "Shia References",
     "sunni": "Sunni References",
     "topResults": "Top {{count}} results",
     "noShiaRefs": "No Shia references found",
     "noSunniRefs": "No Sunni references found",
     "found": "{{count}} found",
-    "languageNotice": "References are currently available in English and Arabic only."
+    "languageNotice": "References are currently available in English and Arabic only.",
+    "translation": "Translation",
+    "tafsir": "Tafsir",
+    "noTranslation": "No translation available",
+    "noText": "No text available",
+    "quran": "Quran",
+    "hadith": "Hadith",
+    "reference": "Reference",
+    "quranReference": "Quran Reference",
+    "shiaLabel": "Shia",
+    "sunniLabel": "Sunni",
+    "verses": "Verses {{range}}",
+    "chapterShort": "Ch. {{number}}",
+    "searchAgainHint": "Runs this search again",
+    "searchAgainLabel": "Search again: {{query}}",
+    "clearRecentLabel": "Clear recent searches"
   },
   "home": {
     "joinVision": "Join the Vision",
@@ -287,5 +420,192 @@
     "pillar3Description": "The Deen Foundation is donor-funded so it can serve the community free of commercial pressure.",
     "ctaHeading": "Support authentic Shia Islamic education.",
     "ctaBody": "Your tax-deductible gift to The Deen Foundation supports authentic Shia Islamic education and our vision to combat misinformation."
+  },
+  "library": {
+    "title": "Reference Lookup",
+    "subtitle": "Search for authentic Islamic references and sources",
+    "searchPlaceholder": "Search through references...",
+    "savedBooks": "Saved Books",
+    "booksCount_one": "{{count}} book",
+    "booksCount_other": "{{count}} books",
+    "savedBooksSoon": "Saving books is coming soon.",
+    "browseCategories": "Browse Categories",
+    "categoryHint": "Searches references in this category",
+    "categories": {
+      "hadith": {
+        "title": "Hadith Books",
+        "subtitle": "Prophetic traditions",
+        "query": "Hadith on good character"
+      },
+      "tafsir": {
+        "title": "Quran Tafsir",
+        "subtitle": "Exegesis & meanings",
+        "query": "Tafsir of Surah al-Fatiha"
+      },
+      "fiqh": {
+        "title": "Fiqh & Law",
+        "subtitle": "Jurisprudence rules",
+        "query": "Rules of prayer in fiqh"
+      },
+      "seerah": {
+        "title": "Seerah",
+        "subtitle": "Prophetic biography",
+        "query": "Life of the Prophet Muhammad"
+      },
+      "aqeedah": {
+        "title": "Aqeedah",
+        "subtitle": "Islamic creed",
+        "query": "Tawhid and Islamic creed"
+      },
+      "history": {
+        "title": "History",
+        "subtitle": "Islamic civilization",
+        "query": "Early Islamic history"
+      }
+    },
+    "pickUp": "Pick up where you left off",
+    "pickUpEmpty": "Your last search will show here so you can jump back in.",
+    "recentSearches": "Recent searches",
+    "recentEmpty": "Searches you make will be listed here.",
+    "clear": "Clear",
+    "referencesFound_one": "{{count}} reference",
+    "referencesFound_other": "{{count}} references",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "backToLibrary": "Library"
+  },
+  "saved": {
+    "title": "Saved",
+    "openLabel": "Saved references, {{total}}",
+    "closeLabel": "Close saved references",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Open a reference in the Library and tap Save to keep it here.",
+    "saveButton": "Save",
+    "savedButton": "Saved",
+    "saveLabel": "Save reference",
+    "removeLabel": "Remove from saved",
+    "askAbout": "Ask about this"
+  },
+  "chatWelcome": {
+    "title": "How can I help you today?",
+    "subtitle": "Ask any question about Islam and I’ll do my best to give a helpful answer.",
+    "languageLabel": "Answer language: {{language}}",
+    "languageHint": "Changes the language Deen answers in",
+    "questionHint": "Puts this question in the message box"
+  },
+  "sidebar": {
+    "supportDeen": "Support Deen",
+    "supportDeenHint": "Opens the donation page",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "searchChats": "Search chats",
+    "clearSearch": "Clear search",
+    "recentChats": "Recent chats",
+    "newChat": "New chat",
+    "newChatHint": "Starts a new conversation",
+    "signIn": "Sign in to see your past chats.",
+    "loadingChats": "Loading chats…",
+    "loadFailed": "Couldn’t load your chats.",
+    "retryLabel": "Retry loading chats",
+    "noChats": "No chats yet. Ask Deen a question to start one.",
+    "noMatches": "No chats match “{{query}}”",
+    "openChatHint": "Opens this chat",
+    "untitledChat": "Untitled chat",
+    "today": "Today",
+    "weeksAgo_one": "{{count}} week ago",
+    "weeksAgo_other": "{{count}} weeks ago"
+  },
+  "homeScreen": {
+    "openMenu": "Open menu",
+    "greeting": "Salam Alaykom,",
+    "title": "Ask About Islam.",
+    "placeholder": "What’s on your mind?",
+    "inputLabel": "Your question for Deen",
+    "voiceSoon": "Voice input is coming soon",
+    "voiceLabel": "Voice input",
+    "voiceHint": "Not available yet",
+    "askDeen": "Ask Deen",
+    "askDeenHint": "Opens chat with your question",
+    "suggestedLabel": "Suggested questions",
+    "suggestedHint": "Asks Deen this question",
+    "suggestedQuestions": [
+      "How do I strengthen my iman?",
+      "Why do we make dua?",
+      "What is tawakkul?",
+      "How can I focus in salah?",
+      "What is the meaning of sabr?"
+    ],
+    "shortcutQuiz": "Quiz",
+    "shortcutHikmah": "Hikmah",
+    "shortcutLibrary": "Library",
+    "shortcutSettings": "Settings",
+    "quizShortcutLabel": "Daily quiz",
+    "quizShortcutHint": "Scrolls to today's question",
+    "continueLearning": "Continue learning",
+    "dailyQuiz": "Daily quiz",
+    "todaysQuestion": "Today’s question",
+    "reminderLabel": "Daily quiz reminder",
+    "reminderOff": "Daily reminder turned off",
+    "reminderOn": "We’ll remind you at 12 PM if you haven’t answered yet",
+    "reminderTitle": "Today’s question is ready",
+    "reminderBody": "Take the Deen daily quiz and keep your streak going.",
+    "quizOffline": "You’re offline. Connect to the internet to answer today’s question.",
+    "quizFailed": "Something went wrong with today’s question. Please try again.",
+    "reminderDenied": "Turn on notifications for Deen in Settings to get reminders",
+    "streakLabel_one": "{{count}} day streak",
+    "streakLabel_other": "{{count}} day streak",
+    "streakDays_one": "{{count}} day",
+    "streakDays_other": "{{count}} days",
+    "correct": "Correct. ",
+    "notQuite": "Not quite. The answer is {{answer}}. ",
+    "tryAgain": "Try again",
+    "nextQuestion_one": "New question in {{count}} hour",
+    "nextQuestion_other": "New question in {{count}} hours",
+    "treeLabel": "Hikmah Tree",
+    "treeLessons_one": "Hikmah Tree · {{count}} lesson",
+    "treeLessons_other": "Hikmah Tree · {{count}} lessons",
+    "treeLessonsLeft_one": "Hikmah Tree · {{count}} lesson left",
+    "treeLessonsLeft_other": "Hikmah Tree · {{count}} lessons left",
+    "treeCompleted": "Hikmah Tree · Completed",
+    "lessonUnit_one": "lesson",
+    "lessonUnit_other": "lessons",
+    "continue": "Continue",
+    "startLearning": "Start learning",
+    "loadingProgress": "Loading your progress…",
+    "exploreTrees": "Explore Hikmah Trees",
+    "progressFailed": "Couldn’t load your progress",
+    "browse": "Browse",
+    "startJourney": "Start your learning journey",
+    "journeyMeta": "Guided lessons, one branch at a time",
+    "browseTrees": "Browse trees",
+    "review": "Review",
+    "openLessonHint": "Opens your Hikmah lesson"
+  },
+  "support": {
+    "title": "Support Deen",
+    "subtitle": "Keep authentic Islamic knowledge free for everyone.",
+    "oneTimeLabel": "One-time donation",
+    "monthlyLabel": "Monthly donation",
+    "oneTime": "One-time",
+    "monthly": "Monthly",
+    "noteOnce": "Choose your amount on the next screen.",
+    "noteMonthly": "Give every month. Cancel anytime.",
+    "noteMonthlySoon": "Monthly giving is coming soon.",
+    "donateOnce": "Donate once",
+    "donateMonthly": "Donate monthly",
+    "donateHint": "Opens the secure Stripe donation page",
+    "secure": "Secure payment by Stripe · Tax-deductible",
+    "jariyahHeading": "A sadaqah jariyah",
+    "jariyahQuote": "“When a person dies, their deeds end except for three: a continuing charity, beneficial knowledge, or a righteous child who prays for them.”",
+    "jariyahSource": "Sahih Muslim 1631",
+    "close": "Close",
+    "promptTitle": "Keep Deen free for everyone",
+    "promptBody": "Deen is run by a non-profit. A small gift, once or monthly, can be a sadaqah jariyah.",
+    "promptLater": "Maybe later",
+    "promptOptOut": "Don’t show again"
   }
 }

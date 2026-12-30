@@ -8,6 +8,7 @@ import { ThemedText } from "@/components/themed-text";
 import { EXTERNAL_URLS } from "@/utils/constants";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Linking,
   ScrollView,
@@ -33,28 +34,23 @@ interface AiUsageStepProps {
 const SECTIONS = [
   {
     icon: "cloud-outline" as const,
-    title: "AI provider: Anthropic (Claude)",
-    body: "Deen uses Anthropic's Claude AI models to power its chat assistant, personalized learning, and lesson primers.\n\nModels used: Claude Sonnet 5.5 (primary) and Claude Haiku 5.5 (lightweight tasks).",
+    key: "provider",
   },
   {
     icon: "send-outline" as const,
-    title: "What gets sent to the AI",
-    body: "When you use the chat assistant, Ask Deen elaboration, or open a lesson primer, the following is transmitted to Anthropic:\n\n• Your current message\n• Up to 30 recent chat messages\n• Your AI-inferred memory profile (your interests, knowledge, and preferences)\n• Relevant passages from our Islamic knowledge base (hadith, tafsir, Sistani's rulings)",
+    key: "sent",
   },
   {
     icon: "time-outline" as const,
-    title: "When data is sent",
-    body: "Data is only sent when you actively use an AI feature. It is never collected passively in the background.",
+    key: "when",
   },
   {
     icon: "server-outline" as const,
-    title: "Where it's stored",
-    body: "Your conversation history and memory profile are stored on our secure servers. Short-term context used to personalize replies is held temporarily for about 3.3 hours, then deleted automatically. All data is encrypted in transit (TLS) and at rest.",
+    key: "stored",
   },
   {
     icon: "person-outline" as const,
-    title: "Your control",
-    body: "You can delete your account and all associated data at any time from Settings. We do not sell or share your data for advertising.",
+    key: "control",
   },
 ];
 
@@ -69,6 +65,8 @@ export default function AiUsageStep({
   panelColor,
   borderColor,
 }: AiUsageStepProps) {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -92,35 +90,33 @@ export default function AiUsageStep({
             </View>
             <View style={styles.headerText}>
               <ThemedText style={[styles.eyebrow, { color: accentColor }]}>
-                AI USAGE DISCLOSURE
+                {t("onboarding.ai.eyebrow")}
               </ThemedText>
               <ThemedText style={[styles.title, { color: textColor }]}>
-                How your data is used with AI
+                {t("onboarding.ai.title")}
               </ThemedText>
             </View>
           </View>
           <ThemedText style={[styles.intro, { color: mutedColor }]}>
-            Your privacy matters to us. We want you to understand when and how
-            your data may be handled by AI providers, so please take a moment to
-            review the following information before continuing.
+            {t("onboarding.ai.intro")}
           </ThemedText>
         </Animated.View>
 
         {/* Sections */}
         {SECTIONS.map((s, i) => (
           <Animated.View
-            key={s.title}
+            key={s.key}
             entering={FadeInDown.delay(120 + i * 70).duration(400)}
             style={[styles.card, { backgroundColor: panelColor, borderColor }]}
           >
             <View style={styles.cardHeader}>
               <Ionicons name={s.icon} size={18} color={accentColor} />
               <ThemedText style={[styles.cardTitle, { color: textColor }]}>
-                {s.title}
+                {t(`onboarding.ai.${s.key}Title`)}
               </ThemedText>
             </View>
             <ThemedText style={[styles.cardBody, { color: mutedColor }]}>
-              {s.body}
+              {t(`onboarding.ai.${s.key}Body`)}
             </ThemedText>
           </Animated.View>
         ))}
@@ -136,7 +132,7 @@ export default function AiUsageStep({
           >
             <Ionicons name="open-outline" size={14} color={accentColor} />
             <ThemedText style={[styles.linkText, { color: accentColor }]}>
-              Read our full Privacy Policy
+              {t("onboarding.ai.privacyLink")}
             </ThemedText>
           </TouchableOpacity>
           <TouchableOpacity
@@ -145,7 +141,7 @@ export default function AiUsageStep({
           >
             <Ionicons name="open-outline" size={14} color={accentColor} />
             <ThemedText style={[styles.linkText, { color: accentColor }]}>
-              Anthropic&apos;s Privacy Policy
+              {t("onboarding.ai.anthropicLink")}
             </ThemedText>
           </TouchableOpacity>
         </Animated.View>
@@ -161,7 +157,7 @@ export default function AiUsageStep({
           <CheckboxRow
             checked={aiAccepted}
             onToggle={onAiToggle}
-            label="I understand and agree to the AI usage terms described above."
+            label={t("onboarding.ai.consent")}
             color={textColor}
             accentColor={accentColor}
           />

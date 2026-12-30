@@ -1,7 +1,9 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import FeatureStepLayout from "./FeatureStepLayout";
+import { OnboardingActionProps } from "./onboardingActionProps";
 
-interface Props {
+interface Props extends OnboardingActionProps {
   accentColor: string;
   textColor: string;
   mutedColor: string;
@@ -10,18 +12,20 @@ interface Props {
 }
 
 export default function FeatureChatbotStep(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <FeatureStepLayout
-      title="Ask Deen anything"
-      subtitle="Your AI tutor answers questions on fiqh, hadith, and Quranic tafsir — citing the exact sources it used."
+      title={t("onboarding.features.chatbot.title")}
+      subtitle={t("onboarding.features.chatbot.subtitle")}
       images={[
         require("@/assets/images/ss_and_icon/deen_chatbot_into.png"),
         require("@/assets/images/ss_and_icon/chatbot_qna.png"),
       ]}
       bullets={[
-        "Ask follow-up questions naturally — Deen remembers your conversation.",
-        "Every answer links to the hadith, ruling, or tafsir it's based on.",
-        "The chatbot supports English, Arabic, Farsi, and more.",
+        t("onboarding.features.chatbot.bullet1"),
+        t("onboarding.features.chatbot.bullet2"),
+        t("onboarding.features.chatbot.bullet3"),
       ]}
       {...props}
     />

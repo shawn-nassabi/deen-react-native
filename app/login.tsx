@@ -12,16 +12,21 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ThemedView } from "@/components/themed-view";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { ThemedText } from "@/components/themed-text";
 import { useAuth } from "@/hooks/useAuth";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,7 +67,15 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.inner}>
+        <View
+          style={[
+            styles.inner,
+            isDesktop && {
+              maxWidth: formMaxWidth,
+              paddingHorizontal: pagePadding,
+            },
+          ]}
+        >
           {/* Logo above card */}
           <Image
             source={require("@/assets/images/deen-logo-with-text.png")}
@@ -83,6 +96,7 @@ export default function LoginScreen() {
                     backgroundColor: colors.panel2,
                     borderColor: emailFocused ? colors.primary : colors.border,
                     color: colors.text,
+                    textAlign: isRTL ? "right" : "left",
                   },
                 ]}
                 placeholder={t("auth.email")}
@@ -110,6 +124,7 @@ export default function LoginScreen() {
                     backgroundColor: colors.panel2,
                     borderColor: passwordFocused ? colors.primary : colors.border,
                     color: colors.text,
+                    textAlign: isRTL ? "right" : "left",
                   },
                 ]}
                 placeholder={t("auth.password")}
@@ -162,6 +177,8 @@ export default function LoginScreen() {
               )}
             </TouchableOpacity>
 
+            <SocialSignInButtons disabled={busy} />
+
             {/* Links row */}
             <View style={styles.linksRow}>
               <TouchableOpacity
@@ -199,6 +216,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   inner: {
+    width: "100%",
+    alignSelf: "center",
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 32,

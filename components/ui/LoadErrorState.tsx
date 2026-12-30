@@ -3,6 +3,7 @@
  * button. Shows a friendly, translated message instead of raw HTTP bodies.
  */
 
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -57,7 +58,7 @@ export default function LoadErrorState({
             ]}
             activeOpacity={0.8}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.text} />
+            <DirectionalIcon name="arrow-back" size={20} color={colors.text} />
           </TouchableOpacity>
         </View>
       ) : null}

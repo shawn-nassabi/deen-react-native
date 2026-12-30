@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-14)
 Phase: —
 Plan: —
 Status: v1.0 milestone complete — archived 2026-04-14
-Last activity: 2026-12-14 - Completed quick task 261214-ss8: Reference Lookup notice (references in English and Arabic only)
+Last activity: 2026-12-30 - Side menus, chat suggestions and primer card fixed for right-to-left languages
 
 Progress: [██████████] 100%
 
@@ -119,6 +119,14 @@ None yet.
 | 261215-fast3 | fast: DEE-63 frontend — send app language to baseline primer (?language), personalized primer stream and Ask Deen elaborate (body `language`); refetch primers on language change; RTL alignment for primer bullets and Ask Deen markdown; baseline primer loading state (hikmah.baselineLoading) | 2026-12-15 | 20d2c92, 0f81174 | — |
 | 261215-fast4 | fast: DEE-71 Settings language selector — Language section above Appearance; expandable row lists the 7 languages in native script, reuses useLanguagePreference().setLanguage (same path as Chat picker: persist, i18n, RTL restart); settings.languageRestartNote in 7 locales; RTL alignment fix via utils/textAlign startTextAlign (native swaps textAlign left/right in RTL layout) applied to all Settings text | 2026-12-15 | 715d380, c0abb34 | — |
 | 261216-fast | fast: RTL alignment — LessonPrimerCard bullets/state text and Ask Deen markdown, selected-text preview and error line switched to startTextAlign | 2026-12-16 | (this commit) | — |
+| 261229-fast | fast: PR 11 retest fixes on salwa_dev — first Home question on a cold start no longer wiped (skipLoadForSessionRef holds a session ID instead of a flag in useChatController), library.* translated in 6 locales, Settings/Chat labels back on i18n keys, RTL alignment for primer headings and Library via startTextAlign | 2026-12-29 | (this commit) | — |
+| 261230-fast | fast: support pop-up, Saved list and reference card buttons moved to i18n keys (support.prompt*, saved.*) and translated in 6 locales | 2026-12-30 | (this commit) | — |
+| 261230-fast-2 | fast: remaining mobile English labels moved to i18n keys (side menu, chat sources, reference cards, Hikmah cards, accessibility labels) in 6 locales; dates follow the app language via utils/dateLocale; RTL alignment in side menu, chat sources and tree cards | 2026-12-30 | (this commit) | — |
+| 261230-fast-3 | fast: onboarding, its sign-up step and the personalize screen moved to i18n keys (onboarding.*) in 6 locales, answers still stored in English (constants/onboardingOptions); RTL alignment on Home, Hikmah, onboarding and auth inputs; English chat answers keep left-to-right lists in RTL languages | 2026-12-30 | (this commit) | — |
+| 261230-fast-4 | fast: removed the Luqman and Ayyub questions from the daily quiz bank (30 → 28) | 2026-12-30 | (this commit) | — |
+| 261230-fast-5 | fast: daily quiz and streak load from the backend (hooks/useDailyQuiz), no offline answers, 12 PM reminder only on unanswered days, hardcoded question bank deleted; RTL fix for the quiz explanation bar | 2026-12-30 | (this commit) | — |
+| 261230-fast-6 | fast: Arabic plurals pick the right form (utils/pluralRules fills in the Intl.PluralRules that Hermes lacks) and count labels have all six forms; back/next/open arrows follow the reading direction (components/ui/DirectionalIcon) | 2026-12-30 | (this commit) | — |
+| 261230-fast-7 | fast: in right-to-left languages the Home side menu and chat history slide in from the right, chat suggestions align right, and the lesson primer card's accent bar is on the right | 2026-12-30 | (this commit) | — |
 
 ### Blockers/Concerns
 

@@ -1,453 +1,286 @@
+/**
+ * Support Deen: why giving matters in Islam (with sources), what Deen is,
+ * and a simple one-time / monthly donation choice that opens Stripe.
+ */
+
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React, { useEffect } from "react";
-import {
-  Linking,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInDown,
-  FadeInUp,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
+import React, { useMemo, useState } from "react";
+import { Linking, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { useTranslation } from "react-i18next";
 
-import { ThemedText } from "@/components/themed-text";
-import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import PressableScale from "@/components/ui/PressableScale";
+import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { EXTERNAL_URLS } from "@/utils/constants";
 
-const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
+type Frequency = "once" | "monthly";
 
-type PillarProps = {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  description: string;
-  delay: number;
-  colors: typeof Colors.light;
-};
 
-function Pillar({ icon, title, description, delay, colors }: PillarProps) {
-  return (
-    <Animated.View
-      entering={FadeInUp.delay(delay).duration(500)}
-      style={[
-        styles.pillarCard,
-        { backgroundColor: colors.panel, borderColor: colors.border },
-      ]}
-    >
-      <View
-        style={[
-          styles.pillarIconWrap,
-          { backgroundColor: colors.primary + "1A" },
-        ]}
-      >
-        <Ionicons name={icon} size={18} color={colors.primary} />
-      </View>
-      <View style={styles.pillarText}>
-        <ThemedText style={styles.pillarTitle}>{title}</ThemedText>
-        <ThemedText
-          style={[styles.pillarDescription, { color: colors.textSecondary }]}
-        >
-          {description}
-        </ThemedText>
-      </View>
-    </Animated.View>
-  );
-}
 
 export default function VisionScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const theme = useDeenTheme();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
 
-  const pulse = useSharedValue(1);
-  useEffect(() => {
-    pulse.value = withRepeat(
-      withSequence(
-        withTiming(1.035, {
-          duration: 1100,
-          easing: Easing.inOut(Easing.quad),
-        }),
-        withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
-      ),
-      -1,
-      false,
-    );
-  }, [pulse]);
-
-  const pulseStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value }],
-  }));
+  const [frequency, setFrequency] = useState<Frequency>("once");
+  const monthlyReady = EXTERNAL_URLS.DONATE_MONTHLY.length > 0;
+  const canDonate = frequency === "once" || monthlyReady;
 
   const handleDonate = async () => {
+    if (!canDonate) return;
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
+    const url = frequency === "monthly" ? EXTERNAL_URLS.DONATE_MONTHLY : EXTERNAL_URLS.DONATE;
     try {
-      await Linking.openURL(EXTERNAL_URLS.DONATE);
+      await Linking.openURL(url);
     } catch {
-      // external browser failure is non-fatal
+      // Opening the browser failed; nothing else to do.
     }
   };
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* Close button */}
-      <Animated.View
-        entering={FadeIn.duration(300)}
-        style={[styles.closeButtonContainer, { top: insets.top + 10 }]}
-      >
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={[
-            styles.closeButton,
-            { backgroundColor: colors.panel, borderColor: colors.border },
-          ]}
-          activeOpacity={0.7}
-          hitSlop={8}
-        >
-          <Ionicons name="close" size={20} color={colors.text} />
-        </TouchableOpacity>
-      </Animated.View>
 
+  return (
+    <View style={styles.screen}>
       <ScrollView
-        style={styles.container}
         contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: insets.bottom + 32 },
+          styles.content,
+          { paddingTop: insets.top + 64, paddingBottom: insets.bottom + 40 },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Compact hero */}
-        <Animated.View entering={FadeIn.duration(500)}>
+        {/* Hero */}
+        <Animated.View entering={FadeInDown.duration(450)} style={styles.hero}>
+          <View style={styles.badge}>
+            <Ionicons name="shield-checkmark" size={13} color={theme.accent} />
+            <Text style={styles.badgeText}>{t("vision.badge")}</Text>
+          </View>
+          <Text style={styles.title} accessibilityRole="header">
+            {t("support.title")}
+          </Text>
+          <Text style={styles.subtitle}>{t("support.subtitle")}</Text>
+        </Animated.View>
+
+        {/* Donate */}
+        <Animated.View entering={FadeInDown.delay(60).duration(450)} style={styles.donateCard}>
+          <View style={styles.segmentFirst} accessibilityRole="radiogroup">
+            {(["once", "monthly"] as const).map((f) => {
+              const active = frequency === f;
+              return (
+                <PressableScale
+                  key={f}
+                  onPress={() => setFrequency(f)}
+                  scaleTo={0.97}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
+                  accessibilityLabel={f === "once" ? t("support.oneTimeLabel") : t("support.monthlyLabel")}
+                  style={styles.segmentItem}
+                >
+                  {active && (
+                    <Animated.View
+                      layout={LinearTransition.springify().damping(20)}
+                      style={styles.segmentThumb}
+                    />
+                  )}
+                  <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                    {f === "once" ? t("support.oneTime") : t("support.monthly")}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+
+          <Animated.Text key={frequency} entering={FadeIn.duration(200)} style={styles.frequencyNote}>
+            {frequency === "once"
+              ? t("support.noteOnce")
+              : monthlyReady
+                ? t("support.noteMonthly")
+                : t("support.noteMonthlySoon")}
+          </Animated.Text>
+
+          <PressableScale
+            onPress={handleDonate}
+            disabled={!canDonate}
+            scaleTo={0.97}
+            accessibilityRole="button"
+            accessibilityLabel={frequency === "monthly" ? t("support.donateMonthly") : t("support.donateOnce")}
+            accessibilityHint={t("support.donateHint")}
+            accessibilityState={{ disabled: !canDonate }}
+            style={[styles.donateButton, !canDonate && styles.donateButtonDisabled]}
+          >
+            <Ionicons name="heart" size={18} color={canDonate ? theme.accentText : theme.textSecondary} />
+            <Text style={[styles.donateButtonText, !canDonate && styles.donateButtonTextDisabled]}>
+              {frequency === "monthly" ? t("support.donateMonthly") : t("support.donateOnce")}
+            </Text>
+          </PressableScale>
+
+          <View style={styles.secureRow}>
+            <Ionicons name="lock-closed" size={12} color={theme.textSecondary} />
+            <Text style={styles.secureText}>{t("support.secure")}</Text>
+          </View>
+        </Animated.View>
+        {/* Sadaqah jariyah, in brief */}
+        <Animated.View entering={FadeInDown.delay(120).duration(450)}>
           <LinearGradient
-            colors={[colors.primary, colors.primaryDark]}
+            colors={[theme.emeraldTop, theme.emeraldBottom]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[styles.hero, { paddingTop: insets.top + 56 }]}
+            style={styles.jariyah}
           >
-            <Animated.View
-              entering={FadeInDown.delay(100).duration(450)}
-              style={styles.heroBadge}
-            >
-              <Ionicons name="shield-checkmark" size={13} color="#fff" />
-              <ThemedText style={styles.heroBadgeText}>
-                {t("vision.badge")}
-              </ThemedText>
-            </Animated.View>
-
-            <Animated.View entering={FadeInDown.delay(180).duration(450)}>
-              <ThemedText style={styles.heroTitle}>{t("vision.title")}</ThemedText>
-            </Animated.View>
-
-            <Animated.View entering={FadeInDown.delay(260).duration(450)}>
-              <ThemedText style={styles.heroSubtitle}>
-                {t("vision.heroSubtitle")}
-              </ThemedText>
-            </Animated.View>
-
-            {/* Inline donate pill — visible above the fold */}
-            <Animated.View entering={FadeInDown.delay(340).duration(450)}>
-              <TouchableOpacity
-                onPress={handleDonate}
-                activeOpacity={0.85}
-                style={styles.heroDonatePill}
-              >
-                <Ionicons name="heart" size={14} color={colors.primary} />
-                <ThemedText
-                  style={[styles.heroDonatePillText, { color: colors.primary }]}
-                >
-                  {t("vision.supportButton")}
-                </ThemedText>
-                <Ionicons
-                  name="arrow-forward"
-                  size={14}
-                  color={colors.primary}
-                />
-              </TouchableOpacity>
-            </Animated.View>
+            <Text style={styles.jariyahHeading}>{t("support.jariyahHeading")}</Text>
+            <Text style={styles.jariyahQuote}>{t("support.jariyahQuote")}</Text>
+            <Text style={styles.jariyahSource}>{t("support.jariyahSource")}</Text>
           </LinearGradient>
         </Animated.View>
-
-        {/* Mission */}
-        <View style={styles.section}>
-          <Animated.View entering={FadeInUp.delay(420).duration(500)}>
-            <ThemedText style={[styles.eyebrow, { color: colors.primary }]}>
-              {t("vision.missionEyebrow")}
-            </ThemedText>
-            <ThemedText style={styles.sectionHeading}>
-              {t("vision.missionHeading")}
-            </ThemedText>
-            <ThemedText
-              style={[styles.bodyText, { color: colors.textSecondary }]}
-            >
-              {t("vision.missionBody")}
-            </ThemedText>
-          </Animated.View>
-        </View>
-
-        {/* Pillars */}
-        <View style={styles.section}>
-          <Pillar
-            icon="sparkles"
-            title={t("vision.pillar1Title")}
-            description={t("vision.pillar1Description")}
-            delay={500}
-            colors={colors}
-          />
-          <Pillar
-            icon="globe-outline"
-            title={t("vision.pillar2Title")}
-            description={t("vision.pillar2Description")}
-            delay={580}
-            colors={colors}
-          />
-          <Pillar
-            icon="heart-circle-outline"
-            title={t("vision.pillar3Title")}
-            description={t("vision.pillar3Description")}
-            delay={660}
-            colors={colors}
-          />
-        </View>
-
-        {/* CTA */}
-        <Animated.View
-          entering={FadeInUp.delay(740).duration(500)}
-          style={styles.ctaContainer}
-        >
-          <ThemedText style={styles.ctaHeading}>
-            {t("vision.ctaHeading")}
-          </ThemedText>
-          <ThemedText style={[styles.ctaBody, { color: colors.textSecondary }]}>
-            {t("vision.ctaBody")}
-          </ThemedText>
-
-          <AnimatedTouchable
-            onPress={handleDonate}
-            activeOpacity={0.85}
-            style={[styles.ctaButton, pulseStyle]}
-          >
-            <LinearGradient
-              colors={[colors.primary, colors.primaryDark]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.ctaGradient}
-            >
-              <Ionicons name="heart" size={20} color="#fff" />
-              <ThemedText style={styles.ctaText}>
-                {t("vision.supportButton")}
-              </ThemedText>
-              <Ionicons name="arrow-forward" size={18} color="#fff" />
-            </LinearGradient>
-          </AnimatedTouchable>
-          {/* <ThemedText style={[styles.ctaHint, { color: colors.muted }]}>
-            Opens thedeenfoundation.com
-          </ThemedText> */}
-        </Animated.View>
       </ScrollView>
+
+      {/* Close */}
+      <PressableScale
+        onPress={() => router.back()}
+        scaleTo={0.9}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={t("support.close")}
+        style={[styles.close, { top: insets.top + 10 }]}
+      >
+        <Ionicons name="close" size={20} color={theme.text} />
+      </PressableScale>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 32,
-  },
-  closeButtonContainer: {
-    position: "absolute",
-    left: 16,
-    zIndex: 10,
-  },
-  closeButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  hero: {
-    paddingHorizontal: 24,
-    paddingBottom: 22,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    alignItems: "center",
-  },
-  heroBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    marginBottom: 10,
-  },
-  heroBadgeText: {
-    fontSize: 11,
-    fontFamily: "Montserrat_600SemiBold",
-    color: "#fff",
-  },
-  heroTitle: {
-    fontSize: 28,
-    lineHeight: 36,
-    fontFamily: "Montserrat_700Bold",
-    color: "#fff",
-    textAlign: "center",
-    marginBottom: 6,
-    includeFontPadding: false,
-  },
-  heroSubtitle: {
-    fontSize: 13,
-    lineHeight: 19,
-    fontFamily: "Montserrat_400Regular",
-    color: "rgba(255,255,255,0.92)",
-    textAlign: "center",
-    paddingHorizontal: 8,
-    marginBottom: 14,
-  },
-  heroDonatePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  heroDonatePillText: {
-    fontSize: 12,
-    fontFamily: "Montserrat_600SemiBold",
-  },
-  section: {
-    paddingHorizontal: 20,
-    marginTop: 22,
-  },
-  eyebrow: {
-    fontSize: 11,
-    fontFamily: "Montserrat_700Bold",
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    marginBottom: 6,
-  },
-  sectionHeading: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontFamily: "Montserrat_700Bold",
-    marginBottom: 10,
-  },
-  bodyText: {
-    fontSize: 13.5,
-    fontFamily: "Montserrat_400Regular",
-    lineHeight: 21,
-  },
-  pillarCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 12,
-    marginBottom: 8,
-    gap: 12,
-  },
-  pillarIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pillarText: {
-    flex: 1,
-    paddingTop: 1,
-  },
-  pillarTitle: {
-    fontSize: 14,
-    fontFamily: "Montserrat_600SemiBold",
-    marginBottom: 2,
-  },
-  pillarDescription: {
-    fontSize: 12.5,
-    fontFamily: "Montserrat_400Regular",
-    lineHeight: 17,
-  },
-  ctaContainer: {
-    marginTop: 28,
-    paddingHorizontal: 20,
-    alignItems: "center",
-  },
-  ctaHeading: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Montserrat_700Bold",
-    textAlign: "center",
-    marginBottom: 6,
-  },
-  ctaBody: {
-    fontSize: 13,
-    fontFamily: "Montserrat_400Regular",
-    lineHeight: 19,
-    textAlign: "center",
-    marginBottom: 18,
-    paddingHorizontal: 8,
-  },
-  ctaButton: {
-    width: "100%",
-    borderRadius: 16,
-    shadowColor: "#5bc1a1",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 6,
-  },
-  ctaGradient: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderRadius: 16,
-  },
-  ctaText: {
-    fontSize: 16,
-    fontFamily: "Montserrat_700Bold",
-    color: "#fff",
-  },
-  ctaHint: {
-    marginTop: 10,
-    fontSize: 11,
-    fontFamily: "Montserrat_400Regular",
-  },
-});
+function makeStyles(t: DeenTheme) {
+  const dark = t.scheme === "dark";
+  const onGreen = "#F4FAF7";
+  const card = {
+    backgroundColor: t.surface,
+    borderRadius: R.card,
+    borderWidth: dark ? StyleSheet.hairlineWidth : 0,
+    borderColor: t.border,
+    shadowColor: "#1E2A25",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: dark ? 0 : 0.06,
+    shadowRadius: 20,
+  } as const;
+
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: t.bg },
+    content: {
+      paddingHorizontal: 20,
+      gap: 22,
+      width: "100%",
+      maxWidth: 560,
+      alignSelf: "center",
+    },
+    close: {
+      position: "absolute",
+      left: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: dark ? t.surfaceRaised : "#FFFFFF",
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: dark ? 0 : 0.1,
+      shadowRadius: 8,
+    },
+
+    hero: { alignItems: "center" },
+    badge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: R.pill,
+      backgroundColor: t.accentSoft,
+      marginBottom: 14,
+    },
+    badgeText: { fontSize: 12.5, fontWeight: "600", color: t.accent },
+    title: {
+      fontSize: 38,
+      lineHeight: 42,
+      fontWeight: "700",
+      letterSpacing: -1.2,
+      color: t.heading,
+      textAlign: "center",
+    },
+    subtitle: { ...T.body, color: t.textSecondary, textAlign: "center", marginTop: 8 },
+
+    jariyah: { borderRadius: R.card, padding: 22 },
+    jariyahHeading: { ...T.display, fontSize: 25, lineHeight: 30, color: onGreen, marginTop: 6 },
+    jariyahQuote: {
+      fontSize: 16.5,
+      lineHeight: 25,
+      fontStyle: "italic",
+      color: onGreen,
+      marginTop: 14,
+      paddingLeft: 12,
+      borderLeftWidth: 2,
+      borderLeftColor: "rgba(244,250,247,0.5)",
+    },
+    jariyahSource: { fontSize: 13, fontWeight: "600", color: "rgba(244,250,247,0.86)", marginTop: 8, paddingLeft: 14 },
+
+
+    donateCard: { ...card, padding: 20 },
+    segmentFirst: {
+      flexDirection: "row",
+      padding: 4,
+      borderRadius: R.pill,
+      backgroundColor: dark ? "rgba(255,255,255,0.06)" : t.bg,
+    },
+    segmentItem: {
+      flex: 1,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: R.pill,
+    },
+    segmentThumb: {
+      ...StyleSheet.absoluteFillObject,
+      borderRadius: R.pill,
+      backgroundColor: dark ? t.surfaceRaised : "#FFFFFF",
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: dark ? 0 : 0.1,
+      shadowRadius: 6,
+    },
+    segmentText: { ...T.label, color: t.textSecondary },
+    segmentTextActive: { color: t.text },
+    frequencyNote: { ...T.meta, fontSize: 14, lineHeight: 20, color: t.textSecondary, marginTop: 12 },
+    donateButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      height: 54,
+      marginTop: 16,
+      borderRadius: R.pill,
+      backgroundColor: t.accent,
+      shadowColor: t.accent,
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.35,
+      shadowRadius: 14,
+    },
+    donateButtonDisabled: { backgroundColor: t.surfaceRaised, shadowOpacity: 0 },
+    donateButtonText: { ...T.label, fontSize: 17, color: t.accentText },
+    donateButtonTextDisabled: { color: t.textSecondary },
+    secureRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      marginTop: 12,
+    },
+    secureText: { fontSize: 12.5, color: t.textSecondary },
+  });
+}

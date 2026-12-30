@@ -3,7 +3,8 @@
     "home": "Utama",
     "chat": "Chat",
     "references": "Rujukan",
-    "hikmah": "Hikmah"
+    "hikmah": "Hikmah",
+    "library": "Perpustakaan"
   },
   "common": {
     "cancel": "Batal",
@@ -15,7 +16,9 @@
     "back": "Kembali",
     "loading": "Memuatkan...",
     "ok": "OK",
-    "error": "Ralat"
+    "error": "Ralat",
+    "backToTop": "Kembali ke atas",
+    "scrollForMore": "Tatal ke bawah untuk lagi"
   },
   "errors": {
     "chatFailed": "Mohon maaf, saya menghadapi masalah untuk membalas sekarang. Sila cuba lagi sebentar.",
@@ -62,7 +65,12 @@
     "copyAccessibility": "Salin respons ke papan klip",
     "copiedAccessibility": "Respons disalin ke papan klip",
     "referencesAvailable_one": "{{localizedCount}} rujukan tersedia",
-    "referencesAvailable_other": "{{localizedCount}} rujukan tersedia"
+    "referencesAvailable_other": "{{localizedCount}} rujukan tersedia",
+    "sourcesTitle": "Sumber & rujukan",
+    "readFullText": "Baca teks penuh",
+    "messageLabel": "Mesej",
+    "send": "Hantar",
+    "chooseLanguage": "Pilih bahasa"
   },
   "settings": {
     "title": "Tetapan",
@@ -77,6 +85,7 @@
     "themeLightDescription": "Sentiasa gunakan mod terang",
     "themeDark": "Gelap",
     "themeDarkDescription": "Sentiasa gunakan mod gelap",
+    "notifications": "Pemberitahuan",
     "account": "Akaun",
     "accountDescription": "Uruskan akaun anda",
     "signOut": "Log keluar",
@@ -132,7 +141,12 @@
     "errorEmailInUse": "Akaun dengan e-mel ini sudah wujud. Cuba log masuk.",
     "errorWeakPassword": "Kata laluan mesti sekurang-kurangnya 6 aksara.",
     "errorPasswordMismatch": "Kata laluan tidak sepadan.",
-    "errorInvalidEmail": "Sila masukkan alamat e-mel yang sah."
+    "errorInvalidEmail": "Sila masukkan alamat e-mel yang sah.",
+    "orContinueWith": "atau",
+    "continueWithGoogle": "Teruskan dengan Google",
+    "continueWithApple": "Teruskan dengan Apple",
+    "socialComingSoonTitle": "Akan datang",
+    "socialComingSoonBody": "Log masuk dengan Google dan Apple akan tersedia tidak lama lagi. Buat masa ini, sila gunakan e-mel dan kata laluan anda."
   },
   "onboarding": {
     "tradition": {
@@ -140,42 +154,43 @@
       "options": {
         "twelverShia": "Syiah Dua Belas Imam (Ja'fari)",
         "sunni": "Sunni (Umum)",
-        "ismailiShia": "Syiah Ismaili",
-        "zaydiShia": "Syiah Zaidi",
-        "alawi": "Alawi",
-        "other": "Lain-lain / Masih meneroka"
+        "otherMuslim": "Muslim lain",
+        "nonMuslim": "Bukan Muslim",
+        "notSure": "Saya tidak pasti",
+        "preferNotToSay": "Tidak mahu menyatakan"
       }
     },
     "goals": {
       "title": "Apa yang membawa anda ke Deen?",
       "options": {
-        "learnFundamentals": "Pelajari asas-asas",
-        "deepenKnowledge": "Perdalam pengetahuan sedia ada",
-        "findAnswers": "Cari jawapan kepada soalan tertentu",
-        "exploreHistory": "Terokai sejarah Islam",
-        "understandFiqh": "Fahami fiqh (jurisprudensi)",
-        "other": "Lain-lain"
+        "structuredPath": "Saya mahu laluan pembelajaran berstruktur dan tidak tahu di mana hendak bermula",
+        "reliableAnswers": "Saya mahu jawapan yang boleh dipercayai beserta sumber",
+        "specificInterest": "Saya berminat dengan sesuatu yang khusus sekarang",
+        "curiosity": "Sekadar ingin tahu"
       }
     },
     "knowledge": {
       "title": "Sejauh mana anda mengenali Islam Syiah?",
       "options": {
-        "beginner": "Pemula — baru bermula",
-        "intermediate": "Pertengahan — tahu asas-asasnya",
-        "advanced": "Lanjutan — telah mengkaji secara mendalam",
-        "scholar": "Ulama / Pelajar ilmu agama"
+        "justStarting": "Baru bermula",
+        "beginner": "Pemula",
+        "advanced": "Lanjutan",
+        "notSure": "Saya tidak pasti",
+        "preferNotToSay": "Tidak mahu menyatakan"
       }
     },
     "topics": {
       "title": "Apa yang paling ingin anda pelajari?",
       "options": {
-        "theology": "Teologi (Aqeedah)",
-        "jurisprudence": "Jurisprudensi (Fiqh)",
-        "ethics": "Etika & Kerohanian",
-        "history": "Sejarah Islam",
+        "beliefs": "Akidah (Aqa'id)",
+        "history": "Sejarah (Sirah, para Imam, peristiwa)",
         "quran": "Al-Quran & Tafsir",
-        "hadith": "Hadith & Riwayat",
-        "philosophy": "Falsafah Islam & Kalam"
+        "hadith": "Hadis & Riwayat",
+        "akhlaq": "Akhlak / Pertumbuhan rohani",
+        "duas": "Doa & Ziarat",
+        "contemporary": "Persoalan semasa",
+        "hawza": "Pengajian gaya Hawza / kajian lebih mendalam",
+        "notSure": "Saya belum pasti"
       }
     },
     "done": {
@@ -185,6 +200,104 @@
       "hint1": "Tanya soalan di tab Chat",
       "hint2": "Terokai pokok pelajaran dalam Hikmah",
       "hint3": "Cari rujukan secara terus"
+    },
+    "welcome": {
+      "slogan": "Pembelajaran Islam, bersandarkan keilmuan.",
+      "tagline": "Terokai fiqh, hadis dan panduan Al-Quran — berpandukan sumber sahih dan tutor AI peribadi.",
+      "consent": "Saya bersetuju dengan {link:0} dan {link:1}"
+    },
+    "account": {
+      "createTitle": "Cipta akaun anda",
+      "createSubtitle": "Daftar untuk menyimpan kemajuan dan sejarah chat anda.",
+      "signInTitle": "Selamat kembali",
+      "signInSubtitle": "Log masuk ke akaun Deen anda.",
+      "createButton": "Cipta akaun",
+      "haveAccount": "Sudah ada akaun?",
+      "signInInstead": "Log masuk",
+      "newToDeen": "Baru di Deen?",
+      "createLink": "Cipta akaun",
+      "confirmSent": "Kami telah menghantar pautan pengesahan ke",
+      "confirmNext": "Sahkan e-mel anda, kemudian log masuk untuk meneruskan.",
+      "alreadyRegistered": "E-mel ini sudah didaftarkan. Cuba log masuk."
+    },
+    "flow": {
+      "next": "Seterusnya",
+      "enter": "Masuk ke Deen",
+      "letsGo": "Jom mula",
+      "stepLabel": "Langkah {{step}} daripada {{total}}",
+      "changeAnytime": "Anda boleh menukarnya bila-bila masa.",
+      "traditionHelper": "Ini membantu menyesuaikan sumber dan laluan pembelajaran. Anda boleh menukarnya bila-bila masa.",
+      "selectAll": "Pilih semua yang berkenaan",
+      "pickUpTo": "Pilih sehingga {{max}}",
+      "maxSelected": "Maksimum {{max}} dipilih",
+      "tooManyTopics": "Sila pilih paling banyak 3 topik.",
+      "submitFailed": "Sesuatu telah berlaku. Sila cuba lagi."
+    },
+    "about": {
+      "eyebrow": "Misi kami",
+      "title": "Ilmu yang berakar pada tradisi.",
+      "body": "Deen ialah platform pendidikan Islam berkuasa AI untuk Muslim Syiah Dua Belas Imam. Setiap jawapan bersandarkan sumber yang disahkan.",
+      "askTitle": "Tanya apa sahaja",
+      "askBody": "Tutor AI yang dilatih dengan keilmuan Islam Syiah — hadis, tafsir Al-Quran dan hukum Ayatollah Sistani.",
+      "learnTitle": "Pembelajaran berstruktur",
+      "learnBody": "Pokok pelajaran Hikmah membimbing anda langkah demi langkah daripada akidah asas hingga fiqh lanjutan.",
+      "personalTitle": "Disesuaikan untuk anda",
+      "personalBody": "Deen mengenali tahap pengetahuan anda dan menyesuaikan kandungan untuk mengisi jurang serta memenuhi minat anda."
+    },
+    "features": {
+      "chatbot": {
+        "title": "Tanya Deen apa sahaja",
+        "subtitle": "Tutor AI anda menjawab soalan tentang fiqh, hadis dan tafsir Al-Quran — dengan memetik sumber tepat yang digunakan.",
+        "bullet1": "Tanya soalan susulan secara semula jadi — Deen mengingati perbualan anda.",
+        "bullet2": "Setiap jawapan dipautkan kepada hadis, hukum atau tafsir yang menjadi asasnya.",
+        "bullet3": "Chatbot ini menyokong bahasa Inggeris, Arab, Farsi dan lain-lain."
+      },
+      "references": {
+        "title": "Carian rujukan Islam",
+        "subtitle": "Cari hadis, tafsir Al-Quran dan hukum Ayatollah Sistani secara terus — tanpa perlu bertanya.",
+        "bullet1": "Carian semantik — menemui petikan berkaitan walaupun anda tidak tahu perkataan tepatnya.",
+        "bullet2": "Lihat hasil daripada pelbagai sumber secara bersebelahan.",
+        "bullet3": "Salin dan kongsi kad rujukan dengan satu ketikan."
+      },
+      "hikmah": {
+        "title": "Pokok pembelajaran Hikmah",
+        "subtitle": "Laluan pelajaran berstruktur membawa anda daripada akidah asas ke fiqh lanjutan, selangkah demi selangkah.",
+        "bullet1": "Peta pokok visual menunjukkan kemajuan anda merentasi topik yang saling berkait.",
+        "bullet2": "Pelajaran merangkumi teks lengkap, rujukan dan ujian pengetahuan.",
+        "bullet3": "Kedudukan anda disimpan — sambung tepat di tempat anda berhenti."
+      },
+      "askDeen": {
+        "title": "Minta Deen menghuraikan",
+        "subtitle": "Semasa membaca pelajaran, ketik 'Tanya Deen' untuk mendapatkan penjelasan lebih mendalam tentang sebarang konsep — mengikut konteks.",
+        "bullet1": "Serlahkan mana-mana petikan dan minta AI menerangkannya dengan lebih lanjut.",
+        "bullet2": "Jawapan mengambil kira pelajaran yang sedang anda pelajari, jadi konteks tidak hilang.",
+        "bullet3": "Sesuai untuk istilah yang tidak dikenali atau konsep yang perlu dihuraikan."
+      },
+      "primers": {
+        "title": "Disesuaikan untuk anda",
+        "subtitle": "Setiap pelajaran bermula dengan pengenalan yang ditulis khas untuk anda — menghubungkan bahan baharu dengan apa yang anda sudah tahu.",
+        "bullet1": "Pengenalan janaan AI menghubungkan setiap pelajaran dengan perbualan terdahulu dan jurang pengetahuan anda.",
+        "bullet2": "Ujian pengetahuan di akhir pelajaran mengukuhkan apa yang anda pelajari.",
+        "bullet3": "Lebih kerap anda menggunakan Deen, lebih sesuai pengalaman anda."
+      }
+    },
+    "ai": {
+      "eyebrow": "PENDEDAHAN PENGGUNAAN AI",
+      "title": "Cara data anda digunakan dengan AI",
+      "intro": "Privasi anda penting bagi kami. Kami mahu anda memahami bila dan bagaimana data anda mungkin dikendalikan oleh penyedia AI, jadi sila luangkan masa untuk menyemak maklumat berikut sebelum meneruskan.",
+      "providerTitle": "Penyedia AI: Anthropic (Claude)",
+      "providerBody": "Deen menggunakan model AI Claude daripada Anthropic untuk pembantu chat, pembelajaran diperibadikan dan pengenalan pelajaran.\n\nModel yang digunakan: Claude Sonnet 5.5 (utama) dan Claude Haiku 5.5 (tugas ringan).",
+      "sentTitle": "Apa yang dihantar kepada AI",
+      "sentBody": "Apabila anda menggunakan pembantu chat atau huraian Tanya Deen, atau membuka pengenalan pelajaran, perkara berikut dihantar kepada Anthropic:\n\n• Mesej semasa anda\n• Sehingga 30 mesej chat terkini\n• Profil memori anda yang disimpulkan oleh AI (minat, pengetahuan dan keutamaan anda)\n• Petikan berkaitan daripada pangkalan pengetahuan Islam kami (hadis, tafsir, hukum Sistani)",
+      "whenTitle": "Bila data dihantar",
+      "whenBody": "Data hanya dihantar apabila anda menggunakan ciri AI secara aktif. Ia tidak pernah dikumpulkan secara pasif di latar belakang.",
+      "storedTitle": "Di mana ia disimpan",
+      "storedBody": "Sejarah perbualan dan profil memori anda disimpan di pelayan selamat kami. Konteks jangka pendek yang digunakan untuk memperibadikan jawapan disimpan sementara selama kira-kira 3.3 jam, kemudian dipadam secara automatik. Semua data disulitkan semasa penghantaran (TLS) dan semasa disimpan.",
+      "controlTitle": "Kawalan anda",
+      "controlBody": "Anda boleh memadamkan akaun dan semua data berkaitan pada bila-bila masa melalui Tetapan. Kami tidak menjual atau berkongsi data anda untuk pengiklanan.",
+      "privacyLink": "Baca Dasar Privasi penuh kami",
+      "anthropicLink": "Dasar Privasi Anthropic",
+      "consent": "Saya memahami dan bersetuju dengan terma penggunaan AI yang diterangkan di atas."
     }
   },
   "hikmah": {
@@ -196,8 +309,6 @@
     "comingSoonSubtitle": "Insya-Allah...",
     "comingSoonButton": "Akan Datang",
     "viewTree": "Lihat Pokok",
-    "lesson": "pelajaran",
-    "lessons": "pelajaran",
     "primerTitle": "PERSEDIAAN PELAJARAN",
     "quizTitle": "SEMAKAN PENGETAHUAN",
     "startLesson": "Mulakan Pelajaran",
@@ -210,7 +321,7 @@
     "readLess": "Baca kurang",
     "percentComplete": "{{percent}}% selesai",
     "lessonsComing": "Pelajaran akan datang...",
-    "minRead": "{{min}} min baca",
+    "minRead": "{{count}} min baca",
     "questionOf": "Soalan {{current}} daripada {{total}}",
     "noQuestions": "Tiada soalan untuk halaman ini.",
     "explanation": "Penjelasan",
@@ -230,7 +341,14 @@
     "selectedText": "TEKS DIPILIH",
     "deenAi": "Deen AI",
     "elaborationFailed": "Maaf, saya tidak dapat memperoleh jawapan sekarang. Sila cuba lagi.",
-    "signInAgain": "Sila log masuk semula untuk meneruskan."
+    "signInAgain": "Sila log masuk semula untuk meneruskan.",
+    "upNext": "Seterusnya",
+    "lessonLabel": "Pelajaran {{number}}: {{title}}",
+    "progressLabel": "{{done}} daripada {{total}} {{unit}} selesai",
+    "openTreeHint": "Membuka pokok Hikmah ini",
+    "courseFoundations": "Asas-Asas Islam",
+    "courseMasumeen": "14 Maksumin",
+    "courseTawheed": "Tauhid"
   },
   "references": {
     "title": "Rujukan",
@@ -246,7 +364,22 @@
     "noShiaRefs": "Tiada rujukan Syiah ditemui",
     "noSunniRefs": "Tiada rujukan Sunni ditemui",
     "found": "{{count}} ditemui",
-    "languageNotice": "Rujukan buat masa ini hanya tersedia dalam bahasa Inggeris dan Arab."
+    "languageNotice": "Rujukan buat masa ini hanya tersedia dalam bahasa Inggeris dan Arab.",
+    "translation": "Terjemahan",
+    "tafsir": "Tafsir",
+    "noTranslation": "Tiada terjemahan tersedia",
+    "noText": "Tiada teks tersedia",
+    "quran": "Al-Quran",
+    "hadith": "Hadis",
+    "reference": "Rujukan",
+    "quranReference": "Rujukan Al-Quran",
+    "shiaLabel": "Syiah",
+    "sunniLabel": "Sunni",
+    "verses": "Ayat {{range}}",
+    "chapterShort": "Bab {{number}}",
+    "searchAgainHint": "Menjalankan carian ini sekali lagi",
+    "searchAgainLabel": "Cari semula: {{query}}",
+    "clearRecentLabel": "Kosongkan carian terkini"
   },
   "home": {
     "joinVision": "Sertai Visi",
@@ -287,5 +420,192 @@
     "pillar3Description": "Yayasan Deen dibiayai oleh penderma supaya dapat berkhidmat kepada komuniti tanpa tekanan komersial.",
     "ctaHeading": "Sokong pendidikan Islam Syiah yang sahih.",
     "ctaBody": "Sumbangan anda yang layak ditolak cukai kepada Yayasan Deen menyokong pendidikan Islam Syiah yang sahih dan visi kami untuk memerangi maklumat palsu."
+  },
+  "library": {
+    "title": "Carian Rujukan",
+    "subtitle": "Cari rujukan dan sumber Islam yang sahih",
+    "searchPlaceholder": "Cari dalam rujukan...",
+    "savedBooks": "Buku Disimpan",
+    "booksCount_one": "{{count}} buku",
+    "booksCount_other": "{{count}} buku",
+    "savedBooksSoon": "Ciri simpan buku akan datang.",
+    "browseCategories": "Lihat Kategori",
+    "categoryHint": "Mencari rujukan dalam kategori ini",
+    "categories": {
+      "hadith": {
+        "title": "Kitab Hadis",
+        "subtitle": "Hadis Nabi",
+        "query": "Hadis tentang akhlak yang baik"
+      },
+      "tafsir": {
+        "title": "Tafsir Al-Quran",
+        "subtitle": "Huraian & makna",
+        "query": "Tafsir Surah al-Fatihah"
+      },
+      "fiqh": {
+        "title": "Fiqh & Hukum",
+        "subtitle": "Hukum-hakam syarak",
+        "query": "Hukum solat dalam fiqh"
+      },
+      "seerah": {
+        "title": "Sirah",
+        "subtitle": "Riwayat hidup Nabi",
+        "query": "Kehidupan Nabi Muhammad"
+      },
+      "aqeedah": {
+        "title": "Akidah",
+        "subtitle": "Pegangan Islam",
+        "query": "Tauhid dan akidah Islam"
+      },
+      "history": {
+        "title": "Sejarah",
+        "subtitle": "Tamadun Islam",
+        "query": "Sejarah awal Islam"
+      }
+    },
+    "pickUp": "Sambung dari tempat anda berhenti",
+    "pickUpEmpty": "Carian terakhir anda akan dipaparkan di sini supaya anda boleh kembali kepadanya.",
+    "recentSearches": "Carian terkini",
+    "recentEmpty": "Carian anda akan disenaraikan di sini.",
+    "clear": "Kosongkan",
+    "referencesFound_one": "{{count}} rujukan",
+    "referencesFound_other": "{{count}} rujukan",
+    "justNow": "Baru sahaja",
+    "minutesAgo": "{{count}} minit lalu",
+    "hoursAgo_one": "{{count}} jam lalu",
+    "hoursAgo_other": "{{count}} jam lalu",
+    "daysAgo_one": "{{count}} hari lalu",
+    "daysAgo_other": "{{count}} hari lalu",
+    "backToLibrary": "Perpustakaan"
+  },
+  "saved": {
+    "title": "Disimpan",
+    "openLabel": "Rujukan disimpan, {{total}}",
+    "closeLabel": "Tutup rujukan disimpan",
+    "emptyTitle": "Belum ada yang disimpan",
+    "emptyBody": "Buka rujukan dalam Perpustakaan dan ketik “Simpan” untuk menyimpannya di sini.",
+    "saveButton": "Simpan",
+    "savedButton": "Disimpan",
+    "saveLabel": "Simpan rujukan",
+    "removeLabel": "Buang daripada simpanan",
+    "askAbout": "Tanya tentang ini"
+  },
+  "chatWelcome": {
+    "title": "Bagaimana saya boleh membantu anda hari ini?",
+    "subtitle": "Tanya sebarang soalan tentang Islam dan saya akan berusaha memberikan jawapan yang berguna.",
+    "languageLabel": "Bahasa jawapan: {{language}}",
+    "languageHint": "Menukar bahasa yang digunakan Deen untuk menjawab",
+    "questionHint": "Memasukkan soalan ini ke dalam kotak mesej"
+  },
+  "sidebar": {
+    "supportDeen": "Sokong Deen",
+    "supportDeenHint": "Membuka halaman derma",
+    "menu": "Menu",
+    "closeMenu": "Tutup menu",
+    "searchChats": "Cari chat",
+    "clearSearch": "Kosongkan carian",
+    "recentChats": "Chat terkini",
+    "newChat": "Chat baharu",
+    "newChatHint": "Memulakan perbualan baharu",
+    "signIn": "Log masuk untuk melihat chat anda yang lalu.",
+    "loadingChats": "Memuatkan chat…",
+    "loadFailed": "Chat anda tidak dapat dimuatkan.",
+    "retryLabel": "Muat semula chat",
+    "noChats": "Belum ada chat. Tanya Deen satu soalan untuk bermula.",
+    "noMatches": "Tiada chat sepadan dengan “{{query}}”",
+    "openChatHint": "Membuka chat ini",
+    "untitledChat": "Chat tanpa tajuk",
+    "today": "Hari ini",
+    "weeksAgo_one": "{{count}} minggu lalu",
+    "weeksAgo_other": "{{count}} minggu lalu"
+  },
+  "homeScreen": {
+    "openMenu": "Buka menu",
+    "greeting": "Assalamualaikum,",
+    "title": "Tanya Tentang Islam.",
+    "placeholder": "Apa yang anda fikirkan?",
+    "inputLabel": "Soalan anda untuk Deen",
+    "voiceSoon": "Input suara akan datang",
+    "voiceLabel": "Input suara",
+    "voiceHint": "Belum tersedia",
+    "askDeen": "Tanya Deen",
+    "askDeenHint": "Membuka chat dengan soalan anda",
+    "suggestedLabel": "Soalan dicadangkan",
+    "suggestedHint": "Menanyakan soalan ini kepada Deen",
+    "suggestedQuestions": [
+      "Bagaimana saya boleh menguatkan iman saya?",
+      "Mengapa kita berdoa?",
+      "Apakah itu tawakal?",
+      "Bagaimana saya boleh khusyuk dalam solat?",
+      "Apakah maksud sabar?"
+    ],
+    "shortcutQuiz": "Kuiz",
+    "shortcutHikmah": "Hikmah",
+    "shortcutLibrary": "Perpustakaan",
+    "shortcutSettings": "Tetapan",
+    "quizShortcutLabel": "Kuiz harian",
+    "quizShortcutHint": "Tatal ke soalan hari ini",
+    "continueLearning": "Teruskan belajar",
+    "dailyQuiz": "Kuiz harian",
+    "todaysQuestion": "Soalan hari ini",
+    "reminderLabel": "Peringatan kuiz harian",
+    "reminderOff": "Peringatan harian dimatikan",
+    "reminderOn": "Kami akan mengingatkan anda pada pukul 12 tengah hari jika anda belum menjawab",
+    "reminderTitle": "Soalan hari ini sudah tersedia",
+    "reminderBody": "Jawab kuiz harian Deen dan kekalkan hari berturut-turut anda.",
+    "quizOffline": "Anda di luar talian. Sambung ke internet untuk menjawab soalan hari ini.",
+    "quizFailed": "Ada masalah dengan soalan hari ini. Sila cuba lagi.",
+    "reminderDenied": "Hidupkan pemberitahuan untuk Deen dalam Tetapan untuk menerima peringatan",
+    "streakLabel_one": "{{count}} hari berturut-turut",
+    "streakLabel_other": "{{count}} hari berturut-turut",
+    "streakDays_one": "{{count}} hari",
+    "streakDays_other": "{{count}} hari",
+    "correct": "Betul. ",
+    "notQuite": "Belum tepat. Jawapannya ialah {{answer}}. ",
+    "tryAgain": "Cuba lagi",
+    "nextQuestion_one": "Soalan baharu dalam {{count}} jam",
+    "nextQuestion_other": "Soalan baharu dalam {{count}} jam",
+    "treeLabel": "Pokok Hikmah",
+    "treeLessons_one": "Pokok Hikmah · {{count}} pelajaran",
+    "treeLessons_other": "Pokok Hikmah · {{count}} pelajaran",
+    "treeLessonsLeft_one": "Pokok Hikmah · tinggal {{count}} pelajaran",
+    "treeLessonsLeft_other": "Pokok Hikmah · tinggal {{count}} pelajaran",
+    "treeCompleted": "Pokok Hikmah · Selesai",
+    "lessonUnit_one": "pelajaran",
+    "lessonUnit_other": "pelajaran",
+    "continue": "Teruskan",
+    "startLearning": "Mula belajar",
+    "loadingProgress": "Memuatkan kemajuan anda...",
+    "exploreTrees": "Terokai Pokok Hikmah",
+    "progressFailed": "Tidak dapat memuatkan kemajuan anda",
+    "browse": "Layari",
+    "startJourney": "Mulakan perjalanan pembelajaran anda",
+    "journeyMeta": "Pelajaran berpandu, satu cabang pada satu masa",
+    "browseTrees": "Layari pokok",
+    "review": "Ulang kaji",
+    "openLessonHint": "Membuka pelajaran Hikmah anda"
+  },
+  "support": {
+    "title": "Sokong Deen",
+    "subtitle": "Kekalkan ilmu Islam yang sahih percuma untuk semua.",
+    "oneTimeLabel": "Derma sekali",
+    "monthlyLabel": "Derma bulanan",
+    "oneTime": "Sekali",
+    "monthly": "Bulanan",
+    "noteOnce": "Pilih jumlah anda pada skrin seterusnya.",
+    "noteMonthly": "Derma setiap bulan. Batalkan bila-bila masa.",
+    "noteMonthlySoon": "Derma bulanan akan datang.",
+    "donateOnce": "Derma sekali",
+    "donateMonthly": "Derma setiap bulan",
+    "donateHint": "Membuka halaman derma Stripe yang selamat",
+    "secure": "Pembayaran selamat oleh Stripe · Layak ditolak cukai",
+    "jariyahHeading": "Sedekah jariah",
+    "jariyahQuote": "“Apabila seseorang meninggal dunia, terputuslah amalannya kecuali tiga perkara: sedekah jariah, ilmu yang bermanfaat, atau anak soleh yang mendoakannya.”",
+    "jariyahSource": "Sahih Muslim 1631",
+    "close": "Tutup",
+    "promptTitle": "Kekalkan Deen percuma untuk semua",
+    "promptBody": "Deen dikendalikan oleh organisasi bukan berasaskan keuntungan. Derma kecil, sekali atau setiap bulan, boleh menjadi sedekah jariah.",
+    "promptLater": "Mungkin nanti",
+    "promptOptOut": "Jangan tunjukkan lagi"
   }
 }

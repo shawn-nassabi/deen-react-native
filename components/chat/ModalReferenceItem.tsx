@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -32,6 +33,7 @@ export default function ModalReferenceItem({
 }: ModalReferenceItemProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -80,15 +82,15 @@ export default function ModalReferenceItem({
   };
 
   const metadataLine1 = isQuran
-    ? buildQuranMetadataLine() || "Quran Reference"
-    : buildHadithMetadataLine() || "Reference";
+    ? buildQuranMetadataLine() || t("references.quranReference")
+    : buildHadithMetadataLine() || t("references.reference");
   const metadataLine2 = isQuran
     ? buildQuranSecondaryLine()
     : buildHadithSecondaryLine();
 
   const textPreview = isQuran
-    ? (metadata.quran_translation || "").substring(0, 80) || "No translation available"
-    : hadithText ? hadithText.substring(0, 80) : "No text available";
+    ? (metadata.quran_translation || "").substring(0, 80) || t("references.noTranslation")
+    : hadithText ? hadithText.substring(0, 80) : t("references.noText");
 
   const buildCopyText = () => {
     const lines: string[] = [];
@@ -256,7 +258,7 @@ export default function ModalReferenceItem({
                 {metadata.quran_translation ? (
                   <>
                     <Text style={[styles.textLabel, { color: colors.textSecondary }]}>
-                      Translation
+                      {t("references.translation")}
                     </Text>
                     <Text style={[styles.textContent, { color: colors.text }]}>
                       {metadata.quran_translation}
@@ -266,7 +268,7 @@ export default function ModalReferenceItem({
                 {metadata.tafsir_text ? (
                   <>
                     <Text style={[styles.textLabel, { color: colors.textSecondary, marginTop: 12 }]}>
-                      Tafsir
+                      {t("references.tafsir")}
                     </Text>
                     <Text style={[styles.textContent, { color: colors.text }]}>
                       {metadata.tafsir_text}
@@ -305,7 +307,7 @@ export default function ModalReferenceItem({
                 color={colors.primary}
               />
               <Text style={[styles.copyButtonText, { color: colors.primary }]}>
-                {copied ? "Copied!" : "Copy"}
+                {copied ? t("chat.copied") : t("chat.copy")}
               </Text>
             </TouchableOpacity>
             <Ionicons name="chevron-up" size={20} color={colors.primary} />

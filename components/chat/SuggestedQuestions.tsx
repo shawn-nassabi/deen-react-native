@@ -13,10 +13,14 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 
 interface SuggestedQuestionsProps {
   onQuestionClick: (question: string) => void;
+  count?: number;
+  variant?: "default" | "webGrid";
 }
 
 export default function SuggestedQuestions({
+  count = 3,
   onQuestionClick,
+  variant = "default",
 }: SuggestedQuestionsProps) {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
@@ -26,16 +30,22 @@ export default function SuggestedQuestions({
   const selectedQuestions = useMemo(() => {
     const pool = t("chat.suggestedQuestions", { returnObjects: true }) as string[];
     const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, 3);
-  }, [t]);
+    return shuffled.slice(0, count);
+  }, [t, count]);
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        variant === "webGrid" && styles.webGridContainer,
+      ]}
+    >
       {selectedQuestions.map((question, index) => (
         <TouchableOpacity
           key={index}
           style={[
             styles.questionCard,
+            variant === "webGrid" && styles.webGridCard,
             {
               backgroundColor: colors.panel,
               borderColor: colors.border,
@@ -65,6 +75,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
+  webGridContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    paddingHorizontal: 0,
+  },
   questionCard: {
     borderRadius: 12,
     borderWidth: 1,
@@ -74,6 +90,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
+  },
+  webGridCard: {
+    minHeight: 56,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    width: "48.5%",
   },
   questionContent: {
     flexDirection: "row",

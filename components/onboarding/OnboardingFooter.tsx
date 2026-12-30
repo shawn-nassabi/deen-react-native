@@ -5,7 +5,9 @@
 import React from "react";
 import { StyleSheet, View, TouchableOpacity, ActivityIndicator } from "react-native";
 import * as Haptics from "expo-haptics";
+import { useTranslation } from "react-i18next";
 import { ThemedText } from "@/components/themed-text";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Types ----
 
@@ -28,10 +30,13 @@ export default function OnboardingFooter({
   onContinue,
   disabled = false,
   busy = false,
-  label = "Continue",
+  label,
   accentColor,
   dimColor,
 }: OnboardingFooterProps) {
+  const { t } = useTranslation();
+  const { isDesktop, footerMaxWidth } = useResponsiveLayout();
+
   const handlePress = () => {
     if (disabled || busy) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -39,11 +44,19 @@ export default function OnboardingFooter({
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        isDesktop && { maxWidth: footerMaxWidth, paddingHorizontal: 0 },
+      ]}
+    >
       {/* Step dots */}
       <View
         style={styles.dots}
-        accessibilityLabel={`Step ${currentStep + 1} of ${totalSteps}`}
+        accessibilityLabel={t("onboarding.flow.stepLabel", {
+          step: currentStep + 1,
+          total: totalSteps,
+        })}
       >
         {Array.from({ length: totalSteps }).map((_, i) => (
           <View
@@ -76,7 +89,7 @@ export default function OnboardingFooter({
         {busy ? (
           <ActivityIndicator color="#fff" size="small" />
         ) : (
-          <ThemedText style={styles.buttonText}>{label}</ThemedText>
+          <ThemedText style={styles.buttonText}>{label ?? t("common.continue")}</ThemedText>
         )}
       </TouchableOpacity>
     </View>
@@ -85,6 +98,8 @@ export default function OnboardingFooter({
 
 const styles = StyleSheet.create({
   container: {
+    width: "100%",
+    alignSelf: "center",
     paddingHorizontal: 24,
     paddingBottom: 8,
     gap: 20,

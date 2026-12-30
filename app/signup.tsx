@@ -18,10 +18,13 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ThemedView } from "@/components/themed-view";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { ThemedText } from "@/components/themed-text";
 import { useAuth } from "@/hooks/useAuth";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Screen ----
 
@@ -29,8 +32,10 @@ export default function SignUpScreen() {
   const { signUp } = useAuth();
   const router = useRouter();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
 
   const [displayName, setDisplayName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -97,7 +102,15 @@ export default function SignUpScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.content}>
+        <View
+          style={[
+            styles.content,
+            isDesktop && {
+              maxWidth: formMaxWidth,
+              paddingHorizontal: pagePadding,
+            },
+          ]}
+        >
           {/* Logo */}
           <Image
             source={require("@/assets/images/deen-logo-with-text.png")}
@@ -147,6 +160,7 @@ export default function SignUpScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: displayNameFocused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.displayName")}
@@ -172,6 +186,7 @@ export default function SignUpScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: emailFocused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.email")}
@@ -199,6 +214,7 @@ export default function SignUpScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: passwordFocused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.password")}
@@ -251,6 +267,8 @@ export default function SignUpScreen() {
                   )}
                 </TouchableOpacity>
 
+                <SocialSignInButtons disabled={busy} />
+
                 {/* Links row */}
                 <View style={styles.linksRow}>
                   <TouchableOpacity
@@ -281,6 +299,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   content: {
+    width: "100%",
+    alignSelf: "center",
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 32,

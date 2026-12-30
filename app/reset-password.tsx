@@ -27,6 +27,8 @@ import { ThemedText } from "@/components/themed-text";
 import { supabase } from "@/utils/supabase";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Types ----
 
@@ -37,8 +39,10 @@ type ResetState = "loading" | "error" | "form";
 export default function ResetPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
 
   const params = useLocalSearchParams<{ code?: string }>();
   const code = typeof params.code === "string" ? params.code : undefined;
@@ -125,7 +129,15 @@ export default function ResetPasswordScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.inner}>
+        <View
+          style={[
+            styles.inner,
+            isDesktop && {
+              maxWidth: formMaxWidth,
+              paddingHorizontal: pagePadding,
+            },
+          ]}
+        >
           {/* Logo above card */}
           <Image
             source={require("@/assets/images/deen-logo-with-text.png")}
@@ -184,6 +196,7 @@ export default function ResetPasswordScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: password1Focused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.newPassword")}
@@ -222,6 +235,7 @@ export default function ResetPasswordScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: password2Focused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.confirmNewPassword")}
@@ -291,6 +305,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   inner: {
+    width: "100%",
+    alignSelf: "center",
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 32,

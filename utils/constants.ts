@@ -44,4 +44,10 @@ export const EXTERNAL_URLS = {
   TERMS_OF_USE: "https://www.thedeenfoundation.com/terms",
   ANTHROPIC_PRIVACY: "https://www.anthropic.com/legal/privacy",
   DONATE: "https://donate.stripe.com/8x200jeWacE96VpdphaR201",
+  /**
+   * Monthly recurring donation link (a Stripe Payment Link with a recurring
+   * price, from The Deen Foundation's Stripe account). Empty until it exists;
+   * the Support page then tells people monthly giving is coming.
+   */
+  DONATE_MONTHLY: "",
 } as const;

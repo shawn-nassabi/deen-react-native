@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Colors } from "@/constants/theme";
@@ -124,7 +125,7 @@ export default function LessonQuizPage({
           activeOpacity={0.85}
         >
           <ThemedText style={styles.continueBtnText}>{t("hikmah.continueLesson")}</ThemedText>
-          <Ionicons name="arrow-forward" size={16} color="#fff" />
+          <DirectionalIcon name="arrow-forward" size={16} color="#fff" />
         </TouchableOpacity>
       </ThemedView>
     );
@@ -290,7 +291,7 @@ export default function LessonQuizPage({
             { opacity: currentQuestionIndex === 0 ? 0.3 : 1 },
           ]}
         >
-          <Ionicons name="chevron-back" size={24} color={colors.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
 
         <View style={styles.navCenter}>
@@ -301,7 +302,7 @@ export default function LessonQuizPage({
               activeOpacity={0.85}
             >
               <ThemedText style={styles.continueBtnText}>{t("hikmah.continueLesson")}</ThemedText>
-              <Ionicons name="arrow-forward" size={16} color="#fff" />
+              <DirectionalIcon name="arrow-forward" size={16} color="#fff" />
             </TouchableOpacity>
           ) : (
             <ThemedText style={[styles.dotLabel, { color: colors.textSecondary }]}>
@@ -312,7 +313,7 @@ export default function LessonQuizPage({
 
         {!isLastQuestion ? (
           <TouchableOpacity onPress={handleNext} style={styles.navBtn}>
-            <Ionicons name="chevron-forward" size={24} color={colors.text} />
+            <DirectionalIcon name="chevron-forward" size={24} color={colors.text} />
           </TouchableOpacity>
         ) : (
           <View style={[styles.navBtn, { opacity: 0 }]} />

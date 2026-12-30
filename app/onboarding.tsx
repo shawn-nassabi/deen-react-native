@@ -26,19 +26,30 @@ import {
   StyleSheet,
   View,
   FlatList,
+  Platform,
   useWindowDimensions,
   ViewToken,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  MAX_TOPICS,
+  ONBOARDING_OPTIONS,
+  type OnboardingQuestion,
+} from "@/constants/onboardingOptions";
 import { useAuth } from "@/hooks/useAuth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { Colors } from "@/constants/theme";
 import { saveOnboardingState, getOnboardingState } from "@/utils/onboardingStorage";
-import { submitOnboarding } from "@/utils/onboardingApi";
+import { submitOnboarding, TOO_MANY_TOPICS_ERROR } from "@/utils/onboardingApi";
 
 import OnboardingFooter from "@/components/onboarding/OnboardingFooter";
+import OnboardingWebProgressHeader, {
+  WEB_ONBOARDING_PROGRESS_HEIGHT,
+} from "@/components/onboarding/OnboardingWebProgressHeader";
 import OnboardingIntro from "@/components/onboarding/OnboardingIntro";
 import WelcomeStep from "@/components/onboarding/WelcomeStep";
 import AuthStep from "@/components/onboarding/AuthStep";
@@ -64,44 +75,6 @@ const FOOTER_INNER_HEIGHT = 108; // paddingTop(16) + dots(8) + gap(20) + button(
 
 // Index of the topics step — POST /onboarding fires when leaving this step
 const TOPICS_STEP_INDEX = 5;
-
-// ---- Option lists ----
-
-const TRADITION_OPTIONS = [
-  "Twelver Shia (Ja'fari)",
-  "Sunni (General)",
-  "Other Muslim",
-  "Non-Muslim",
-  "I'm not sure",
-  "Prefer not to say",
-];
-
-const GOALS_OPTIONS = [
-  "I want a structured learning path and don't know where to start",
-  "I want reliable answers with sources",
-  "I'm interested in something specific right now",
-  "Just general curiosity",
-];
-
-const KNOWLEDGE_OPTIONS = [
-  "Just starting",
-  "Beginner",
-  "Advanced",
-  "I'm not sure",
-  "Prefer not to say",
-];
-
-const TOPICS_OPTIONS = [
-  "Beliefs (Aqa'id)",
-  "History (Seerah, Imams, events)",
-  "Qur'an & Tafsir",
-  "Hadith & Narrations",
-  "Akhlaq / Spiritual growth",
-  "Duas & Ziyarat",
-  "Contemporary questions",
-  "Hawza-style study / deeper dives",
-  "I'm not sure yet",
-];
 
 // ---- Types ----
 
@@ -140,8 +113,11 @@ const STEP_KEYS: StepKey[] = [
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
+  const responsive = useResponsiveLayout();
+  const isOnboardingWeb = Platform.OS === "web";
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { markOnboardingComplete, markPersonalizationComplete, status } = useAuth();
@@ -169,7 +145,37 @@ export default function OnboardingScreen() {
   // ---- Restore partial progress ----
   useEffect(() => {
     getOnboardingState().then((state) => {
-      if (state.tosAccepted) setTosAccepted(true);
+      if (isOnboardingWeb) {
+        setTosAccepted(false);
+        setAiAccepted(false);
+        setTradition([]);
+        setGoals([]);
+        setKnowledge([]);
+        setTopics([]);
+        saveOnboardingState({
+          aiAccepted: false,
+          goals: [],
+          knowledge: null,
+          topics: [],
+          tosAccepted: false,
+          tradition: null,
+        });
+
+        if (state.step > 0) {
+          setCurrentStep(state.step);
+          setTimeout(() => {
+            flatListRef.current?.scrollToIndex({
+              index: state.step,
+              animated: false,
+            });
+          }, 50);
+        }
+        return;
+      }
+
+      if (state.tosAccepted) {
+        setTosAccepted(true);
+      }
       if (state.aiAccepted) setAiAccepted(true);
       if (state.tradition) setTradition([state.tradition]);
       if (state.goals.length > 0) setGoals(state.goals);
@@ -182,7 +188,7 @@ export default function OnboardingScreen() {
         }, 50);
       }
     });
-  }, []);
+  }, [isOnboardingWeb]);
 
   // If the user is already signed in (e.g. resumed after email confirmation), reflect that
   useEffect(() => {
@@ -197,7 +203,7 @@ export default function OnboardingScreen() {
       if (step === 2) return tradition.length > 0;
       if (step === 3) return goals.length > 0;
       if (step === 4) return knowledge.length > 0;
-      if (step === 5) return topics.length > 0 && topics.length <= 3;
+      if (step === 5) return topics.length > 0 && topics.length <= MAX_TOPICS;
       if (step === 12) return aiAccepted;
       return true;
     },
@@ -231,7 +237,12 @@ export default function OnboardingScreen() {
         markPersonalizationComplete();
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
-        setSubmitError(msg || "Something went wrong. Please try again.");
+        console.warn("⚠️ Failed to submit onboarding answers:", msg);
+        setSubmitError(
+          msg === TOO_MANY_TOPICS_ERROR
+            ? t("onboarding.flow.tooManyTopics")
+            : t("onboarding.flow.submitFailed")
+        );
         setSubmitting(false);
         return;
       }
@@ -263,19 +274,49 @@ export default function OnboardingScreen() {
     goals,
     knowledge,
     topics,
+    t,
   ]);
 
+  const handleBack = useCallback(() => {
+    if (currentStep <= 0 || submitting) return;
+
+    if (isOnboardingWeb && currentStep === 1) {
+      setTosAccepted(false);
+      saveOnboardingState({ tosAccepted: false });
+    }
+
+    goToStep(currentStep - 1);
+  }, [currentStep, goToStep, isOnboardingWeb, submitting]);
+
   const handleTosToggle = useCallback(() => {
+    if (isOnboardingWeb && currentStep === 0) {
+      if (!tosAccepted) {
+        setTosAccepted(true);
+        saveOnboardingState({ tosAccepted: true });
+      }
+
+      setTimeout(() => {
+        goToStep(1);
+      }, 160);
+      return;
+    }
+
     const next = !tosAccepted;
     setTosAccepted(next);
     saveOnboardingState({ tosAccepted: next });
-  }, [tosAccepted]);
+  }, [currentStep, goToStep, isOnboardingWeb, tosAccepted]);
 
   const handleAiToggle = useCallback(() => {
     const next = !aiAccepted;
     setAiAccepted(next);
     saveOnboardingState({ aiAccepted: next });
-  }, [aiAccepted]);
+
+    if (isOnboardingWeb && currentStep === 12 && next) {
+      setTimeout(() => {
+        goToStep(13);
+      }, 160);
+    }
+  }, [aiAccepted, currentStep, goToStep, isOnboardingWeb]);
 
   const handleAuthenticated = useCallback(() => {
     setAuthenticated(true);
@@ -285,7 +326,13 @@ export default function OnboardingScreen() {
   const handleTraditionChange = useCallback((next: string[]) => {
     setTradition(next);
     saveOnboardingState({ tradition: next[0] ?? null });
-  }, []);
+
+    if (isOnboardingWeb && currentStep === 2 && next.length > 0) {
+      setTimeout(() => {
+        goToStep(3);
+      }, 160);
+    }
+  }, [currentStep, goToStep, isOnboardingWeb]);
 
   const handleGoalsChange = useCallback((next: string[]) => {
     setGoals(next);
@@ -295,7 +342,13 @@ export default function OnboardingScreen() {
   const handleKnowledgeChange = useCallback((next: string[]) => {
     setKnowledge(next);
     saveOnboardingState({ knowledge: next[0] ?? null });
-  }, []);
+
+    if (isOnboardingWeb && currentStep === 4 && next.length > 0) {
+      setTimeout(() => {
+        goToStep(5);
+      }, 160);
+    }
+  }, [currentStep, goToStep, isOnboardingWeb]);
 
   const handleTopicsChange = useCallback((next: string[]) => {
     setTopics(next);
@@ -315,7 +368,14 @@ export default function OnboardingScreen() {
   const viewabilityConfig = { viewAreaCoveragePercentThreshold: 50 };
 
   const continueLabel =
-    currentStep === TOTAL_STEPS - 1 ? "Enter Deen" : "Continue";
+    currentStep === TOTAL_STEPS - 1 ? t("onboarding.flow.enter") : t("common.continue");
+
+  // Translated labels over the fixed English values the backend expects.
+  const optionsFor = (question: OnboardingQuestion) =>
+    ONBOARDING_OPTIONS[question].map(({ value, key }) => ({
+      value,
+      label: t(`onboarding.${question}.options.${key}`),
+    }));
 
   // ---- Shared theme props for steps ----
   const themeProps = {
@@ -337,16 +397,61 @@ export default function OnboardingScreen() {
     const stepStyle = {
       width: SCREEN_WIDTH,
       height: SCREEN_HEIGHT,
-      // Reserve space for the absolute-positioned footer at the bottom
-      paddingBottom: footerHeight,
+      // Native reserves space for the footer; web uses the top progress header.
+      paddingBottom: isOnboardingWeb ? insets.bottom + 32 : footerHeight,
     };
 
     // Themed (non-welcome) steps need dynamic top padding to clear the status bar.
     // Use insets.top (real device safe area) + 16px breathing room.
     const themedStepStyle = {
-      paddingTop: insets.top + 16,
+      paddingTop: isOnboardingWeb
+        ? insets.top + WEB_ONBOARDING_PROGRESS_HEIGHT + 24
+        : insets.top + 16,
       backgroundColor: colors.background,
     };
+
+    const renderThemedStep = (content: React.ReactNode) => (
+      <View style={[stepStyle, themedStepStyle]}>
+        <View
+          style={[
+            styles.stepContent,
+            responsive.isDesktop && { maxWidth: responsive.contentMaxWidth },
+          ]}
+        >
+          {content}
+        </View>
+      </View>
+    );
+
+    const getWebActionProps = (
+      step: number,
+      label: string,
+      options: { busy?: boolean; hideWhenDisabled?: boolean } = {}
+    ) => {
+      const { busy = false, hideWhenDisabled = false } = options;
+      const isActionDisabled = !isContinueEnabled(step) || busy;
+
+      if (!isOnboardingWeb || (hideWhenDisabled && isActionDisabled)) {
+        return {};
+      }
+
+      return {
+        actionLabel: label,
+        onActionPress: handleContinue,
+        actionDisabled: isActionDisabled,
+        actionBusy: busy,
+      };
+    };
+
+    const getWebNextActionProps = (
+      step: number,
+      label: string,
+      options: { busy?: boolean } = {}
+    ) =>
+      getWebActionProps(step, label, {
+        ...options,
+        hideWhenDisabled: true,
+      });
 
     switch (item) {
       case "welcome":
@@ -359,126 +464,119 @@ export default function OnboardingScreen() {
           </View>
         );
       case "auth":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <AuthStep onAuthenticated={handleAuthenticated} {...themeProps} />
-          </View>
         );
       case "tradition":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <PersonalizationStep
-              title="Which tradition do you follow?"
-              helperText="This helps tailor sources and learning paths. You can change this anytime."
-              options={TRADITION_OPTIONS}
+              title={t("onboarding.tradition.title")}
+              helperText={t("onboarding.flow.traditionHelper")}
+              options={optionsFor("tradition")}
               selected={tradition}
               onChange={handleTraditionChange}
               {...themeProps}
             />
-          </View>
         );
       case "goals":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <PersonalizationStep
-              title="What brings you to Deen?"
-              hint="Select all that apply"
-              options={GOALS_OPTIONS}
+              title={t("onboarding.goals.title")}
+              hint={t("onboarding.flow.selectAll")}
+              options={optionsFor("goals")}
               selected={goals}
               onChange={handleGoalsChange}
               multi
+              {...getWebNextActionProps(3, t("onboarding.flow.next"))}
               {...themeProps}
             />
-          </View>
         );
       case "knowledge":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <PersonalizationStep
-              title="How familiar are you with Shi'a Islam?"
-              helperText="You can change this anytime."
-              options={KNOWLEDGE_OPTIONS}
+              title={t("onboarding.knowledge.title")}
+              helperText={t("onboarding.flow.changeAnytime")}
+              options={optionsFor("knowledge")}
               selected={knowledge}
               onChange={handleKnowledgeChange}
               {...themeProps}
             />
-          </View>
         );
       case "topics":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <PersonalizationStep
-              title="What do you want to learn most?"
-              hint="Pick up to 3"
-              options={TOPICS_OPTIONS}
+              title={t("onboarding.topics.title")}
+              hint={t("onboarding.flow.pickUpTo", { max: MAX_TOPICS })}
+              options={optionsFor("topics")}
               selected={topics}
               onChange={handleTopicsChange}
               multi
-              max={3}
+              max={MAX_TOPICS}
               submitError={submitError}
+              {...getWebNextActionProps(5, t("onboarding.flow.next"), { busy: submitting })}
               {...themeProps}
             />
-          </View>
         );
       case "about":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <AboutStep
               accentColor={themeProps.accentColor}
               textColor={themeProps.textColor}
               mutedColor={themeProps.mutedColor}
+              {...getWebActionProps(6, t("common.continue"))}
             />
-          </View>
         );
       case "chatbot":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
-            <FeatureChatbotStep {...themeProps} />
-          </View>
+        return renderThemedStep(
+            <FeatureChatbotStep
+              {...themeProps}
+              {...getWebActionProps(7, t("common.continue"))}
+            />
         );
       case "references":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
-            <FeatureReferencesStep {...themeProps} />
-          </View>
+        return renderThemedStep(
+            <FeatureReferencesStep
+              {...themeProps}
+              {...getWebActionProps(8, t("common.continue"))}
+            />
         );
       case "hikmah":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
-            <FeatureHikmahStep {...themeProps} />
-          </View>
+        return renderThemedStep(
+            <FeatureHikmahStep
+              {...themeProps}
+              {...getWebActionProps(9, t("common.continue"))}
+            />
         );
       case "ask-deen":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
-            <FeatureAskDeenStep {...themeProps} />
-          </View>
+        return renderThemedStep(
+            <FeatureAskDeenStep
+              {...themeProps}
+              {...getWebActionProps(10, t("common.continue"))}
+            />
         );
       case "primers":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
-            <FeaturePrimersStep {...themeProps} />
-          </View>
+        return renderThemedStep(
+            <FeaturePrimersStep
+              {...themeProps}
+              {...getWebActionProps(11, t("common.continue"))}
+            />
         );
       case "ai-usage":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <AiUsageStep
               aiAccepted={aiAccepted}
               onAiToggle={handleAiToggle}
               {...themeProps}
             />
-          </View>
         );
       case "done":
-        return (
-          <View style={[stepStyle, themedStepStyle]}>
+        return renderThemedStep(
             <DoneStep
               accentColor={themeProps.accentColor}
               textColor={themeProps.textColor}
               mutedColor={themeProps.mutedColor}
+              {...getWebActionProps(13, t("onboarding.flow.enter"))}
             />
-          </View>
         );
     }
   };
@@ -512,32 +610,49 @@ export default function OnboardingScreen() {
         style={styles.list}
       />
 
-      {/* Footer overlays the pager via position:absolute — this is why steps need paddingBottom */}
-      <View
-        style={[
-          styles.footer,
-          {
-            paddingBottom: insets.bottom + 16,
-            backgroundColor: isWelcomeStep
-              ? "rgba(10,15,12,0.85)"
-              : colors.background,
-            borderTopColor: isWelcomeStep
-              ? "rgba(255,255,255,0.08)"
-              : colors.border,
-          },
-        ]}
-      >
-        <OnboardingFooter
-          totalSteps={TOTAL_STEPS}
-          currentStep={currentStep}
-          onContinue={handleContinue}
-          disabled={!isContinueEnabled(currentStep)}
-          busy={submitting}
-          label={continueLabel}
+      {isOnboardingWeb && (
+        <OnboardingWebProgressHeader
           accentColor={colors.primary}
-          dimColor={isWelcomeStep ? "rgba(255,255,255,0.25)" : colors.border}
+          backgroundColor={colors.background}
+          borderColor={isWelcomeStep ? "rgba(255,255,255,0.10)" : colors.border}
+          currentStep={currentStep}
+          disabled={submitting}
+          isWelcomeStep={isWelcomeStep}
+          mutedColor={colors.textSecondary}
+          onBack={handleBack}
+          textColor={colors.text}
+          totalSteps={TOTAL_STEPS}
         />
-      </View>
+      )}
+
+      {/* Footer overlays the pager via position:absolute — this is why steps need paddingBottom */}
+      {!isOnboardingWeb && (
+        <View
+          style={[
+            styles.footer,
+            {
+              paddingBottom: insets.bottom + 16,
+              backgroundColor: isWelcomeStep
+                ? "rgba(10,15,12,0.85)"
+                : colors.background,
+              borderTopColor: isWelcomeStep
+                ? "rgba(255,255,255,0.08)"
+                : colors.border,
+            },
+          ]}
+        >
+          <OnboardingFooter
+            totalSteps={TOTAL_STEPS}
+            currentStep={currentStep}
+            onContinue={handleContinue}
+            disabled={!isContinueEnabled(currentStep)}
+            busy={submitting}
+            label={continueLabel}
+            accentColor={colors.primary}
+            dimColor={isWelcomeStep ? "rgba(255,255,255,0.25)" : colors.border}
+          />
+        </View>
+      )}
 
       {!introDone && <OnboardingIntro onComplete={() => setIntroDone(true)} />}
     </View>
@@ -558,5 +673,10 @@ const styles = StyleSheet.create({
     right: 0,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 16,
+  },
+  stepContent: {
+    flex: 1,
+    width: "100%",
+    alignSelf: "center",
   },
 });

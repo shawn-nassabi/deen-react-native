@@ -13,7 +13,7 @@ import {
   Dimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Colors } from "@/constants/theme";
+import { useDeenLegacyColors } from "@/hooks/use-deen-legacy-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 
 const SHIMMER_WIDTH = 200;
@@ -21,7 +21,7 @@ const CARD_MAX_WIDTH = Dimensions.get("window").width;
 
 export default function ReferenceSkeleton() {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const colors = useDeenLegacyColors();
 
   const shimmerAnim = useRef(new Animated.Value(0)).current;
 

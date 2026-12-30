@@ -20,6 +20,8 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/themed-text";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useTranslation } from "react-i18next";
 
 // ---- Types ----
@@ -36,6 +38,15 @@ interface AuthStepProps {
 
 type Mode = "signup" | "signin";
 
+const webInputFocusReset = Platform.select({
+  web: {
+    outlineStyle: "none",
+    outlineWidth: 0,
+    boxShadow: "none",
+  },
+  default: {},
+}) as Record<string, unknown>;
+
 // ---- Component ----
 
 export default function AuthStep({
@@ -48,7 +59,10 @@ export default function AuthStep({
   bgColor,
 }: AuthStepProps) {
   const { signIn, signUp } = useAuth();
+  const { isDesktop, formMaxWidth } = useResponsiveLayout();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
+  const inputAlign = isRTL ? "right" : "left";
   const [mode, setMode] = useState<Mode>("signup");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -63,7 +77,7 @@ export default function AuthStep({
 
   const handleSubmit = async () => {
     if (mode === "signup" && !displayName.trim()) {
-      setError("Please enter your display name.");
+      setError(t("auth.displayNameRequired"));
       return;
     }
     if (!email.trim() || !password) return;
@@ -84,11 +98,18 @@ export default function AuthStep({
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
       if (msg.includes("already registered") || msg.includes("already exists")) {
-        setError("This email is already registered. Try signing in instead.");
+        setError(t("onboarding.account.alreadyRegistered"));
       } else if (msg.includes("Invalid login credentials") || msg.includes("invalid_credentials")) {
-        setError("Incorrect email or password. Please try again.");
+        setError(t("auth.errorInvalidCredentials"));
+      } else if (/not confirmed/i.test(msg)) {
+        setError(t("auth.errorEmailNotConfirmed"));
+      } else if (/weak|Password should be/i.test(msg)) {
+        setError(t("auth.errorWeakPassword"));
+      } else if (/invalid.*email|email.*invalid|validate email/i.test(msg)) {
+        setError(t("auth.errorInvalidEmail"));
       } else {
-        setError(msg || "Something went wrong. Please try again.");
+        console.warn("⚠️ Onboarding sign-in failed:", msg);
+        setError(t("auth.errorNetwork"));
       }
     } finally {
       setBusy(false);
@@ -100,12 +121,12 @@ export default function AuthStep({
       <View style={styles.container}>
         <Animated.View entering={FadeInDown.duration(400)} style={styles.confirmationWrap}>
           <Ionicons name="mail-outline" size={56} color={accentColor} />
-          <ThemedText style={[styles.title, { color: textColor }]}>Check your email</ThemedText>
+          <ThemedText style={[styles.title, { color: textColor }]}>{t("auth.checkEmail")}</ThemedText>
           <ThemedText style={[styles.confirmBody, { color: mutedColor }]}>
-            We sent a confirmation link to{"\n"}
+            {t("onboarding.account.confirmSent")}{"\n"}
             <ThemedText style={[styles.confirmEmail, { color: textColor }]}>{email}</ThemedText>
             {"\n\n"}
-            Confirm your email, then sign in to continue.
+            {t("onboarding.account.confirmNext")}
           </ThemedText>
           <TouchableOpacity
             style={[styles.button, { backgroundColor: accentColor, paddingHorizontal: 32 }]}
@@ -116,7 +137,7 @@ export default function AuthStep({
             }}
             activeOpacity={0.8}
           >
-            <ThemedText style={styles.buttonText}>Back to sign in</ThemedText>
+            <ThemedText style={styles.buttonText}>{t("auth.backToSignIn")}</ThemedText>
           </TouchableOpacity>
         </Animated.View>
       </View>
@@ -129,18 +150,21 @@ export default function AuthStep({
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[
+          styles.scroll,
+          isDesktop && { maxWidth: formMaxWidth, alignSelf: "center", width: "100%" },
+        ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <Animated.View entering={FadeInDown.delay(60).duration(400)}>
           <ThemedText style={[styles.title, { color: textColor }]}>
-            {mode === "signup" ? "Create your account" : "Welcome back"}
+            {mode === "signup" ? t("onboarding.account.createTitle") : t("onboarding.account.signInTitle")}
           </ThemedText>
           <ThemedText style={[styles.subtitle, { color: mutedColor }]}>
             {mode === "signup"
-              ? "Sign up to save your progress and chat history."
-              : "Sign in to your Deen account."}
+              ? t("onboarding.account.createSubtitle")
+              : t("onboarding.account.signInSubtitle")}
           </ThemedText>
         </Animated.View>
 
@@ -150,7 +174,7 @@ export default function AuthStep({
             <View style={[styles.inputWrap, { backgroundColor: panelColor, borderColor }]}>
               <Ionicons name="person-outline" size={18} color={mutedColor} style={styles.inputIcon} />
               <TextInput
-                style={[styles.input, { color: textColor }]}
+                style={[styles.input, webInputFocusReset, { color: textColor, textAlign: inputAlign }]}
                 placeholder={t("auth.displayName")}
                 placeholderTextColor={mutedColor}
                 autoCapitalize="words"
@@ -169,7 +193,7 @@ export default function AuthStep({
             <Ionicons name="mail-outline" size={18} color={mutedColor} style={styles.inputIcon} />
             <TextInput
               ref={emailRef}
-              style={[styles.input, { color: textColor }]}
+              style={[styles.input, webInputFocusReset, { color: textColor, textAlign: inputAlign }]}
               placeholder={t("auth.email")}
               placeholderTextColor={mutedColor}
               autoCapitalize="none"
@@ -187,7 +211,7 @@ export default function AuthStep({
             <Ionicons name="lock-closed-outline" size={18} color={mutedColor} style={styles.inputIcon} />
             <TextInput
               ref={passwordRef}
-              style={[styles.input, { color: textColor }]}
+              style={[styles.input, webInputFocusReset, { color: textColor, textAlign: inputAlign }]}
               placeholder={t("auth.password")}
               placeholderTextColor={mutedColor}
               secureTextEntry={!showPassword}
@@ -230,7 +254,7 @@ export default function AuthStep({
               <ActivityIndicator color="#fff" size="small" />
             ) : (
               <ThemedText style={styles.buttonText}>
-                {mode === "signup" ? "Create account" : "Sign in"}
+                {mode === "signup" ? t("onboarding.account.createButton") : t("auth.signIn")}
               </ThemedText>
             )}
           </TouchableOpacity>
@@ -239,7 +263,7 @@ export default function AuthStep({
         {/* Mode toggle */}
         <Animated.View entering={FadeInDown.delay(220).duration(400)} style={styles.toggleWrap}>
           <ThemedText style={[styles.toggleLabel, { color: mutedColor }]}>
-            {mode === "signup" ? "Already have an account?" : "New to Deen?"}
+            {mode === "signup" ? t("onboarding.account.haveAccount") : t("onboarding.account.newToDeen")}
           </ThemedText>
           <TouchableOpacity
             onPress={() => {
@@ -249,7 +273,7 @@ export default function AuthStep({
             }}
           >
             <ThemedText style={[styles.toggleLink, { color: accentColor }]}>
-              {mode === "signup" ? "Sign in instead" : "Create an account"}
+              {mode === "signup" ? t("onboarding.account.signInInstead") : t("onboarding.account.createLink")}
             </ThemedText>
           </TouchableOpacity>
         </Animated.View>

@@ -6,12 +6,15 @@
 import { ThemedText } from "@/components/themed-text";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import OnboardingStepAction from "./OnboardingStepAction";
+import { OnboardingActionProps } from "./onboardingActionProps";
 
 // ---- Types ----
 
-interface AboutStepProps {
+interface AboutStepProps extends OnboardingActionProps {
   accentColor: string;
   textColor: string;
   mutedColor: string;
@@ -20,18 +23,15 @@ interface AboutStepProps {
 const PILLARS = [
   {
     icon: "chatbubble-ellipses-outline" as const,
-    title: "Ask anything",
-    body: "An AI tutor trained on Shia Islamic scholarship — hadith, Quranic tafsir, and Ayatollah Sistani's rulings.",
+    key: "ask",
   },
   {
     icon: "book-outline" as const,
-    title: "Structured learning",
-    body: "Hikmah lesson trees guide you from foundational beliefs through advanced jurisprudence, step by step.",
+    key: "learn",
   },
   {
     icon: "sparkles-outline" as const,
-    title: "Personalized for you",
-    body: "Deen learns about your knowledge level, adapting content to fill your gaps and match your interests.",
+    key: "personal",
   },
 ];
 
@@ -41,26 +41,31 @@ export default function AboutStep({
   accentColor,
   textColor,
   mutedColor,
+  actionLabel,
+  onActionPress,
+  actionDisabled = false,
+  actionBusy = false,
 }: AboutStepProps) {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
       <Animated.View entering={FadeInDown.delay(60).duration(400)}>
         <ThemedText style={[styles.eyebrow, { color: accentColor }]}>
-          Our mission
+          {t("onboarding.about.eyebrow")}
         </ThemedText>
         <ThemedText style={[styles.title, { color: textColor }]}>
-          Knowledge, grounded in tradition.
+          {t("onboarding.about.title")}
         </ThemedText>
         <ThemedText style={[styles.body, { color: mutedColor }]}>
-          Deen is an AI-powered Islamic education platform for Twelver Shia
-          Muslims. Every answer is grounded in verified sources.
+          {t("onboarding.about.body")}
         </ThemedText>
       </Animated.View>
 
       <View style={styles.pillars}>
         {PILLARS.map((p, i) => (
           <Animated.View
-            key={p.title}
+            key={p.key}
             entering={FadeInDown.delay(160 + i * 80).duration(400)}
             style={styles.pillarRow}
           >
@@ -74,15 +79,28 @@ export default function AboutStep({
             </View>
             <View style={styles.pillarText}>
               <ThemedText style={[styles.pillarTitle, { color: textColor }]}>
-                {p.title}
+                {t(`onboarding.about.${p.key}Title`)}
               </ThemedText>
               <ThemedText style={[styles.pillarBody, { color: mutedColor }]}>
-                {p.body}
+                {t(`onboarding.about.${p.key}Body`)}
               </ThemedText>
             </View>
           </Animated.View>
         ))}
       </View>
+
+      {actionLabel && onActionPress ? (
+        <Animated.View entering={FadeInDown.delay(440).duration(400)}>
+          <OnboardingStepAction
+            accentColor={accentColor}
+            busy={actionBusy}
+            disabled={actionDisabled}
+            label={actionLabel}
+            onPress={onActionPress}
+            style={styles.actionWrap}
+          />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -141,5 +159,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Montserrat_400Regular",
     lineHeight: 21,
+  },
+  actionWrap: {
+    alignSelf: "center",
+    maxWidth: 260,
   },
 });

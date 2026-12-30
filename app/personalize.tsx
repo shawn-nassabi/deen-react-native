@@ -15,12 +15,18 @@ import {
   FlatList,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  MAX_TOPICS,
+  ONBOARDING_OPTIONS,
+  type OnboardingQuestion,
+} from "@/constants/onboardingOptions";
 import { useAuth } from "@/hooks/useAuth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Colors } from "@/constants/theme";
-import { submitOnboarding } from "@/utils/onboardingApi";
+import { submitOnboarding, TOO_MANY_TOPICS_ERROR } from "@/utils/onboardingApi";
 
 import OnboardingFooter from "@/components/onboarding/OnboardingFooter";
 import PersonalizationStep from "@/components/onboarding/PersonalizationStep";
@@ -30,44 +36,6 @@ import PersonalizationStep from "@/components/onboarding/PersonalizationStep";
 const TOTAL_STEPS = 4;
 const FOOTER_INNER_HEIGHT = 108;
 
-// ---- Option lists (mirrors app/onboarding.tsx) ----
-
-const TRADITION_OPTIONS = [
-  "Twelver Shia (Ja'fari)",
-  "Sunni (General)",
-  "Other Muslim",
-  "Non-Muslim",
-  "I'm not sure",
-  "Prefer not to say",
-];
-
-const GOALS_OPTIONS = [
-  "I want a structured learning path and don't know where to start",
-  "I want reliable answers with sources",
-  "I'm interested in something specific right now",
-  "Just general curiosity",
-];
-
-const KNOWLEDGE_OPTIONS = [
-  "Just starting",
-  "Beginner",
-  "Advanced",
-  "I'm not sure",
-  "Prefer not to say",
-];
-
-const TOPICS_OPTIONS = [
-  "Beliefs (Aqa'id)",
-  "History (Seerah, Imams, events)",
-  "Qur'an & Tafsir",
-  "Hadith & Narrations",
-  "Akhlaq / Spiritual growth",
-  "Duas & Ziyarat",
-  "Contemporary questions",
-  "Hawza-style study / deeper dives",
-  "I'm not sure yet",
-];
-
 type StepKey = "tradition" | "goals" | "knowledge" | "topics";
 
 const STEP_KEYS: StepKey[] = ["tradition", "goals", "knowledge", "topics"];
@@ -76,6 +44,7 @@ const STEP_KEYS: StepKey[] = ["tradition", "goals", "knowledge", "topics"];
 
 export default function PersonalizeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
   const colorScheme = useColorScheme();
@@ -99,7 +68,7 @@ export default function PersonalizeScreen() {
       if (step === 0) return tradition.length > 0;
       if (step === 1) return goals.length > 0;
       if (step === 2) return knowledge.length > 0;
-      if (step === 3) return topics.length > 0 && topics.length <= 3;
+      if (step === 3) return topics.length > 0 && topics.length <= MAX_TOPICS;
       return true;
     },
     [tradition, goals, knowledge, topics]
@@ -128,7 +97,12 @@ export default function PersonalizeScreen() {
         router.replace("/(tabs)");
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
-        setSubmitError(msg || "Something went wrong. Please try again.");
+        console.warn("⚠️ Failed to submit onboarding answers:", msg);
+        setSubmitError(
+          msg === TOO_MANY_TOPICS_ERROR
+            ? t("onboarding.flow.tooManyTopics")
+            : t("onboarding.flow.submitFailed")
+        );
         setSubmitting(false);
       }
       return;
@@ -145,7 +119,15 @@ export default function PersonalizeScreen() {
     topics,
     markPersonalizationComplete,
     router,
+    t,
   ]);
+
+  // Translated labels over the fixed English values the backend expects.
+  const optionsFor = (question: OnboardingQuestion) =>
+    ONBOARDING_OPTIONS[question].map(({ value, key }) => ({
+      value,
+      label: t(`onboarding.${question}.options.${key}`),
+    }));
 
   const themeProps = {
     accentColor: colors.primary,
@@ -170,9 +152,9 @@ export default function PersonalizeScreen() {
         return (
           <View style={stepStyle}>
             <PersonalizationStep
-              title="Which tradition do you follow?"
-              helperText="This helps tailor sources and learning paths. You can change this anytime."
-              options={TRADITION_OPTIONS}
+              title={t("onboarding.tradition.title")}
+              helperText={t("onboarding.flow.traditionHelper")}
+              options={optionsFor("tradition")}
               selected={tradition}
               onChange={setTradition}
               {...themeProps}
@@ -183,9 +165,9 @@ export default function PersonalizeScreen() {
         return (
           <View style={stepStyle}>
             <PersonalizationStep
-              title="What brings you to Deen?"
-              hint="Select all that apply"
-              options={GOALS_OPTIONS}
+              title={t("onboarding.goals.title")}
+              hint={t("onboarding.flow.selectAll")}
+              options={optionsFor("goals")}
               selected={goals}
               onChange={setGoals}
               multi
@@ -197,9 +179,9 @@ export default function PersonalizeScreen() {
         return (
           <View style={stepStyle}>
             <PersonalizationStep
-              title="How familiar are you with Shi'a Islam?"
-              helperText="You can change this anytime."
-              options={KNOWLEDGE_OPTIONS}
+              title={t("onboarding.knowledge.title")}
+              helperText={t("onboarding.flow.changeAnytime")}
+              options={optionsFor("knowledge")}
               selected={knowledge}
               onChange={setKnowledge}
               {...themeProps}
@@ -210,16 +192,16 @@ export default function PersonalizeScreen() {
         return (
           <View style={stepStyle}>
             <PersonalizationStep
-              title="What do you want to learn most?"
-              hint="Pick up to 3"
-              options={TOPICS_OPTIONS}
+              title={t("onboarding.topics.title")}
+              hint={t("onboarding.flow.pickUpTo", { max: MAX_TOPICS })}
+              options={optionsFor("topics")}
               selected={topics}
               onChange={(next) => {
                 setTopics(next);
                 setSubmitError(null);
               }}
               multi
-              max={3}
+              max={MAX_TOPICS}
               submitError={submitError}
               {...themeProps}
             />
@@ -266,7 +248,7 @@ export default function PersonalizeScreen() {
           onContinue={handleContinue}
           disabled={!isContinueEnabled(currentStep)}
           busy={submitting}
-          label={currentStep === TOTAL_STEPS - 1 ? "Let's go" : "Continue"}
+          label={currentStep === TOTAL_STEPS - 1 ? t("onboarding.flow.letsGo") : t("common.continue")}
           accentColor={colors.primary}
           dimColor={colors.border}
         />

@@ -13,9 +13,36 @@
  */
 
 let pendingPrompt: string | null = null;
+let pendingAutoSend = false;
 
-export function setPendingChatPrompt(prompt: string): void {
+/**
+ * `autoSend: true` sends the prompt as soon as Chat opens (Home questions);
+ * otherwise it is only placed in the input (References "Ask about this").
+ */
+const promptListeners = new Set<() => void>();
+
+export function setPendingChatPrompt(prompt: string, opts?: { autoSend?: boolean }): void {
   pendingPrompt = prompt;
+  pendingAutoSend = !!opts?.autoSend;
+  // Lets an already-focused Chat screen pick the prompt up (e.g. "Ask about
+  // this" in the Saved sheet opened from Chat's own drawer), since its focus
+  // effect won't run again.
+  promptListeners.forEach((listener) => listener());
+}
+
+/** Subscribe while Chat is focused. Returns an unsubscribe function. */
+export function subscribePendingChatPrompt(listener: () => void): () => void {
+  promptListeners.add(listener);
+  return () => {
+    promptListeners.delete(listener);
+  };
+}
+
+/** Whether the prompt last consumed should be sent immediately. */
+export function consumePendingAutoSend(): boolean {
+  const value = pendingAutoSend;
+  pendingAutoSend = false;
+  return value;
 }
 
 /**
@@ -26,5 +53,40 @@ export function setPendingChatPrompt(prompt: string): void {
 export function consumePendingChatPrompt(): string | null {
   const value = pendingPrompt;
   pendingPrompt = null;
+  return value;
+}
+
+// ---- Pending saved-chat session ----
+// Same handoff pattern, used when a past chat is picked outside the Chat tab
+// (e.g. the Home sidebar). The Chat screen consumes it on focus and loads
+// that saved conversation.
+
+let pendingSessionId: string | null = null;
+
+export function setPendingChatSession(sessionId: string): void {
+  pendingSessionId = sessionId;
+}
+
+/** Read-and-clear, like consumePendingChatPrompt. */
+export function consumePendingChatSession(): string | null {
+  const value = pendingSessionId;
+  pendingSessionId = null;
+  return value;
+}
+
+// ---- Pending new chat ----
+// Set by "New chat" outside the Chat tab (Home sidebar); the Chat screen
+// consumes it on focus and starts a fresh conversation.
+
+let pendingNewChat = false;
+
+export function requestNewChat(): void {
+  pendingNewChat = true;
+}
+
+/** Read-and-clear, like consumePendingChatPrompt. */
+export function consumeNewChatRequest(): boolean {
+  const value = pendingNewChat;
+  pendingNewChat = false;
   return value;
 }

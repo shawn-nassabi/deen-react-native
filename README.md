@@ -57,40 +57,21 @@ cd ios && pod install && cd ..
 
 Runtime configuration lives in `utils/config.ts` and is driven by `EXPO_PUBLIC_*` environment variables.
 
-### Quick start (no env file needed)
+### Local development and sign-in
 
-In Expo Go / dev mode the app automatically points to your local machine:
+The app uses Supabase email/password authentication. Set these values in a root `.env` file before starting Expo:
 
-- **Android emulator** → `10.0.2.2:8080`
-- **iOS simulator / web** → `127.0.0.1:8080`
-- **Physical device** → inferred from the Expo dev server's LAN IP
-
-No `.env` file is required for local development against a locally running backend.
-
-### Overriding the API URL
-
-```bash
-EXPO_PUBLIC_API_BASE_URL=http://192.168.1.100:8080 npx expo start
+```dotenv
+EXPO_PUBLIC_API_BASE_URL=https://dev.api.thedeenfoundation.com
+EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
-### Auth (AWS Cognito)
+Use the API URL, Supabase URL, and publishable key for the same Deen development environment. The Supabase project must contain the account you use to sign in. These variables are required; the app reports a startup configuration error when either Supabase value is missing. `.env` is ignored by Git, so keep local environment values there and never commit service-role keys.
 
-`utils/config.ts` ships with default Cognito values that point to the shared dev pool. If you need to use a different pool, set these env vars:
+Expo reads `.env` when the development server starts. Restart Metro after changing these values. You can point the API at a local backend by changing `EXPO_PUBLIC_API_BASE_URL`; for an iOS simulator use `http://127.0.0.1:8080`, for an Android emulator use `http://10.0.2.2:8080`, and for a physical device use your computer's LAN IP.
 
-```
-EXPO_PUBLIC_COGNITO_DOMAIN=
-EXPO_PUBLIC_COGNITO_CLIENT_ID=
-EXPO_PUBLIC_COGNITO_ISSUER=
-EXPO_PUBLIC_AUTH_REDIRECT_URI=
-```
-
-For **Expo Go**, leave `AUTH_REDIRECT_URI` unset — it defaults to the Expo proxy URL (`https://auth.expo.io/@snassabi7/deen-react-native`), which must be registered as a Cognito callback/logout URL.
-
-For **standalone / dev-client / TestFlight / App Store builds**, set `EXPO_PUBLIC_AUTH_REDIRECT_URI=deenreactnative://auth` and ensure both `deenreactnative://auth` and the Expo proxy URL are registered in your Cognito App Client's Allowed Callback and Sign-out URLs.
-
-### `.env.appstore` template
-
-A `.env.appstore` file is included in the repo as a reference template. Use it as a starting point when pushing env vars to EAS (see [Building for production](#building-for-testflight--app-store) below). Do **not** commit real secrets — the file contains only non-sensitive public values.
+Supabase replaced the former Cognito sign-in flow. Cognito redirect URLs and `EXPO_PUBLIC_COGNITO_*` settings are no longer used by this app.
 
 ---
 
@@ -136,7 +117,7 @@ components/           # Reusable UI components, grouped by feature
 hooks/                # Shared React hooks (auth, theme, progress)
 utils/                # App services and shared logic
   api.ts              # HTTP client
-  auth.ts             # Cognito auth helpers
+  auth.ts             # Supabase auth helpers
   config.ts           # Env-driven runtime configuration
 constants/            # Theme tokens and shared constants
 assets/               # Images and fonts
@@ -157,22 +138,20 @@ Run this before every PR.
 
 ## Building for TestFlight / App Store
 
-### 1. Fill in your env file
+### 1. Configure EAS environment variables
 
-Edit `.env.appstore` with the correct production values:
+Set `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the EAS `production` environment. Use the production API and Supabase project values; the publishable key is intended for client apps. Never put a Supabase service-role key in the mobile app.
 
 ```
-EXPO_PUBLIC_API_BASE_URL=https://deen-fastapi.duckdns.org
-EXPO_PUBLIC_AUTH_REDIRECT_URI=deenreactnative://auth
-EXPO_PUBLIC_COGNITO_DOMAIN=https://eu-north-1nko9a23pf.auth.eu-north-1.amazoncognito.com
-EXPO_PUBLIC_COGNITO_CLIENT_ID=1bukdrndjlh653q4ddfnmelunq
-EXPO_PUBLIC_COGNITO_ISSUER=https://cognito-idp.eu-north-1.amazonaws.com/eu-north-1_nKO9a23pF
+EXPO_PUBLIC_API_BASE_URL=https://api.thedeenfoundation.com
+EXPO_PUBLIC_SUPABASE_URL=https://your-production-project.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-production-publishable-key
 ```
 
-### 2. Push env vars to EAS
+### 2. Check configured values
 
 ```bash
-npx eas-cli env:push --environment appstore --path .env.appstore
+npx eas-cli env:list --environment production
 ```
 
 ### 3. Trigger a build
@@ -185,12 +164,6 @@ npx eas-cli build --platform ios --profile production
 npx eas-cli build --platform android --profile production
 ```
 
-### 4. Local dev with production env vars (optional)
-
-```bash
-export $(cat .env.appstore | xargs) && npx expo start
-```
-
 ---
 
 ## Useful links
@@ -198,4 +171,4 @@ export $(cat .env.appstore | xargs) && npx expo start
 - [Expo documentation](https://docs.expo.dev/)
 - [Expo Router](https://docs.expo.dev/router/introduction/)
 - [EAS Build](https://docs.expo.dev/build/introduction/)
-- [AWS Cognito](https://docs.aws.amazon.com/cognito/)
+- [Supabase Auth](https://supabase.com/docs/guides/auth)

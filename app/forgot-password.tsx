@@ -22,14 +22,18 @@ import { ThemedText } from "@/components/themed-text";
 import { supabase } from "@/utils/supabase";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Screen ----
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
 
   const [email, setEmail] = React.useState("");
   const [emailFocused, setEmailFocused] = React.useState(false);
@@ -77,7 +81,15 @@ export default function ForgotPasswordScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.inner}>
+        <View
+          style={[
+            styles.inner,
+            isDesktop && {
+              maxWidth: formMaxWidth,
+              paddingHorizontal: pagePadding,
+            },
+          ]}
+        >
           {/* Logo above card */}
           <Image
             source={require("@/assets/images/deen-logo-with-text.png")}
@@ -125,6 +137,7 @@ export default function ForgotPasswordScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: emailFocused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.email")}
@@ -197,6 +210,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   inner: {
+    width: "100%",
+    alignSelf: "center",
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 32,

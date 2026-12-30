@@ -3,9 +3,16 @@
  * Covers only the API this app uses: `new showdown.Converter(options).makeHtml(md)`.
  */
 declare module "showdown" {
-  type ConverterOptions = Record<string, unknown>;
+  export interface ConverterOptions {
+    tables?: boolean;
+    simpleLineBreaks?: boolean;
+    strikethrough?: boolean;
+    tasklists?: boolean;
+    openLinksInNewWindow?: boolean;
+    [option: string]: unknown;
+  }
 
-  class Converter {
+  export class Converter {
     constructor(options?: ConverterOptions);
     makeHtml(text: string): string;
     setOption(key: string, value: unknown): void;

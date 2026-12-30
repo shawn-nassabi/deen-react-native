@@ -9,14 +9,24 @@ import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ThemedText } from "@/components/themed-text";
+import OnboardingStepAction from "./OnboardingStepAction";
+import { OnboardingActionProps } from "./onboardingActionProps";
 
-interface DoneStepProps {
+interface DoneStepProps extends OnboardingActionProps {
   accentColor: string;
   textColor: string;
   mutedColor: string;
 }
 
-export default function DoneStep({ accentColor, textColor, mutedColor }: DoneStepProps) {
+export default function DoneStep({
+  accentColor,
+  textColor,
+  mutedColor,
+  actionLabel,
+  onActionPress,
+  actionDisabled = false,
+  actionBusy = false,
+}: DoneStepProps) {
   const { t } = useTranslation();
 
   const hints = [
@@ -58,6 +68,18 @@ export default function DoneStep({ accentColor, textColor, mutedColor }: DoneSte
           </View>
         ))}
       </Animated.View>
+
+      {actionLabel && onActionPress ? (
+        <Animated.View entering={FadeInDown.delay(560).duration(500)}>
+          <OnboardingStepAction
+            accentColor={accentColor}
+            busy={actionBusy}
+            disabled={actionDisabled}
+            label={actionLabel}
+            onPress={onActionPress}
+          />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }

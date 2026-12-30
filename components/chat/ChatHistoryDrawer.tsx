@@ -12,17 +12,23 @@ import {
   Animated,
   ActivityIndicator,
   Dimensions,
+  I18nManager,
+  Modal,
   Platform,
 } from "react-native";
+import { useRouter } from "expo-router";
 import PlatformBlurView from "@/components/ui/PlatformBlurView";
 import { Ionicons } from "@expo/vector-icons";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
-import { Colors } from "@/constants/theme";
+import SavedBooksButton from "@/components/ui/SavedBooksButton";
+import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { dateLocale } from "@/utils/dateLocale";
+import type { LanguageCode } from "@/utils/languageConfig";
 import {
   fetchSavedChats,
   type SavedChatListItem,
@@ -32,7 +38,7 @@ const DRAWER_MAX_WIDTH = 320;
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const DRAWER_WIDTH = Math.min(SCREEN_WIDTH * 0.82, DRAWER_MAX_WIDTH);
 
-function formatRelativeTime(dateStr: string, t: TFunction): string {
+function formatRelativeTime(dateStr: string, t: TFunction, languageCode: LanguageCode): string {
   try {
     const date = new Date(dateStr);
     const now = new Date();
@@ -47,7 +53,7 @@ function formatRelativeTime(dateStr: string, t: TFunction): string {
     if (diffDays === 1) return t("chat.yesterday");
     if (diffDays < 7) return t("chat.daysAgo", { count: diffDays });
 
-    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return date.toLocaleDateString(dateLocale(languageCode), { month: "short", day: "numeric" });
   } catch {
     return "";
   }
@@ -61,6 +67,11 @@ type Props = {
   activeSessionId: string | null;
   isAuthenticated: boolean;
   isLoadingChat: boolean;
+  presentation?: "overlay" | "inline";
+  showNewChatButton?: boolean;
+  subtitle?: string;
+  title?: string;
+  topOffset?: number;
 };
 
 export default function ChatHistoryDrawer({
@@ -71,12 +82,32 @@ export default function ChatHistoryDrawer({
   activeSessionId,
   isAuthenticated,
   isLoadingChat,
+  presentation = "overlay",
+  showNewChatButton = true,
+  subtitle,
+  title,
+  topOffset = 0,
 }: Props) {
   const { t } = useTranslation();
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const deen = useDeenTheme();
+  // Deen palette mapped onto the names this drawer already uses.
+  const colors = {
+    primary: deen.accent,
+    border: deen.border,
+    text: deen.text,
+    muted: deen.textMuted,
+    textSecondary: deen.textSecondary,
+    panel: deen.bg,
+    panel2: deen.surfaceRaised,
+  };
   const insets = useSafeAreaInsets();
-  const { isRTL } = useLanguagePreference();
+  const router = useRouter();
+  const { isRTL, languageCode } = useLanguagePreference();
+
+  // The drawer opens on the right in RTL languages. "start" is already the right
+  // once the native layout is RTL, but not on web or before the restart.
+  const opensAtStart = isRTL === Boolean(I18nManager.isRTL);
 
   const translateX = useRef(new Animated.Value(isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
@@ -158,6 +189,11 @@ export default function ChatHistoryDrawer({
     onClose();
   }, [onNewChat, onClose]);
 
+  const handleSupport = useCallback(() => {
+    onClose();
+    router.push("/vision");
+  }, [onClose, router]);
+
   const renderItem = useCallback(
     ({ item }: { item: SavedChatListItem }) => {
       const isActive = item.session_id === activeSessionId;
@@ -169,8 +205,8 @@ export default function ChatHistoryDrawer({
           style={[
             styles.chatItem,
             {
-              backgroundColor: isActive ? colors.primary + "22" : "transparent",
-              borderColor: isActive ? colors.primary + "55" : colors.border,
+              backgroundColor: isActive ? colors.primary + "14" : "transparent",
+              borderColor: isActive ? colors.primary + "40" : "transparent",
             },
           ]}
         >
@@ -186,18 +222,8 @@ export default function ChatHistoryDrawer({
             </ThemedText>
             <View style={styles.chatItemMeta}>
               <ThemedText style={[styles.chatItemTime, { color: colors.muted }]}>
-                {formatRelativeTime(item.last_message_at, t)}
+                {formatRelativeTime(item.last_message_at, t, languageCode)}
               </ThemedText>
-              <View
-                style={[
-                  styles.messageBadge,
-                  { backgroundColor: colors.panel2 },
-                ]}
-              >
-                <ThemedText style={[styles.messageBadgeText, { color: colors.muted }]}>
-                  {item.message_count}
-                </ThemedText>
-              </View>
             </View>
           </View>
           {isActive && (
@@ -208,7 +234,7 @@ export default function ChatHistoryDrawer({
         </TouchableOpacity>
       );
     },
-    [activeSessionId, colors, handleSelectChat, isLoadingChat, t]
+    [activeSessionId, colors, handleSelectChat, isLoadingChat, languageCode, t]
   );
 
   const renderListContent = () => {
@@ -278,33 +304,38 @@ export default function ChatHistoryDrawer({
 
   if (!isVisible) return null;
 
+  const isInline = presentation === "inline";
   const drawerBackground = colorScheme === "dark" ? colors.panel : colors.panel;
   const blurIntensity = Platform.OS === "android" ? 120 : 70;
 
-  return (
+  const content = (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {/* Backdrop overlay */}
-      <Animated.View
-        style={[styles.overlay, { opacity: overlayOpacity }]}
-        pointerEvents={visible ? "auto" : "none"}
-      >
-        <TouchableOpacity
-          style={StyleSheet.absoluteFill}
-          activeOpacity={1}
-          onPress={onClose}
-        />
-      </Animated.View>
+      {!isInline ? (
+        <Animated.View
+          style={[styles.overlay, { opacity: overlayOpacity }]}
+          pointerEvents={visible ? "auto" : "none"}
+        >
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={onClose}
+          />
+        </Animated.View>
+      ) : null}
 
       {/* Drawer panel */}
       <Animated.View
         style={[
           styles.drawer,
-          isRTL ? styles.drawerRTL : styles.drawerLTR,
+          isInline && styles.inlineDrawer,
+          opensAtStart ? styles.drawerStart : styles.drawerEnd,
           {
             width: DRAWER_WIDTH,
             transform: [{ translateX }],
-            paddingTop: insets.top + 12,
+            paddingTop: isInline ? 12 : insets.top + 12,
             paddingBottom: insets.bottom + 16,
+            top: isInline ? topOffset : 0,
           },
         ]}
         pointerEvents={visible ? "auto" : "none"}
@@ -314,7 +345,7 @@ export default function ChatHistoryDrawer({
           tint={colorScheme === "dark" ? "dark" : "light"}
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: drawerBackground + "e8" },
+            { backgroundColor: drawerBackground + "F2" },
           ]}
         />
 
@@ -322,41 +353,92 @@ export default function ChatHistoryDrawer({
         <View style={styles.drawerInner}>
           {/* Header */}
           <View style={[styles.drawerHeader, { borderBottomColor: colors.border }]}>
-            <ThemedText type="subtitle" style={styles.drawerTitle}>
-              {t("chat.history")}
-            </ThemedText>
-            <TouchableOpacity
-              hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
-              onPress={onClose}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="close" size={22} color={colors.muted} />
-            </TouchableOpacity>
+            <View style={styles.drawerTitleBlock}>
+              <ThemedText type="subtitle" style={styles.drawerTitle}>
+                {title ?? t("chat.history")}
+              </ThemedText>
+              {subtitle ? (
+                <ThemedText
+                  style={[styles.drawerSubtitle, { color: colors.textSecondary }]}
+                >
+                  {subtitle}
+                </ThemedText>
+              ) : null}
+            </View>
+            <View style={styles.headerActions}>
+              {!isInline ? <SavedBooksButton onAskAbout={onClose} /> : null}
+              <TouchableOpacity
+                hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }}
+                onPress={onClose}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.close")}
+              >
+                <Ionicons name="close" size={22} color={colors.muted} />
+              </TouchableOpacity>
+            </View>
           </View>
 
-          {/* New Chat button */}
-          <TouchableOpacity
-            style={[
-              styles.newChatRow,
-              {
-                backgroundColor: colors.panel2,
-                borderColor: colors.border,
-              },
-            ]}
-            onPress={handleNewChat}
-            activeOpacity={0.75}
-          >
-            <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-            <ThemedText style={[styles.newChatRowText, { color: colors.primary }]}>
-              {t("chat.newChatFull")}
-            </ThemedText>
-          </TouchableOpacity>
+          {/* Support Deen, matching the Home sidebar */}
+          {!isInline ? (
+            <TouchableOpacity
+              style={[styles.supportButton, { backgroundColor: deen.accent, shadowColor: deen.accent }]}
+              onPress={handleSupport}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={t("sidebar.supportDeen")}
+              accessibilityHint={t("sidebar.supportDeenHint")}
+            >
+              <Ionicons name="heart" size={18} color={deen.accentText} />
+              <ThemedText style={[styles.supportText, { color: deen.accentText }]}>
+                {t("sidebar.supportDeen")}
+              </ThemedText>
+            </TouchableOpacity>
+          ) : null}
 
           {/* Saved chats list or states */}
           <View style={styles.listWrapper}>{renderListContent()}</View>
+
+          {/* New chat: pinned to the bottom, within thumb reach */}
+          {showNewChatButton ? (
+            <TouchableOpacity
+              style={[
+                styles.newChatRow,
+                {
+                  backgroundColor: deen.scheme === "dark" ? "rgba(67,245,188,0.16)" : "#D5EFE3",
+                  shadowColor: deen.accent,
+                },
+              ]}
+              onPress={handleNewChat}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={t("chat.newChatFull")}
+            >
+              <Ionicons name="create-outline" size={17} color={deen.scheme === "dark" ? deen.accent : "#145C42"} />
+              <ThemedText style={[styles.newChatRowText, { color: deen.scheme === "dark" ? deen.accent : "#145C42" }]}>
+                {t("chat.newChatFull")}
+              </ThemedText>
+            </TouchableOpacity>
+          ) : null}
         </View>
       </Animated.View>
     </View>
+  );
+
+  // Inline (web) stays in the layout. The overlay drawer goes in a Modal so it
+  // draws above the floating tab bar, the way HomeSidebar does.
+  if (isInline) return content;
+
+  return (
+    <Modal
+      visible
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      onRequestClose={onClose}
+    >
+      {content}
+    </Modal>
   );
 }
 
@@ -371,15 +453,18 @@ const styles = StyleSheet.create({
     bottom: 0,
     overflow: "hidden",
   },
-  drawerLTR: {
-    left: 0,
-    borderRightWidth: 1,
-    borderRightColor: "rgba(0,0,0,0.08)",
+  drawerStart: {
+    start: 0,
+    borderEndWidth: 1,
+    borderEndColor: "rgba(0,0,0,0.08)",
   },
-  drawerRTL: {
-    right: 0,
-    borderLeftWidth: 1,
-    borderLeftColor: "rgba(0,0,0,0.08)",
+  inlineDrawer: {
+    zIndex: 12,
+  },
+  drawerEnd: {
+    end: 0,
+    borderStartWidth: 1,
+    borderStartColor: "rgba(0,0,0,0.08)",
   },
   drawerInner: {
     flex: 1,
@@ -392,23 +477,60 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 1,
   },
+  drawerTitleBlock: {
+    flex: 1,
+    gap: 4,
+    paddingRight: 12,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  supportButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 46,
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 23,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  supportText: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
   drawerTitle: {
     fontSize: 17,
+  },
+  drawerSubtitle: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   newChatRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    marginHorizontal: 14,
-    marginTop: 12,
-    marginBottom: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
+    justifyContent: "center",
+    gap: 6,
+    // Compact pill in the bottom-right corner.
+    alignSelf: "flex-end",
+    height: 44,
+    paddingHorizontal: 16,
+    marginRight: 16,
+    marginTop: 10,
+    borderRadius: 22,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 3,
   },
   newChatRowText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "600",
   },
   listWrapper: {

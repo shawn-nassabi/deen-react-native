@@ -27,6 +27,9 @@ export interface OnboardingResponse extends OnboardingPayload {
   updated_at: string;
 }
 
+/** Error message thrown when the server rejects the number of topics (422). */
+export const TOO_MANY_TOPICS_ERROR = "Please pick at most 3 topics.";
+
 // ---- Helpers ----
 
 async function authHeader(): Promise<Record<string, string>> {
@@ -55,7 +58,7 @@ export async function submitOnboarding(
 
   if (!response.ok) {
     if (response.status === 422) {
-      throw new Error("Please pick at most 3 topics.");
+      throw new Error(TOO_MANY_TOPICS_ERROR);
     }
     const text = await response.text().catch(() => "");
     throw new Error(
