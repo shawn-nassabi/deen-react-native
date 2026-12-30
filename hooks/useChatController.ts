@@ -63,7 +63,10 @@ export function useChatController() {
   });
   const [showSuggestions, setShowSuggestions] = useState(true);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const skipNextMessageLoadRef = useRef(false);
+  // Session just created here, so it has nothing saved to load. This is an ID, not
+  // a flag: on a cold start two sessions are created back to back, and the first
+  // must not use up the skip meant for the second.
+  const skipLoadForSessionRef = useRef<string | null>(null);
   const initPromiseRef = useRef<Promise<void> | null>(null);
   // Prompt to send automatically once it is in the input (from Home).
   const autoSendRef = useRef<string | null>(null);
@@ -94,8 +97,8 @@ export function useChatController() {
       await purgeExpiredSessions();
 
       if (isColdStart) {
-        skipNextMessageLoadRef.current = true;
         const freshId = await startNewConversation();
+        skipLoadForSessionRef.current = freshId;
         setSessionId(freshId);
         setMessages([]);
         setShowSuggestions(true);
@@ -119,9 +122,9 @@ export function useChatController() {
         // saved chat does.
         await initPromiseRef.current?.catch(() => undefined);
         if (cancelled) return;
-        skipNextMessageLoadRef.current = true;
         const freshId = await startNewConversation();
         if (cancelled) return;
+        skipLoadForSessionRef.current = freshId;
 
         setMessages([]);
         setSessionId(freshId);
@@ -152,8 +155,8 @@ export function useChatController() {
   useEffect(() => {
     if (!sessionId) return;
 
-    if (skipNextMessageLoadRef.current) {
-      skipNextMessageLoadRef.current = false;
+    if (skipLoadForSessionRef.current === sessionId) {
+      skipLoadForSessionRef.current = null;
       return;
     }
 
