@@ -75,7 +75,7 @@ export default function LessonPrimerCard({
         {
           backgroundColor: colors.panel,
           borderColor: colors.border,
-          borderLeftColor: colors.primary,
+          borderStartColor: colors.primary,
         },
       ]}
     >
@@ -149,7 +149,7 @@ export default function LessonPrimerCard({
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderLeftWidth: 3,
+    borderStartWidth: 3,
     borderRadius: 12,
     padding: 14,
   },

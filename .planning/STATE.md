@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-14)
 Phase: —
 Plan: —
 Status: v1.0 milestone complete — archived 2026-04-14
-Last activity: 2026-12-30 - Arabic plurals and right-to-left arrows fixed
+Last activity: 2026-12-30 - Side menus, chat suggestions and primer card fixed for right-to-left languages
 
 Progress: [██████████] 100%
 
@@ -126,6 +126,7 @@ None yet.
 | 261230-fast-4 | fast: removed the Luqman and Ayyub questions from the daily quiz bank (30 → 28) | 2026-12-30 | (this commit) | — |
 | 261230-fast-5 | fast: daily quiz and streak load from the backend (hooks/useDailyQuiz), no offline answers, 12 PM reminder only on unanswered days, hardcoded question bank deleted; RTL fix for the quiz explanation bar | 2026-12-30 | (this commit) | — |
 | 261230-fast-6 | fast: Arabic plurals pick the right form (utils/pluralRules fills in the Intl.PluralRules that Hermes lacks) and count labels have all six forms; back/next/open arrows follow the reading direction (components/ui/DirectionalIcon) | 2026-12-30 | (this commit) | — |
+| 261230-fast-7 | fast: in right-to-left languages the Home side menu and chat history slide in from the right, chat suggestions align right, and the lesson primer card's accent bar is on the right | 2026-12-30 | (this commit) | — |
 
 ### Blockers/Concerns
 

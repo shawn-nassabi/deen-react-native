@@ -15,15 +15,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  findNodeHandle,
+  I18nManager,
   Modal,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View,
-  findNodeHandle,
   useWindowDimensions,
+  View,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, {
@@ -160,8 +161,10 @@ export default function HomeSidebar({
     opacity: progress.value,
   }));
 
+  // In an RTL layout the panel sits on the right, so it hides past that edge.
+  const hiddenX = I18nManager.isRTL ? drawerWidth : -drawerWidth;
   const panelStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: (progress.value - 1) * drawerWidth }],
+    transform: [{ translateX: (1 - progress.value) * hiddenX }],
   }));
 
   // ---- Past chats ----
@@ -408,8 +411,8 @@ function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
       left: 0,
       overflow: "hidden",
       backgroundColor: t.bg,
-      borderRightWidth: StyleSheet.hairlineWidth,
-      borderRightColor: t.border,
+      borderEndWidth: StyleSheet.hairlineWidth,
+      borderEndColor: t.border,
       shadowColor: "#000",
       shadowOffset: { width: 6, height: 0 },
       shadowOpacity: 0.3,

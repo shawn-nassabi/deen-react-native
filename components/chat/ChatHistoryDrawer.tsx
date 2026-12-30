@@ -12,6 +12,7 @@ import {
   Animated,
   ActivityIndicator,
   Dimensions,
+  I18nManager,
   Modal,
   Platform,
 } from "react-native";
@@ -103,6 +104,10 @@ export default function ChatHistoryDrawer({
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { isRTL, languageCode } = useLanguagePreference();
+
+  // The drawer opens on the right in RTL languages. "start" is already the right
+  // once the native layout is RTL, but not on web or before the restart.
+  const opensAtStart = isRTL === Boolean(I18nManager.isRTL);
 
   const translateX = useRef(new Animated.Value(isRTL ? DRAWER_WIDTH : -DRAWER_WIDTH)).current;
   const overlayOpacity = useRef(new Animated.Value(0)).current;
@@ -324,7 +329,7 @@ export default function ChatHistoryDrawer({
         style={[
           styles.drawer,
           isInline && styles.inlineDrawer,
-          isRTL ? styles.drawerRTL : styles.drawerLTR,
+          opensAtStart ? styles.drawerStart : styles.drawerEnd,
           {
             width: DRAWER_WIDTH,
             transform: [{ translateX }],
@@ -448,18 +453,18 @@ const styles = StyleSheet.create({
     bottom: 0,
     overflow: "hidden",
   },
-  drawerLTR: {
-    left: 0,
-    borderRightWidth: 1,
-    borderRightColor: "rgba(0,0,0,0.08)",
+  drawerStart: {
+    start: 0,
+    borderEndWidth: 1,
+    borderEndColor: "rgba(0,0,0,0.08)",
   },
   inlineDrawer: {
     zIndex: 12,
   },
-  drawerRTL: {
-    right: 0,
-    borderLeftWidth: 1,
-    borderLeftColor: "rgba(0,0,0,0.08)",
+  drawerEnd: {
+    end: 0,
+    borderStartWidth: 1,
+    borderStartColor: "rgba(0,0,0,0.08)",
   },
   drawerInner: {
     flex: 1,

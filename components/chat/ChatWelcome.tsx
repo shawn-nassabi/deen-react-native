@@ -12,6 +12,8 @@ import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import PressableScale from "@/components/ui/PressableScale";
 import { DeenRadii as R, DeenType as T } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 
 interface ChatWelcomeProps {
   showSuggestions: boolean;
@@ -30,7 +32,8 @@ export default function ChatWelcome({
 }: ChatWelcomeProps) {
   const { t } = useTranslation();
   const theme = useDeenTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const { isRTL } = useLanguagePreference();
+  const styles = useMemo(() => makeStyles(theme, startTextAlign(isRTL)), [theme, isRTL]);
 
   // A different trio of the translated starter questions on each visit.
   const questions = useMemo(() => {
@@ -92,7 +95,7 @@ export default function ChatWelcome({
   );
 }
 
-function makeStyles(t: ReturnType<typeof useDeenTheme>) {
+function makeStyles(t: ReturnType<typeof useDeenTheme>, textAlign: "left" | "right") {
   return StyleSheet.create({
     root: {
       paddingHorizontal: 24,
@@ -142,7 +145,7 @@ function makeStyles(t: ReturnType<typeof useDeenTheme>) {
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: t.border,
     },
-    rowText: { ...T.body, fontSize: 15, flex: 1, color: t.text },
+    rowText: { ...T.body, fontSize: 15, flex: 1, color: t.text, textAlign },
     rowArrow: { transform: [{ rotate: "45deg" }] },
   });
 }
