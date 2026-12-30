@@ -130,12 +130,12 @@ export default function SettingsScreen() {
     if (deleteLoading) return;
 
     Alert.alert(
-      "Delete Account",
-      "This will permanently delete your account and all associated data. This action cannot be undone.",
+      t("settings.deleteAccountTitle"),
+      t("settings.deleteAccountMessage"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("settings.deleteAccountConfirm"),
           style: "destructive",
           onPress: async () => {
             setDeleteLoading(true);
@@ -144,8 +144,8 @@ export default function SettingsScreen() {
               await signOut();
             } catch (e: any) {
               Alert.alert(
-                "Error",
-                e?.message || "Failed to delete account. Please try again."
+                t("common.error"),
+                e?.message || t("settings.deleteAccountError")
               );
             } finally {
               setDeleteLoading(false);
@@ -601,7 +601,7 @@ export default function SettingsScreen() {
 
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={[styles.sectionTitle, { textAlign }]}>
-            Notifications
+            {t("settings.notifications")}
           </ThemedText>
           <View
             style={[
@@ -611,21 +611,21 @@ export default function SettingsScreen() {
           >
             <View style={styles.optionContent}>
               <ThemedText type="defaultSemiBold" style={[styles.optionLabel, { textAlign }]}>
-                Daily quiz reminder
+                {t("homeScreen.reminderLabel")}
               </ThemedText>
             </View>
             <Switch
               value={reminderOn}
               onValueChange={handleReminderChange}
               trackColor={{ true: "#1B7F5B", false: colors.border }}
-              accessibilityLabel="Daily quiz reminder"
-              accessibilityHint={`A notification every day at ${REMINDER_HOUR} AM`}
+              accessibilityLabel={t("homeScreen.reminderLabel")}
+              accessibilityHint={t("homeScreen.reminderOn", { hour: REMINDER_HOUR })}
             />
           </View>
           {reminderBlocked ? (
             <TouchableOpacity onPress={() => Linking.openSettings()} accessibilityRole="button">
-              <ThemedText style={{ fontSize: 13, color: colors.primary, marginTop: 10 }}>
-                Notifications are off for Deen. Tap to open Settings and allow them.
+              <ThemedText style={{ fontSize: 13, color: colors.primary, marginTop: 10, textAlign }}>
+                {t("homeScreen.reminderDenied")}
               </ThemedText>
             </TouchableOpacity>
           ) : null}
@@ -745,7 +745,7 @@ export default function SettingsScreen() {
           >
             <LegalLink
               colors={colors}
-              label="Privacy Policy"
+              label={t("settings.privacyPolicy")}
               onPress={() => Linking.openURL(EXTERNAL_URLS.PRIVACY_POLICY)}
             />
             <View
@@ -753,7 +753,7 @@ export default function SettingsScreen() {
             />
             <LegalLink
               colors={colors}
-              label="Terms of Use"
+              label={t("settings.termsOfUse")}
               onPress={() => Linking.openURL(EXTERNAL_URLS.TERMS_OF_USE)}
             />
           </View>

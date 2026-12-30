@@ -78,6 +78,7 @@
     "themeLightDescription": "Toujours utiliser le mode clair",
     "themeDark": "Sombre",
     "themeDarkDescription": "Toujours utiliser le mode sombre",
+    "notifications": "Notifications",
     "account": "Compte",
     "accountDescription": "Gérer votre compte",
     "signOut": "Se déconnecter",
@@ -293,6 +294,63 @@
     "pillar3Description": "La Fondation Deen est financée par des donateurs afin de servir la communauté sans pression commerciale.",
     "ctaHeading": "Soutenir l'éducation islamique chiite authentique.",
     "ctaBody": "Votre don déductible des impôts à la Fondation Deen soutient l'éducation islamique chiite authentique et notre vision de lutter contre la désinformation."
+  },
+  "library": {
+    "title": "Recherche de références",
+    "subtitle": "Recherchez des références et sources islamiques authentiques",
+    "searchPlaceholder": "Rechercher dans les références...",
+    "savedBooks": "Livres enregistrés",
+    "booksCount_one": "{{count}} livre",
+    "booksCount_other": "{{count}} livres",
+    "savedBooksSoon": "L'enregistrement de livres arrive bientôt.",
+    "browseCategories": "Parcourir les catégories",
+    "categoryHint": "Recherche des références dans cette catégorie",
+    "categories": {
+      "hadith": {
+        "title": "Livres de hadiths",
+        "subtitle": "Traditions prophétiques",
+        "query": "Hadiths sur le bon caractère"
+      },
+      "tafsir": {
+        "title": "Tafsir du Coran",
+        "subtitle": "Exégèse et sens",
+        "query": "Tafsir de la sourate al-Fatiha"
+      },
+      "fiqh": {
+        "title": "Fiqh et droit",
+        "subtitle": "Règles de jurisprudence",
+        "query": "Règles de la prière dans le fiqh"
+      },
+      "seerah": {
+        "title": "Sira",
+        "subtitle": "Biographie du Prophète",
+        "query": "Vie du prophète Muhammad"
+      },
+      "aqeedah": {
+        "title": "Aqida",
+        "subtitle": "Croyance islamique",
+        "query": "Tawhid et croyance islamique"
+      },
+      "history": {
+        "title": "Histoire",
+        "subtitle": "Civilisation islamique",
+        "query": "Débuts de l'histoire islamique"
+      }
+    },
+    "pickUp": "Reprenez là où vous en étiez",
+    "pickUpEmpty": "Votre dernière recherche s'affichera ici pour que vous puissiez y revenir.",
+    "recentSearches": "Recherches récentes",
+    "recentEmpty": "Vos recherches seront listées ici.",
+    "clear": "Effacer",
+    "referencesFound_one": "{{count}} référence",
+    "referencesFound_other": "{{count}} références",
+    "justNow": "À l'instant",
+    "minutesAgo": "il y a {{count}} min",
+    "hoursAgo_one": "il y a {{count}} heure",
+    "hoursAgo_other": "il y a {{count}} heures",
+    "daysAgo_one": "il y a {{count}} jour",
+    "daysAgo_other": "il y a {{count}} jours",
+    "backToLibrary": "Bibliothèque"
   },
   "chatWelcome": {
     "title": "Comment puis-je vous aider aujourd'hui ?",

@@ -78,6 +78,7 @@
     "themeLightDescription": "ہمیشہ لائٹ موڈ استعمال کریں",
     "themeDark": "تاریک",
     "themeDarkDescription": "ہمیشہ ڈارک موڈ استعمال کریں",
+    "notifications": "اطلاعات",
     "account": "اکاؤنٹ",
     "accountDescription": "اپنا اکاؤنٹ منظم کریں",
     "signOut": "سائن آؤٹ",
@@ -293,6 +294,63 @@
     "pillar3Description": "دین فاؤنڈیشن عطیات سے چلتی ہے تاکہ تجارتی دباؤ سے آزاد ہو کر کمیونٹی کی خدمت کر سکے۔",
     "ctaHeading": "اصل شیعہ اسلامی تعلیم کی حمایت کریں۔",
     "ctaBody": "دین فاؤنڈیشن کو آپ کا ٹیکس سے مستثنیٰ تحفہ اصل شیعہ اسلامی تعلیم اور غلط معلومات کا مقابلہ کرنے کے ہمارے وژن کی حمایت کرتا ہے۔"
+  },
+  "library": {
+    "title": "حوالہ جات کی تلاش",
+    "subtitle": "مستند اسلامی حوالہ جات اور مصادر تلاش کریں",
+    "searchPlaceholder": "حوالہ جات میں تلاش کریں...",
+    "savedBooks": "محفوظ کتابیں",
+    "booksCount_one": "{{count}} کتاب",
+    "booksCount_other": "{{count}} کتابیں",
+    "savedBooksSoon": "کتابیں محفوظ کرنے کی سہولت جلد آ رہی ہے۔",
+    "browseCategories": "زمرے دیکھیں",
+    "categoryHint": "اس زمرے میں حوالہ جات تلاش کرتا ہے",
+    "categories": {
+      "hadith": {
+        "title": "حدیث کی کتابیں",
+        "subtitle": "احادیثِ نبوی",
+        "query": "حسنِ اخلاق کے بارے میں احادیث"
+      },
+      "tafsir": {
+        "title": "تفسیرِ قرآن",
+        "subtitle": "تشریح اور معانی",
+        "query": "سورۃ الفاتحہ کی تفسیر"
+      },
+      "fiqh": {
+        "title": "فقہ اور احکام",
+        "subtitle": "شرعی احکام",
+        "query": "فقہ میں نماز کے احکام"
+      },
+      "seerah": {
+        "title": "سیرت",
+        "subtitle": "سیرتِ نبوی",
+        "query": "حضرت محمد کی زندگی"
+      },
+      "aqeedah": {
+        "title": "عقیدہ",
+        "subtitle": "اسلامی عقائد",
+        "query": "توحید اور اسلامی عقیدہ"
+      },
+      "history": {
+        "title": "تاریخ",
+        "subtitle": "اسلامی تہذیب",
+        "query": "ابتدائی اسلامی تاریخ"
+      }
+    },
+    "pickUp": "وہیں سے جاری رکھیں جہاں چھوڑا تھا",
+    "pickUpEmpty": "آپ کی آخری تلاش یہاں نظر آئے گی تاکہ آپ اس پر واپس جا سکیں۔",
+    "recentSearches": "حالیہ تلاشیں",
+    "recentEmpty": "آپ کی تلاشیں یہاں درج ہوں گی۔",
+    "clear": "صاف کریں",
+    "referencesFound_one": "{{count}} حوالہ",
+    "referencesFound_other": "{{count}} حوالہ جات",
+    "justNow": "ابھی",
+    "minutesAgo": "{{count}} منٹ پہلے",
+    "hoursAgo_one": "{{count}} گھنٹہ پہلے",
+    "hoursAgo_other": "{{count}} گھنٹے پہلے",
+    "daysAgo_one": "{{count}} دن پہلے",
+    "daysAgo_other": "{{count}} دن پہلے",
+    "backToLibrary": "لائبریری"
   },
   "chatWelcome": {
     "title": "آج میں آپ کی کیسے مدد کر سکتا ہوں؟",

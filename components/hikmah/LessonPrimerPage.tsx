@@ -11,7 +11,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import LessonPrimerCard from "@/components/hikmah/LessonPrimerCard";
+import { startTextAlign } from "@/utils/textAlign";
 import { useTranslation } from "react-i18next";
 
 interface LessonPrimerPageProps {
@@ -36,6 +38,8 @@ export default function LessonPrimerPage({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
+  const textAlign = startTextAlign(isRTL);
 
   const headingAnim = useRef(new Animated.Value(0)).current;
   const cardAnim = useRef(new Animated.Value(0)).current;
@@ -90,13 +94,13 @@ export default function LessonPrimerPage({
           },
         ]}
       >
-        <ThemedText style={[styles.label, { color: colors.primary }]}>
+        <ThemedText style={[styles.label, { color: colors.primary, textAlign }]}>
           {t("hikmah.primerTitle")}
         </ThemedText>
-        <ThemedText type="defaultSemiBold" style={styles.title}>
+        <ThemedText type="defaultSemiBold" style={[styles.title, { textAlign }]}>
           {t("hikmah.primerHeading")}
         </ThemedText>
-        <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
+        <ThemedText style={[styles.subtitle, { color: colors.textSecondary, textAlign }]}>
           {t("hikmah.primerSubtitle", { title: lessonTitle })}
         </ThemedText>
       </Animated.View>

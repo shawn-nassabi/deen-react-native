@@ -78,6 +78,7 @@
     "themeLightDescription": "Always use light mode",
     "themeDark": "Dark",
     "themeDarkDescription": "Always use dark mode",
+    "notifications": "Notifications",
     "account": "Account",
     "accountDescription": "Manage your account",
     "signOut": "Sign out",

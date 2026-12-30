@@ -78,6 +78,7 @@
     "themeLightDescription": "Sentiasa gunakan mod terang",
     "themeDark": "Gelap",
     "themeDarkDescription": "Sentiasa gunakan mod gelap",
+    "notifications": "Pemberitahuan",
     "account": "Akaun",
     "accountDescription": "Uruskan akaun anda",
     "signOut": "Log keluar",
@@ -293,6 +294,63 @@
     "pillar3Description": "Yayasan Deen dibiayai oleh penderma supaya dapat berkhidmat kepada komuniti tanpa tekanan komersial.",
     "ctaHeading": "Sokong pendidikan Islam Syiah yang sahih.",
     "ctaBody": "Sumbangan anda yang layak ditolak cukai kepada Yayasan Deen menyokong pendidikan Islam Syiah yang sahih dan visi kami untuk memerangi maklumat palsu."
+  },
+  "library": {
+    "title": "Carian Rujukan",
+    "subtitle": "Cari rujukan dan sumber Islam yang sahih",
+    "searchPlaceholder": "Cari dalam rujukan...",
+    "savedBooks": "Buku Disimpan",
+    "booksCount_one": "{{count}} buku",
+    "booksCount_other": "{{count}} buku",
+    "savedBooksSoon": "Ciri simpan buku akan datang.",
+    "browseCategories": "Lihat Kategori",
+    "categoryHint": "Mencari rujukan dalam kategori ini",
+    "categories": {
+      "hadith": {
+        "title": "Kitab Hadis",
+        "subtitle": "Hadis Nabi",
+        "query": "Hadis tentang akhlak yang baik"
+      },
+      "tafsir": {
+        "title": "Tafsir Al-Quran",
+        "subtitle": "Huraian & makna",
+        "query": "Tafsir Surah al-Fatihah"
+      },
+      "fiqh": {
+        "title": "Fiqh & Hukum",
+        "subtitle": "Hukum-hakam syarak",
+        "query": "Hukum solat dalam fiqh"
+      },
+      "seerah": {
+        "title": "Sirah",
+        "subtitle": "Riwayat hidup Nabi",
+        "query": "Kehidupan Nabi Muhammad"
+      },
+      "aqeedah": {
+        "title": "Akidah",
+        "subtitle": "Pegangan Islam",
+        "query": "Tauhid dan akidah Islam"
+      },
+      "history": {
+        "title": "Sejarah",
+        "subtitle": "Tamadun Islam",
+        "query": "Sejarah awal Islam"
+      }
+    },
+    "pickUp": "Sambung dari tempat anda berhenti",
+    "pickUpEmpty": "Carian terakhir anda akan dipaparkan di sini supaya anda boleh kembali kepadanya.",
+    "recentSearches": "Carian terkini",
+    "recentEmpty": "Carian anda akan disenaraikan di sini.",
+    "clear": "Kosongkan",
+    "referencesFound_one": "{{count}} rujukan",
+    "referencesFound_other": "{{count}} rujukan",
+    "justNow": "Baru sahaja",
+    "minutesAgo": "{{count}} minit lalu",
+    "hoursAgo_one": "{{count}} jam lalu",
+    "hoursAgo_other": "{{count}} jam lalu",
+    "daysAgo_one": "{{count}} hari lalu",
+    "daysAgo_other": "{{count}} hari lalu",
+    "backToLibrary": "Perpustakaan"
   },
   "chatWelcome": {
     "title": "Bagaimana saya boleh membantu anda hari ini?",

@@ -78,6 +78,7 @@
     "themeLightDescription": "Immer hellen Modus verwenden",
     "themeDark": "Dunkel",
     "themeDarkDescription": "Immer dunklen Modus verwenden",
+    "notifications": "Mitteilungen",
     "account": "Konto",
     "accountDescription": "Konto verwalten",
     "signOut": "Abmelden",
@@ -293,6 +294,63 @@
     "pillar3Description": "Die Deen Foundation wird durch Spenden finanziert, damit sie der Gemeinschaft frei von kommerziellem Druck dienen kann.",
     "ctaHeading": "Authentische schiitisch-islamische Bildung unterstützen.",
     "ctaBody": "Deine steuerlich absetzbare Spende an die Deen Foundation unterstützt authentische schiitisch-islamische Bildung und unsere Vision, Fehlinformationen zu bekämpfen."
+  },
+  "library": {
+    "title": "Quellensuche",
+    "subtitle": "Authentische islamische Quellen und Referenzen suchen",
+    "searchPlaceholder": "Quellen durchsuchen...",
+    "savedBooks": "Gespeicherte Bücher",
+    "booksCount_one": "{{count}} Buch",
+    "booksCount_other": "{{count}} Bücher",
+    "savedBooksSoon": "Bücher speichern kommt bald.",
+    "browseCategories": "Kategorien durchstöbern",
+    "categoryHint": "Sucht Quellen in dieser Kategorie",
+    "categories": {
+      "hadith": {
+        "title": "Hadith-Bücher",
+        "subtitle": "Prophetische Überlieferungen",
+        "query": "Hadith über guten Charakter"
+      },
+      "tafsir": {
+        "title": "Koran-Tafsir",
+        "subtitle": "Auslegung und Bedeutung",
+        "query": "Tafsir der Sure al-Fatiha"
+      },
+      "fiqh": {
+        "title": "Fiqh & Recht",
+        "subtitle": "Regeln der Rechtslehre",
+        "query": "Regeln des Gebets im Fiqh"
+      },
+      "seerah": {
+        "title": "Sira",
+        "subtitle": "Biografie des Propheten",
+        "query": "Leben des Propheten Muhammad"
+      },
+      "aqeedah": {
+        "title": "Aqida",
+        "subtitle": "Islamische Glaubenslehre",
+        "query": "Tauhid und islamische Glaubenslehre"
+      },
+      "history": {
+        "title": "Geschichte",
+        "subtitle": "Islamische Zivilisation",
+        "query": "Frühe islamische Geschichte"
+      }
+    },
+    "pickUp": "Mach da weiter, wo du aufgehört hast",
+    "pickUpEmpty": "Deine letzte Suche erscheint hier, damit du schnell zurückkehren kannst.",
+    "recentSearches": "Letzte Suchen",
+    "recentEmpty": "Deine Suchen werden hier aufgelistet.",
+    "clear": "Löschen",
+    "referencesFound_one": "{{count}} Quelle",
+    "referencesFound_other": "{{count}} Quellen",
+    "justNow": "Gerade eben",
+    "minutesAgo": "vor {{count}} Min.",
+    "hoursAgo_one": "vor {{count}} Stunde",
+    "hoursAgo_other": "vor {{count}} Stunden",
+    "daysAgo_one": "vor {{count}} Tag",
+    "daysAgo_other": "vor {{count}} Tagen",
+    "backToLibrary": "Bibliothek"
   },
   "chatWelcome": {
     "title": "Wie kann ich dir heute helfen?",

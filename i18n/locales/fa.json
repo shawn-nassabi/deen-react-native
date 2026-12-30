@@ -78,6 +78,7 @@
     "themeLightDescription": "همیشه از حالت روشن استفاده کن",
     "themeDark": "تاریک",
     "themeDarkDescription": "همیشه از حالت تاریک استفاده کن",
+    "notifications": "اعلان‌ها",
     "account": "حساب کاربری",
     "accountDescription": "مدیریت حساب کاربری",
     "signOut": "خروج",
@@ -293,6 +294,63 @@
     "pillar3Description": "بنیاد دین با کمک‌های مردمی تأمین مالی می‌شود تا بدون فشارهای تجاری به جامعه خدمت کند.",
     "ctaHeading": "از آموزش اسلامی شیعی اصیل حمایت کنید.",
     "ctaBody": "هدیه معاف از مالیات شما به بنیاد دین از آموزش اسلامی شیعی اصیل و دیدگاه ما برای مبارزه با اطلاعات نادرست حمایت می‌کند."
+  },
+  "library": {
+    "title": "جستجوی منابع",
+    "subtitle": "منابع و مصادر معتبر اسلامی را جستجو کنید",
+    "searchPlaceholder": "در منابع جستجو کنید...",
+    "savedBooks": "کتاب‌های ذخیره‌شده",
+    "booksCount_one": "{{count}} کتاب",
+    "booksCount_other": "{{count}} کتاب",
+    "savedBooksSoon": "ذخیره کتاب‌ها به زودی اضافه می‌شود.",
+    "browseCategories": "مرور دسته‌بندی‌ها",
+    "categoryHint": "منابع این دسته را جستجو می‌کند",
+    "categories": {
+      "hadith": {
+        "title": "کتاب‌های حدیث",
+        "subtitle": "احادیث نبوی",
+        "query": "احادیث درباره اخلاق نیکو"
+      },
+      "tafsir": {
+        "title": "تفسیر قرآن",
+        "subtitle": "شرح و معانی",
+        "query": "تفسیر سوره فاتحه"
+      },
+      "fiqh": {
+        "title": "فقه و احکام",
+        "subtitle": "احکام شرعی",
+        "query": "احکام نماز در فقه"
+      },
+      "seerah": {
+        "title": "سیره",
+        "subtitle": "زندگی پیامبر",
+        "query": "زندگی حضرت محمد"
+      },
+      "aqeedah": {
+        "title": "عقاید",
+        "subtitle": "اصول اعتقادی اسلام",
+        "query": "توحید و عقاید اسلامی"
+      },
+      "history": {
+        "title": "تاریخ",
+        "subtitle": "تمدن اسلامی",
+        "query": "تاریخ صدر اسلام"
+      }
+    },
+    "pickUp": "ادامه از جایی که بودید",
+    "pickUpEmpty": "آخرین جستجوی شما اینجا نشان داده می‌شود تا بتوانید به آن برگردید.",
+    "recentSearches": "جستجوهای اخیر",
+    "recentEmpty": "جستجوهای شما اینجا فهرست می‌شوند.",
+    "clear": "پاک کردن",
+    "referencesFound_one": "{{count}} منبع",
+    "referencesFound_other": "{{count}} منبع",
+    "justNow": "همین حالا",
+    "minutesAgo": "{{count}} دقیقه پیش",
+    "hoursAgo_one": "{{count}} ساعت پیش",
+    "hoursAgo_other": "{{count}} ساعت پیش",
+    "daysAgo_one": "{{count}} روز پیش",
+    "daysAgo_other": "{{count}} روز پیش",
+    "backToLibrary": "کتابخانه"
   },
   "chatWelcome": {
     "title": "امروز چطور می‌توانم کمکتان کنم؟",

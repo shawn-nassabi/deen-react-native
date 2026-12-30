@@ -38,8 +38,10 @@ import { DeenType } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { searchReferences } from "@/utils/api";
 import { ERROR_MESSAGES } from "@/utils/constants";
+import { startTextAlign } from "@/utils/textAlign";
 import ReferencesContainer from "@/components/references/ReferencesContainer";
 import SearchInput from "@/components/references/SearchInput";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -61,6 +63,8 @@ const webInputFocusReset = Platform.select({
 export default function ReferencesScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
+  const textAlign = startTextAlign(isRTL);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const deen = useDeenTheme();
@@ -532,7 +536,7 @@ export default function ReferencesScreen() {
               <Text style={[styles.libraryTitle, { color: deen.heading }]} accessibilityRole="header">{t("library.title")}</Text>
               <SavedBooksButton />
             </View>
-            <Text style={[styles.librarySubtitle, { color: deen.textSecondary }]}>{t("library.subtitle")}</Text>
+            <Text style={[styles.librarySubtitle, { color: deen.textSecondary, textAlign }]}>{t("library.subtitle")}</Text>
             <View style={styles.librarySearch}>{searchBar}</View>
             <ReferencesHome
               history={history}

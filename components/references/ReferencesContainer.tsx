@@ -9,6 +9,7 @@ import { useDeenLegacyColors } from "@/hooks/use-deen-legacy-colors";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -57,7 +58,7 @@ export default function ReferencesContainer({
   const colors = useDeenLegacyColors();
   const { isDesktop, contentMaxWidth, readingMaxWidth } = useResponsiveLayout();
   const isWebPanel = variant === "webPanel";
-  const { languageCode } = useLanguagePreference();
+  const { languageCode, isRTL } = useLanguagePreference();
 
   // Reference corpus is only available in English and Arabic
   const showNotice = languageCode !== "en" && languageCode !== "ar";
@@ -76,7 +77,10 @@ export default function ReferencesContainer({
         color={colors.textSecondary}
       />
       <ThemedText
-        style={[styles.languageNoticeText, { color: colors.textSecondary }]}
+        style={[
+          styles.languageNoticeText,
+          { color: colors.textSecondary, textAlign: startTextAlign(isRTL) },
+        ]}
       >
         {t("references.languageNotice")}
       </ThemedText>

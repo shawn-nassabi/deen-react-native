@@ -78,6 +78,7 @@
     "themeLightDescription": "استخدام الوضع الفاتح دائماً",
     "themeDark": "داكن",
     "themeDarkDescription": "استخدام الوضع الداكن دائماً",
+    "notifications": "الإشعارات",
     "account": "الحساب",
     "accountDescription": "إدارة حسابك",
     "signOut": "تسجيل الخروج",
@@ -293,6 +294,79 @@
     "pillar3Description": "مؤسسة دين ممولة من المتبرعين لتخدم المجتمع بعيدًا عن الضغوط التجارية.",
     "ctaHeading": "ادعم التعليم الإسلامي الشيعي الأصيل.",
     "ctaBody": "هديتك المعفاة من الضرائب لمؤسسة دين تدعم التعليم الإسلامي الشيعي الأصيل ورؤيتنا لمكافحة المعلومات المضللة."
+  },
+  "library": {
+    "title": "البحث في المراجع",
+    "subtitle": "ابحث عن المراجع والمصادر الإسلامية الموثوقة",
+    "searchPlaceholder": "ابحث في المراجع...",
+    "savedBooks": "الكتب المحفوظة",
+    "booksCount_zero": "{{count}} كتاب",
+    "booksCount_one": "{{count}} كتاب",
+    "booksCount_two": "{{count}} كتابان",
+    "booksCount_few": "{{count}} كتب",
+    "booksCount_many": "{{count}} كتابًا",
+    "booksCount_other": "{{count}} كتاب",
+    "savedBooksSoon": "حفظ الكتب قادم قريبًا.",
+    "browseCategories": "تصفّح الفئات",
+    "categoryHint": "يبحث عن مراجع في هذه الفئة",
+    "categories": {
+      "hadith": {
+        "title": "كتب الحديث",
+        "subtitle": "الأحاديث النبوية",
+        "query": "أحاديث عن حسن الخلق"
+      },
+      "tafsir": {
+        "title": "تفسير القرآن",
+        "subtitle": "الشرح والمعاني",
+        "query": "تفسير سورة الفاتحة"
+      },
+      "fiqh": {
+        "title": "الفقه والأحكام",
+        "subtitle": "الأحكام الشرعية",
+        "query": "أحكام الصلاة في الفقه"
+      },
+      "seerah": {
+        "title": "السيرة",
+        "subtitle": "سيرة النبي",
+        "query": "حياة النبي محمد"
+      },
+      "aqeedah": {
+        "title": "العقيدة",
+        "subtitle": "أصول الإيمان",
+        "query": "التوحيد والعقيدة الإسلامية"
+      },
+      "history": {
+        "title": "التاريخ",
+        "subtitle": "الحضارة الإسلامية",
+        "query": "التاريخ الإسلامي المبكر"
+      }
+    },
+    "pickUp": "تابع من حيث توقفت",
+    "pickUpEmpty": "سيظهر آخر بحث لك هنا لتتمكن من العودة إليه.",
+    "recentSearches": "عمليات البحث الأخيرة",
+    "recentEmpty": "ستظهر عمليات بحثك هنا.",
+    "clear": "مسح",
+    "referencesFound_zero": "{{count}} مرجع",
+    "referencesFound_one": "{{count}} مرجع",
+    "referencesFound_two": "{{count}} مرجعان",
+    "referencesFound_few": "{{count}} مراجع",
+    "referencesFound_many": "{{count}} مرجعًا",
+    "referencesFound_other": "{{count}} مرجع",
+    "justNow": "الآن",
+    "minutesAgo": "قبل {{count}} د",
+    "hoursAgo_zero": "قبل {{count}} ساعة",
+    "hoursAgo_one": "قبل {{count}} ساعة",
+    "hoursAgo_two": "قبل {{count}} ساعتين",
+    "hoursAgo_few": "قبل {{count}} ساعات",
+    "hoursAgo_many": "قبل {{count}} ساعة",
+    "hoursAgo_other": "قبل {{count}} ساعة",
+    "daysAgo_zero": "قبل {{count}} يوم",
+    "daysAgo_one": "قبل {{count}} يوم",
+    "daysAgo_two": "قبل {{count}} يومين",
+    "daysAgo_few": "قبل {{count}} أيام",
+    "daysAgo_many": "قبل {{count}} يومًا",
+    "daysAgo_other": "قبل {{count}} يوم",
+    "backToLibrary": "المكتبة"
   },
   "chatWelcome": {
     "title": "كيف يمكنني مساعدتك اليوم؟",

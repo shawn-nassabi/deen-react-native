@@ -13,7 +13,9 @@ import { StyleSheet, Text, View } from "react-native";
 import PressableScale from "@/components/ui/PressableScale";
 import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import type { ReferenceSearchEntry } from "@/utils/referenceHistory";
+import { startTextAlign } from "@/utils/textAlign";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -53,7 +55,9 @@ export default function ReferencesHome({
 }: ReferencesHomeProps) {
   const { t } = useTranslation();
   const theme = useDeenTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const { isRTL } = useLanguagePreference();
+  const textAlign = startTextAlign(isRTL);
+  const styles = useMemo(() => makeStyles(theme, textAlign), [theme, textAlign]);
   const last = history[0];
   
   return (
@@ -122,7 +126,7 @@ export default function ReferencesHome({
   );
 }
 
-function makeStyles(t: DeenTheme) {
+function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
   const card = {
     borderRadius: R.card - 2,
     borderWidth: StyleSheet.hairlineWidth,
@@ -156,7 +160,7 @@ function makeStyles(t: DeenTheme) {
     },
     savedBadgeText: { fontSize: 12, fontWeight: "500", color: t.textMuted },
     note: { ...T.meta, color: t.textSecondary, marginTop: -4, marginLeft: 4 },
-    sectionTitle: { ...T.section, fontSize: 17, color: t.heading, marginTop: 14 },
+    sectionTitle: { ...T.section, fontSize: 17, color: t.heading, marginTop: 14, textAlign },
     sectionTitleInline: { marginTop: 0 },
     sectionHeaderRow: {
       flexDirection: "row",
@@ -186,8 +190,8 @@ function makeStyles(t: DeenTheme) {
       backgroundColor: t.accentSoft,
     },
     categoryText: { flex: 1, minWidth: 0 },
-    categoryTitle: { ...T.bodyMedium, fontSize: 14.5, color: t.text },
-    categorySub: { ...T.meta, fontSize: 12.5, lineHeight: 16, color: t.textSecondary, marginTop: 1 },
+    categoryTitle: { ...T.bodyMedium, fontSize: 14.5, color: t.text, textAlign },
+    categorySub: { ...T.meta, fontSize: 12.5, lineHeight: 16, color: t.textSecondary, marginTop: 1, textAlign },
     resumeCard: {
       borderRadius: R.card,
       overflow: "hidden",
@@ -206,10 +210,10 @@ function makeStyles(t: DeenTheme) {
       backgroundColor: "rgba(255,255,255,0.16)",
     },
     resumeText: { flex: 1, minWidth: 0 },
-    resumeQuery: { ...T.cardTitle, fontSize: 16, lineHeight: 21, color: "#F4FAF7" },
-    resumeMeta: { ...T.meta, fontSize: 12.5, color: "rgba(244,250,247,0.9)", marginTop: 3 },
+    resumeQuery: { ...T.cardTitle, fontSize: 16, lineHeight: 21, color: "#F4FAF7", textAlign },
+    resumeMeta: { ...T.meta, fontSize: 12.5, color: "rgba(244,250,247,0.9)", marginTop: 3, textAlign },
     emptyCard: { ...card, padding: 16 },
-    emptyText: { ...T.meta, fontSize: 14, lineHeight: 19, color: t.textMuted },
+    emptyText: { ...T.meta, fontSize: 14, lineHeight: 19, color: t.textMuted, textAlign },
     recentList: { ...card, overflow: "hidden" },
     recentRow: {
       flexDirection: "row",

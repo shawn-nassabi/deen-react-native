@@ -82,7 +82,7 @@ export default function ChatHistoryDrawer({
   presentation = "overlay",
   showNewChatButton = true,
   subtitle,
-  title = "Chat History",
+  title,
   topOffset = 0,
 }: Props) {
   const { t } = useTranslation();
@@ -348,7 +348,7 @@ export default function ChatHistoryDrawer({
           <View style={[styles.drawerHeader, { borderBottomColor: colors.border }]}>
             <View style={styles.drawerTitleBlock}>
               <ThemedText type="subtitle" style={styles.drawerTitle}>
-                {title}
+                {title ?? t("chat.history")}
               </ThemedText>
               {subtitle ? (
                 <ThemedText

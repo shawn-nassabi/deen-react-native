@@ -493,7 +493,7 @@ export default function ChatScreen() {
               source={require("@/assets/images/deen-logo-icon.png")}
               style={[styles.headerLogo, { tintColor: deen.logo }]}
             />
-            <Text style={[styles.headerTitle, { color: deen.text }]}>Chat</Text>
+            <Text style={[styles.headerTitle, { color: deen.text }]}>{t("tabs.chat")}</Text>
           </View>
           <View style={[styles.headerSide, styles.headerSideRight]}>
             <TouchableOpacity

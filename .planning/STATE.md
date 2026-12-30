@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-14)
 Phase: —
 Plan: —
 Status: v1.0 milestone complete — archived 2026-04-14
-Last activity: 2026-12-14 - Completed quick task 261214-ss8: Reference Lookup notice (references in English and Arabic only)
+Last activity: 2026-12-29 - PR 11 retest fixes (first Home question, Library translations, RTL alignment)
 
 Progress: [██████████] 100%
 
@@ -119,6 +119,7 @@ None yet.
 | 261215-fast3 | fast: DEE-63 frontend — send app language to baseline primer (?language), personalized primer stream and Ask Deen elaborate (body `language`); refetch primers on language change; RTL alignment for primer bullets and Ask Deen markdown; baseline primer loading state (hikmah.baselineLoading) | 2026-12-15 | 20d2c92, 0f81174 | — |
 | 261215-fast4 | fast: DEE-71 Settings language selector — Language section above Appearance; expandable row lists the 7 languages in native script, reuses useLanguagePreference().setLanguage (same path as Chat picker: persist, i18n, RTL restart); settings.languageRestartNote in 7 locales; RTL alignment fix via utils/textAlign startTextAlign (native swaps textAlign left/right in RTL layout) applied to all Settings text | 2026-12-15 | 715d380, c0abb34 | — |
 | 261216-fast | fast: RTL alignment — LessonPrimerCard bullets/state text and Ask Deen markdown, selected-text preview and error line switched to startTextAlign | 2026-12-16 | (this commit) | — |
+| 261229-fast | fast: PR 11 retest fixes on salwa_dev — first Home question on a cold start no longer wiped (skipLoadForSessionRef holds a session ID instead of a flag in useChatController), library.* translated in 6 locales, Settings/Chat labels back on i18n keys, RTL alignment for primer headings and Library via startTextAlign | 2026-12-29 | (this commit) | — |
 
 ### Blockers/Concerns
 
