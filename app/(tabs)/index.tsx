@@ -36,6 +36,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import AtmosphereBackground from "@/components/atmosphere/AtmosphereBackground";
 import DeenWordmark from "@/components/home/DeenWordmark";
 import HomeSidebar from "@/components/home/HomeSidebar";
@@ -291,7 +292,7 @@ export default function HomeScreen() {
               style={styles.askButton}
             >
               <Text style={styles.askButtonText}>{t("homeScreen.askDeen")}</Text>
-              <Ionicons name="arrow-forward" size={15} color={theme.accentText} />
+              <DirectionalIcon name="arrow-forward" size={15} color={theme.accentText} />
             </PressableScale>
           </View>
         </Animated.View>
@@ -635,7 +636,7 @@ function ContinueLearningCard({ learning, styles, theme, onPress }: ContinueLear
         )}
         <View style={styles.learningAction}>
           <Text style={styles.learningActionText}>{action}</Text>
-          <Ionicons name="arrow-forward" size={14} color={learningActionInk(theme)} />
+          <DirectionalIcon name="arrow-forward" size={14} color={learningActionInk(theme)} />
         </View>
       </View>
     </PressableScale>

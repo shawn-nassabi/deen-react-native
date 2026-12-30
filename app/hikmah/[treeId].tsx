@@ -13,6 +13,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
@@ -183,7 +184,7 @@ export default function TreeDetailScreen() {
                 ]}
                 activeOpacity={0.8}
               >
-                <Ionicons name="arrow-back" size={20} color={colors.text} />
+                <DirectionalIcon name="arrow-back" size={20} color={colors.text} />
               </TouchableOpacity>
               <Image
                 source={require("@/assets/images/deen-logo-icon.png")}
@@ -270,7 +271,7 @@ export default function TreeDetailScreen() {
               ]}
               activeOpacity={0.8}
             >
-              <Ionicons name="arrow-back" size={20} color={colors.text} />
+              <DirectionalIcon name="arrow-back" size={20} color={colors.text} />
             </TouchableOpacity>
             <Image
               source={require("@/assets/images/deen-logo-icon.png")}
@@ -352,7 +353,7 @@ export default function TreeDetailScreen() {
                 color={colors.primary}
               />
               <ThemedText style={{ color: colors.textSecondary, fontSize: 12 }}>
-                {total} {t(total === 1 ? "hikmah.lesson" : "hikmah.lessons")}
+                {total} {t("homeScreen.lessonUnit", { count: total })}
               </ThemedText>
             </View>
             {completedCount > 0 && (
@@ -377,7 +378,7 @@ export default function TreeDetailScreen() {
               <ProgressPill
                 done={completedCount}
                 total={total}
-                unit={t(total === 1 ? "hikmah.lesson" : "hikmah.lessons")}
+                unit={t("homeScreen.lessonUnit", { count: total })}
                 trackColor={deen.scheme === "dark" ? "rgba(255,255,255,0.06)" : deen.bg}
                 fillColor={deen.accent}
                 textColor={deen.text}
@@ -462,7 +463,7 @@ export default function TreeDetailScreen() {
                         <ThemedText
                           style={{ color: colors.textSecondary, fontSize: 11 }}
                         >
-                          {t("hikmah.minRead", { min: lesson.estMinutes })}
+                          {t("hikmah.minRead", { count: lesson.estMinutes })}
                         </ThemedText>
                       ) : null}
                     </View>
@@ -476,7 +477,7 @@ export default function TreeDetailScreen() {
                     />
                   )}
                   {!done && (
-                    <Ionicons name="chevron-forward" size={18} color={isNext ? deen.accent : deen.textMuted} />
+                    <DirectionalIcon name="chevron-forward" size={18} color={isNext ? deen.accent : deen.textMuted} />
                   )}
                 </PressableScale>
                 </Reanimated.View>

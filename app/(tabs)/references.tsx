@@ -5,6 +5,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import ReferencesHome from "@/components/references/ReferencesHome";
 import SavedBooksButton from "@/components/ui/SavedBooksButton";
 import Reanimated, { FadeInDown, FadeOut } from "react-native-reanimated";
@@ -451,7 +452,7 @@ export default function ReferencesScreen() {
               <Text style={[styles.suggestText, { color: deen.text }]} numberOfLines={1}>
                 {entry.query}
               </Text>
-              <Ionicons name="arrow-up-outline" size={16} color={deen.textMuted} style={{ transform: [{ rotate: "-45deg" }] }} />
+              <DirectionalIcon name="arrow-up-outline" size={16} color={deen.textMuted} style={{ transform: [{ rotate: "-45deg" }] }} />
             </TouchableOpacity>
           ))}
         </Reanimated.View>
@@ -483,7 +484,7 @@ export default function ReferencesScreen() {
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 style={styles.backButton}
               >
-                <Ionicons name="chevron-back" size={22} color={deen.accent} />
+                <DirectionalIcon name="chevron-back" size={22} color={deen.accent} />
                 <Text style={[styles.backText, { color: deen.accent }]}>
                   {t("library.backToLibrary")}
                 </Text>

@@ -8,7 +8,7 @@ import {
   Platform,
 } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
@@ -529,7 +529,7 @@ export default function LessonReaderScreen() {
           onPress={() => router.back()}
           style={[styles.iconButton, { backgroundColor: colors.panel }]}
         >
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
+          <DirectionalIcon name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
 
         <View style={styles.headerContent}>
@@ -608,7 +608,7 @@ export default function LessonReaderScreen() {
               { opacity: currentPageIndex === 0 ? 0.3 : 1 },
             ]}
           >
-            <Ionicons name="chevron-back" size={24} color={colors.text} />
+            <DirectionalIcon name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
 
           <View style={styles.pageIndicator}>
@@ -667,14 +667,14 @@ export default function LessonReaderScreen() {
 
           {!isLastPage ? (
             <TouchableOpacity onPress={handleNextPage} style={styles.navBtn}>
-              <Ionicons name="chevron-forward" size={24} color={colors.text} />
+              <DirectionalIcon name="chevron-forward" size={24} color={colors.text} />
             </TouchableOpacity>
           ) : nextLesson ? (
             <TouchableOpacity
               onPress={handleCompleteAndNext}
               style={styles.navBtn}
             >
-              <Ionicons
+              <DirectionalIcon
                 name="play-skip-forward"
                 size={24}
                 color={colors.primary}

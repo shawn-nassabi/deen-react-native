@@ -11,6 +11,7 @@ import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
 import ReferencesContainer from "@/components/references/ReferencesContainer";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
@@ -187,7 +188,7 @@ export default function ChatMessage({ message, onSelectionChange, isStreaming = 
                   <Text style={[styles.sourceOpenText, { color: t.accent }]}>
                     {isWeb && showReferencesModal ? "Hide full text" : t2("chat.readFullText")}
                   </Text>
-                  <Ionicons name="arrow-forward" size={14} color={t.accent} />
+                  <DirectionalIcon name="arrow-forward" size={14} color={t.accent} />
                 </Pressable>
               </View>
             )}

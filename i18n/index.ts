@@ -4,6 +4,7 @@
  * (dynamic imports cannot be reliably tree-shaken).
  */
 
+import "@/utils/pluralRules"; // before i18next looks up a plural
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { DEFAULT_LANGUAGE_CODE } from "@/utils/languageConfig";

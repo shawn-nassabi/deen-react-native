@@ -8,6 +8,7 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, Text, View } from "react-native";
 
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import PressableScale from "@/components/ui/PressableScale";
 import { DeenRadii as R, DeenType as T } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
@@ -82,7 +83,7 @@ export default function ChatWelcome({
               <Text style={styles.rowText} numberOfLines={2}>
                 {q}
               </Text>
-              <Ionicons name="arrow-up-outline" size={15} color={theme.textMuted} style={styles.rowArrow} />
+              <DirectionalIcon name="arrow-up-outline" size={15} color={theme.textMuted} style={styles.rowArrow} />
             </PressableScale>
           ))}
         </View>

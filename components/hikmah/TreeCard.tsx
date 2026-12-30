@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import PressableScale from "@/components/ui/PressableScale";
 import ProgressPill from "@/components/ui/ProgressPill";
 import { DeenRadii as R, DeenType as T, type DeenTheme } from "@/constants/deenTheme";
@@ -34,7 +35,7 @@ export default function TreeCard({ tree, style }: TreeCardProps) {
     : started
       ? t("homeScreen.continue")
       : t("hikmah.viewTree");
-  const unit = t(total === 1 ? "hikmah.lesson" : "hikmah.lessons");
+  const unit = t("homeScreen.lessonUnit", { count: total });
 
   const handlePress = () => router.push(`/hikmah/${tree.id}`);
 
@@ -89,7 +90,7 @@ export default function TreeCard({ tree, style }: TreeCardProps) {
 
       <View style={[styles.action, started && styles.actionPrimary]}>
         <Text style={[styles.actionText, started && styles.actionTextPrimary]}>{action}</Text>
-        <Ionicons
+        <DirectionalIcon
           name="arrow-forward"
           size={15}
           color={started ? theme.accentText : theme.text}

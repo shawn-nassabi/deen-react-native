@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import DirectionalIcon from "@/components/ui/DirectionalIcon";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -150,7 +151,7 @@ export default function LessonPrimerPage({
           activeOpacity={0.85}
         >
           <ThemedText style={styles.startButtonText}>{t("hikmah.startLesson")}</ThemedText>
-          <Ionicons name="arrow-forward" size={16} color="#ffffff" />
+          <DirectionalIcon name="arrow-forward" size={16} color="#ffffff" />
         </TouchableOpacity>
 
         <View style={styles.hintRow}>
