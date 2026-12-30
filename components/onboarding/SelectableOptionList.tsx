@@ -10,8 +10,15 @@ import { ThemedText } from "@/components/themed-text";
 
 // ---- Types ----
 
+export interface SelectableOption {
+  /** Stored and submitted value. */
+  value: string;
+  /** Text shown to the user. */
+  label: string;
+}
+
 interface SelectableOptionListProps {
-  options: string[];
+  options: SelectableOption[];
   selected: string[];
   onChange: (next: string[]) => void;
   /** Allow selecting multiple options. Default: false (single-select). */
@@ -58,7 +65,7 @@ export default function SelectableOptionList({
 
   return (
     <View style={styles.list}>
-      {options.map((option) => {
+      {options.map(({ value: option, label }) => {
         const isSelected = selected.includes(option);
         const isMaxed =
           multi && max !== undefined && selected.length >= max && !isSelected;
@@ -90,7 +97,7 @@ export default function SelectableOptionList({
                 },
               ]}
             >
-              {option}
+              {label}
             </ThemedText>
 
             {/* Icon: checkmark for multi, radio for single */}

@@ -27,6 +27,7 @@ import { ThemedText } from "@/components/themed-text";
 import { supabase } from "@/utils/supabase";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Types ----
@@ -38,6 +39,7 @@ type ResetState = "loading" | "error" | "form";
 export default function ResetPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
@@ -194,6 +196,7 @@ export default function ResetPasswordScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: password1Focused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.newPassword")}
@@ -232,6 +235,7 @@ export default function ResetPasswordScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: password2Focused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.confirmNewPassword")}

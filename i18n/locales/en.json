@@ -154,42 +154,43 @@
       "options": {
         "twelverShia": "Twelver Shia (Ja'fari)",
         "sunni": "Sunni (General)",
-        "ismailiShia": "Ismaili Shia",
-        "zaydiShia": "Zaidi Shia",
-        "alawi": "Alawi",
-        "other": "Other / Still exploring"
+        "otherMuslim": "Other Muslim",
+        "nonMuslim": "Non-Muslim",
+        "notSure": "I'm not sure",
+        "preferNotToSay": "Prefer not to say"
       }
     },
     "goals": {
       "title": "What brings you to Deen?",
       "options": {
-        "learnFundamentals": "Learn the fundamentals",
-        "deepenKnowledge": "Deepen existing knowledge",
-        "findAnswers": "Find answers to specific questions",
-        "exploreHistory": "Explore Islamic history",
-        "understandFiqh": "Understand fiqh (jurisprudence)",
-        "other": "Other"
+        "structuredPath": "I want a structured learning path and don't know where to start",
+        "reliableAnswers": "I want reliable answers with sources",
+        "specificInterest": "I'm interested in something specific right now",
+        "curiosity": "Just general curiosity"
       }
     },
     "knowledge": {
       "title": "How familiar are you with Shi'a Islam?",
       "options": {
-        "beginner": "Beginner — just getting started",
-        "intermediate": "Intermediate — know the basics",
-        "advanced": "Advanced — studied in depth",
-        "scholar": "Scholar / Student of religious sciences"
+        "justStarting": "Just starting",
+        "beginner": "Beginner",
+        "advanced": "Advanced",
+        "notSure": "I'm not sure",
+        "preferNotToSay": "Prefer not to say"
       }
     },
     "topics": {
       "title": "What do you want to learn most?",
       "options": {
-        "theology": "Theology (Aqeedah)",
-        "jurisprudence": "Jurisprudence (Fiqh)",
-        "ethics": "Ethics & Spirituality",
-        "history": "Islamic History",
-        "quran": "Quran & Tafsir",
+        "beliefs": "Beliefs (Aqa'id)",
+        "history": "History (Seerah, Imams, events)",
+        "quran": "Qur'an & Tafsir",
         "hadith": "Hadith & Narrations",
-        "philosophy": "Islamic Philosophy & Kalam"
+        "akhlaq": "Akhlaq / Spiritual growth",
+        "duas": "Duas & Ziyarat",
+        "contemporary": "Contemporary questions",
+        "hawza": "Hawza-style study / deeper dives",
+        "notSure": "I'm not sure yet"
       }
     },
     "done": {
@@ -199,6 +200,104 @@
       "hint1": "Ask a question on the Chat tab",
       "hint2": "Explore lesson trees in Hikmah",
       "hint3": "Look up references directly"
+    },
+    "welcome": {
+      "slogan": "Islamic learning, powered by scholarship.",
+      "tagline": "Explore jurisprudence, hadith, and Quranic guidance — guided by authentic sources and a personal AI tutor.",
+      "consent": "I agree to the {link:0} and {link:1}"
+    },
+    "account": {
+      "createTitle": "Create your account",
+      "createSubtitle": "Sign up to save your progress and chat history.",
+      "signInTitle": "Welcome back",
+      "signInSubtitle": "Sign in to your Deen account.",
+      "createButton": "Create account",
+      "haveAccount": "Already have an account?",
+      "signInInstead": "Sign in instead",
+      "newToDeen": "New to Deen?",
+      "createLink": "Create an account",
+      "confirmSent": "We sent a confirmation link to",
+      "confirmNext": "Confirm your email, then sign in to continue.",
+      "alreadyRegistered": "This email is already registered. Try signing in instead."
+    },
+    "flow": {
+      "next": "Next",
+      "enter": "Enter Deen",
+      "letsGo": "Let's go",
+      "stepLabel": "Step {{step}} of {{total}}",
+      "changeAnytime": "You can change this anytime.",
+      "traditionHelper": "This helps tailor sources and learning paths. You can change this anytime.",
+      "selectAll": "Select all that apply",
+      "pickUpTo": "Pick up to {{max}}",
+      "maxSelected": "Max {{max}} selected",
+      "tooManyTopics": "Please pick at most 3 topics.",
+      "submitFailed": "Something went wrong. Please try again."
+    },
+    "about": {
+      "eyebrow": "Our mission",
+      "title": "Knowledge, grounded in tradition.",
+      "body": "Deen is an AI-powered Islamic education platform for Twelver Shia Muslims. Every answer is grounded in verified sources.",
+      "askTitle": "Ask anything",
+      "askBody": "An AI tutor trained on Shia Islamic scholarship — hadith, Quranic tafsir, and Ayatollah Sistani's rulings.",
+      "learnTitle": "Structured learning",
+      "learnBody": "Hikmah lesson trees guide you from foundational beliefs through advanced jurisprudence, step by step.",
+      "personalTitle": "Personalized for you",
+      "personalBody": "Deen learns about your knowledge level, adapting content to fill your gaps and match your interests."
+    },
+    "features": {
+      "chatbot": {
+        "title": "Ask Deen anything",
+        "subtitle": "Your AI tutor answers questions on fiqh, hadith, and Quranic tafsir — citing the exact sources it used.",
+        "bullet1": "Ask follow-up questions naturally — Deen remembers your conversation.",
+        "bullet2": "Every answer links to the hadith, ruling, or tafsir it's based on.",
+        "bullet3": "The chatbot supports English, Arabic, Farsi, and more."
+      },
+      "references": {
+        "title": "Islamic reference lookup",
+        "subtitle": "Search hadith, Quranic tafsir, and Ayatollah Sistani's rulings directly — no question required.",
+        "bullet1": "Semantic search — finds relevant passages even if you don't know the exact wording.",
+        "bullet2": "Browse results from multiple sources side by side.",
+        "bullet3": "Copy and share reference cards with a single tap."
+      },
+      "hikmah": {
+        "title": "Hikmah learning trees",
+        "subtitle": "Structured lesson paths take you from foundational beliefs to advanced fiqh, one step at a time.",
+        "bullet1": "Visual tree maps show your progress through interconnected topics.",
+        "bullet2": "Lessons include rich text, references, and knowledge checks.",
+        "bullet3": "Your place is saved — pick up exactly where you left off."
+      },
+      "askDeen": {
+        "title": "Ask Deen to elaborate",
+        "subtitle": "While reading a lesson, tap 'Ask Deen' to get a deeper explanation of any concept — in context.",
+        "bullet1": "Highlight any passage and ask the AI to explain it further.",
+        "bullet2": "Responses are aware of the lesson you're studying, so context is never lost.",
+        "bullet3": "Perfect for terms you don't recognise or concepts that need unpacking."
+      },
+      "primers": {
+        "title": "Personalized for you",
+        "subtitle": "Every lesson opens with a primer written just for you — connecting new material to what you already know.",
+        "bullet1": "AI-generated introductions link each lesson to your prior conversations and knowledge gaps.",
+        "bullet2": "Knowledge checks at the end of lessons reinforce what you've learned.",
+        "bullet3": "The more you use Deen, the more tailored your experience becomes."
+      }
+    },
+    "ai": {
+      "eyebrow": "AI USAGE DISCLOSURE",
+      "title": "How your data is used with AI",
+      "intro": "Your privacy matters to us. We want you to understand when and how your data may be handled by AI providers, so please take a moment to review the following information before continuing.",
+      "providerTitle": "AI provider: Anthropic (Claude)",
+      "providerBody": "Deen uses Anthropic's Claude AI models to power its chat assistant, personalized learning, and lesson primers.\n\nModels used: Claude Sonnet 5.5 (primary) and Claude Haiku 5.5 (lightweight tasks).",
+      "sentTitle": "What gets sent to the AI",
+      "sentBody": "When you use the chat assistant, Ask Deen elaboration, or open a lesson primer, the following is transmitted to Anthropic:\n\n• Your current message\n• Up to 30 recent chat messages\n• Your AI-inferred memory profile (your interests, knowledge, and preferences)\n• Relevant passages from our Islamic knowledge base (hadith, tafsir, Sistani's rulings)",
+      "whenTitle": "When data is sent",
+      "whenBody": "Data is only sent when you actively use an AI feature. It is never collected passively in the background.",
+      "storedTitle": "Where it's stored",
+      "storedBody": "Your conversation history and memory profile are stored on our secure servers. Short-term context used to personalize replies is held temporarily for about 3.3 hours, then deleted automatically. All data is encrypted in transit (TLS) and at rest.",
+      "controlTitle": "Your control",
+      "controlBody": "You can delete your account and all associated data at any time from Settings. We do not sell or share your data for advertising.",
+      "privacyLink": "Read our full Privacy Policy",
+      "anthropicLink": "Anthropic's Privacy Policy",
+      "consent": "I understand and agree to the AI usage terms described above."
     }
   },
   "hikmah": {

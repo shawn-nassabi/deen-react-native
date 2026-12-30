@@ -7,9 +7,10 @@
 import React from "react";
 import { Platform, StyleSheet, View, ScrollView } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { useTranslation } from "react-i18next";
 import { ThemedText } from "@/components/themed-text";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
-import SelectableOptionList from "./SelectableOptionList";
+import SelectableOptionList, { type SelectableOption } from "./SelectableOptionList";
 import OnboardingStepAction from "./OnboardingStepAction";
 import { OnboardingActionProps } from "./onboardingActionProps";
 
@@ -20,7 +21,7 @@ interface PersonalizationStepProps extends OnboardingActionProps {
   helperText?: string;
   /** Optional sub-label shown above the option list (e.g. "Select all that apply") */
   hint?: string;
-  options: string[];
+  options: SelectableOption[];
   selected: string[];
   onChange: (next: string[]) => void;
   multi?: boolean;
@@ -58,6 +59,7 @@ export default function PersonalizationStep({
   borderColor,
   bgColor,
 }: PersonalizationStepProps) {
+  const { t } = useTranslation();
   const { isDesktop, formMaxWidth } = useResponsiveLayout();
   const hasAction = Boolean(actionLabel && onActionPress);
   const shouldPinAction = Platform.OS === "web" && hasAction && options.length > 6;
@@ -114,7 +116,7 @@ export default function PersonalizationStep({
           {multi && max !== undefined && selected.length >= max ? (
             <View style={[styles.maxBadge, { backgroundColor: accentColor + "18", borderColor: accentColor + "40" }]}>
               <ThemedText style={[styles.maxBadgeText, { color: accentColor }]}>
-                Max {max} selected
+                {t("onboarding.flow.maxSelected", { max })}
               </ThemedText>
             </View>
           ) : null}

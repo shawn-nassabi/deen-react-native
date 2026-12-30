@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import FeatureStepLayout from "./FeatureStepLayout";
 import { OnboardingActionProps } from "./onboardingActionProps";
 
@@ -11,18 +12,20 @@ interface Props extends OnboardingActionProps {
 }
 
 export default function FeaturePrimersStep(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <FeatureStepLayout
-      title="Personalized for you"
-      subtitle="Every lesson opens with a primer written just for you — connecting new material to what you already know."
+      title={t("onboarding.features.primers.title")}
+      subtitle={t("onboarding.features.primers.subtitle")}
       images={[
         require("@/assets/images/ss_and_icon/personalized_primers_in_lesson.png"),
         require("@/assets/images/ss_and_icon/lesson_quiz_view.png"),
       ]}
       bullets={[
-        "AI-generated introductions link each lesson to your prior conversations and knowledge gaps.",
-        "Knowledge checks at the end of lessons reinforce what you've learned.",
-        "The more you use Deen, the more tailored your experience becomes.",
+        t("onboarding.features.primers.bullet1"),
+        t("onboarding.features.primers.bullet2"),
+        t("onboarding.features.primers.bullet3"),
       ]}
       {...props}
     />

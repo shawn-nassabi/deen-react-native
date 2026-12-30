@@ -6,6 +6,8 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, View, Text, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
+import { startTextAlign } from "@/utils/textAlign";
 
 // ---- Types ----
 
@@ -37,6 +39,7 @@ export default function CheckboxRow({
   color,
   accentColor,
 }: CheckboxRowProps) {
+  const { isRTL } = useLanguagePreference();
   // Parse label into segments: plain text and link references
   const segments = parseLabel(label, links);
 
@@ -56,7 +59,7 @@ export default function CheckboxRow({
         />
       </View>
       <View style={styles.labelArea}>
-        <Text style={[styles.label, { color }]}>
+        <Text style={[styles.label, { color, textAlign: startTextAlign(isRTL) }]}>
           {segments.map((seg, i) =>
             seg.type === "text" ? (
               <Text key={i}>{seg.value}</Text>

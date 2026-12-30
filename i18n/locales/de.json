@@ -154,42 +154,43 @@
       "options": {
         "twelverShia": "Zwölfer-Schia (Ja'fari)",
         "sunni": "Sunnitisch (Allgemein)",
-        "ismailiShia": "Ismailitische Schia",
-        "zaydiShia": "Zaiditische Schia",
-        "alawi": "Alawi",
-        "other": "Andere / Noch auf der Suche"
+        "otherMuslim": "Andere muslimische Richtung",
+        "nonMuslim": "Nicht muslimisch",
+        "notSure": "Ich bin mir nicht sicher",
+        "preferNotToSay": "Möchte ich nicht sagen"
       }
     },
     "goals": {
       "title": "Was bringt dich zu Deen?",
       "options": {
-        "learnFundamentals": "Die Grundlagen lernen",
-        "deepenKnowledge": "Vorhandenes Wissen vertiefen",
-        "findAnswers": "Antworten auf spezifische Fragen finden",
-        "exploreHistory": "Islamische Geschichte erkunden",
-        "understandFiqh": "Fiqh (Rechtswissenschaft) verstehen",
-        "other": "Anderes"
+        "structuredPath": "Ich möchte einen strukturierten Lernpfad und weiß nicht, wo ich anfangen soll",
+        "reliableAnswers": "Ich möchte verlässliche Antworten mit Quellen",
+        "specificInterest": "Ich interessiere mich gerade für etwas Bestimmtes",
+        "curiosity": "Einfach allgemeine Neugier"
       }
     },
     "knowledge": {
       "title": "Wie vertraut bist du mit dem schiitischen Islam?",
       "options": {
-        "beginner": "Anfänger — gerade erst begonnen",
-        "intermediate": "Mittelstufe — kenne die Grundlagen",
-        "advanced": "Fortgeschritten — eingehend studiert",
-        "scholar": "Gelehrter / Student der Religionswissenschaften"
+        "justStarting": "Ganz am Anfang",
+        "beginner": "Anfänger",
+        "advanced": "Fortgeschritten",
+        "notSure": "Ich bin mir nicht sicher",
+        "preferNotToSay": "Möchte ich nicht sagen"
       }
     },
     "topics": {
       "title": "Was möchtest du am meisten lernen?",
       "options": {
-        "theology": "Theologie (Aqeedah)",
-        "jurisprudence": "Rechtswissenschaft (Fiqh)",
-        "ethics": "Ethik & Spiritualität",
-        "history": "Islamische Geschichte",
+        "beliefs": "Glaubenslehre (Aqa'id)",
+        "history": "Geschichte (Sira, Imame, Ereignisse)",
         "quran": "Koran & Tafsir",
         "hadith": "Hadith & Überlieferungen",
-        "philosophy": "Islamische Philosophie & Kalam"
+        "akhlaq": "Akhlaq / Spirituelles Wachstum",
+        "duas": "Duas & Ziyarat",
+        "contemporary": "Zeitgenössische Fragen",
+        "hawza": "Studium im Hawza-Stil / Vertiefung",
+        "notSure": "Ich bin mir noch nicht sicher"
       }
     },
     "done": {
@@ -199,6 +200,104 @@
       "hint1": "Stelle eine Frage im Chat-Tab",
       "hint2": "Erkunde Lektionsbäume in Hikmah",
       "hint3": "Quellen direkt nachschlagen"
+    },
+    "welcome": {
+      "slogan": "Islamisches Lernen, getragen von Gelehrsamkeit.",
+      "tagline": "Entdecke Rechtswissenschaft, Hadith und die Rechtleitung des Korans – mit authentischen Quellen und einem persönlichen KI-Tutor.",
+      "consent": "Ich stimme den {link:0} und der {link:1} zu"
+    },
+    "account": {
+      "createTitle": "Erstelle dein Konto",
+      "createSubtitle": "Registriere dich, um deinen Fortschritt und Chatverlauf zu speichern.",
+      "signInTitle": "Willkommen zurück",
+      "signInSubtitle": "Melde dich bei deinem Deen-Konto an.",
+      "createButton": "Konto erstellen",
+      "haveAccount": "Bereits ein Konto?",
+      "signInInstead": "Stattdessen anmelden",
+      "newToDeen": "Neu bei Deen?",
+      "createLink": "Konto erstellen",
+      "confirmSent": "Wir haben einen Bestätigungslink gesendet an",
+      "confirmNext": "Bestätige deine E-Mail-Adresse und melde dich dann an, um fortzufahren.",
+      "alreadyRegistered": "Diese E-Mail-Adresse ist bereits registriert. Melde dich stattdessen an."
+    },
+    "flow": {
+      "next": "Weiter",
+      "enter": "Deen starten",
+      "letsGo": "Los geht's",
+      "stepLabel": "Schritt {{step}} von {{total}}",
+      "changeAnytime": "Du kannst das jederzeit ändern.",
+      "traditionHelper": "So können wir Quellen und Lernpfade auf dich abstimmen. Du kannst das jederzeit ändern.",
+      "selectAll": "Wähle alles Zutreffende aus",
+      "pickUpTo": "Wähle bis zu {{max}}",
+      "maxSelected": "Maximal {{max}} ausgewählt",
+      "tooManyTopics": "Bitte wähle höchstens 3 Themen.",
+      "submitFailed": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "about": {
+      "eyebrow": "Unsere Mission",
+      "title": "Wissen, in der Tradition verwurzelt.",
+      "body": "Deen ist eine KI-gestützte islamische Bildungsplattform für Zwölfer-Schiiten. Jede Antwort stützt sich auf geprüfte Quellen.",
+      "askTitle": "Frag alles",
+      "askBody": "Ein KI-Tutor, der mit schiitisch-islamischer Gelehrsamkeit trainiert wurde – Hadith, Koran-Tafsir und die Rechtsurteile von Ayatollah Sistani.",
+      "learnTitle": "Strukturiertes Lernen",
+      "learnBody": "Hikmah-Lektionsbäume führen dich Schritt für Schritt von den Glaubensgrundlagen bis zur fortgeschrittenen Rechtswissenschaft.",
+      "personalTitle": "Auf dich zugeschnitten",
+      "personalBody": "Deen lernt deinen Wissensstand kennen und passt Inhalte an, um Lücken zu schließen und deinen Interessen zu entsprechen."
+    },
+    "features": {
+      "chatbot": {
+        "title": "Frag Deen alles",
+        "subtitle": "Dein KI-Tutor beantwortet Fragen zu Fiqh, Hadith und Koran-Tafsir – mit genauer Angabe der verwendeten Quellen.",
+        "bullet1": "Stelle ganz natürlich Folgefragen – Deen merkt sich eure Unterhaltung.",
+        "bullet2": "Jede Antwort verweist auf den Hadith, das Rechtsurteil oder den Tafsir, auf dem sie beruht.",
+        "bullet3": "Der Chatbot unterstützt Englisch, Arabisch, Farsi und weitere Sprachen."
+      },
+      "references": {
+        "title": "Islamische Quellen nachschlagen",
+        "subtitle": "Durchsuche Hadithe, Koran-Tafsir und die Rechtsurteile von Ayatollah Sistani direkt – ganz ohne Frage.",
+        "bullet1": "Semantische Suche – findet passende Stellen, auch wenn du den genauen Wortlaut nicht kennst.",
+        "bullet2": "Sieh dir Ergebnisse aus mehreren Quellen nebeneinander an.",
+        "bullet3": "Kopiere und teile Quellenkarten mit einem Tippen."
+      },
+      "hikmah": {
+        "title": "Hikmah-Lernbäume",
+        "subtitle": "Strukturierte Lektionen führen dich Schritt für Schritt von den Glaubensgrundlagen zum fortgeschrittenen Fiqh.",
+        "bullet1": "Anschauliche Baumkarten zeigen deinen Fortschritt durch verbundene Themen.",
+        "bullet2": "Die Lektionen enthalten ausführliche Texte, Quellen und Wissenstests.",
+        "bullet3": "Dein Stand wird gespeichert – mach genau dort weiter, wo du aufgehört hast."
+      },
+      "askDeen": {
+        "title": "Lass es dir von Deen genauer erklären",
+        "subtitle": "Tippe beim Lesen einer Lektion auf „Deen fragen“, um jeden Begriff im Zusammenhang ausführlicher erklärt zu bekommen.",
+        "bullet1": "Markiere eine beliebige Stelle und lass sie dir von der KI genauer erklären.",
+        "bullet2": "Die Antworten berücksichtigen deine aktuelle Lektion, sodass der Zusammenhang nie verloren geht.",
+        "bullet3": "Ideal für unbekannte Begriffe oder Konzepte, die mehr Erklärung brauchen."
+      },
+      "primers": {
+        "title": "Auf dich zugeschnitten",
+        "subtitle": "Jede Lektion beginnt mit einer Einführung, die nur für dich geschrieben ist – und Neues mit deinem Vorwissen verbindet.",
+        "bullet1": "KI-generierte Einführungen verknüpfen jede Lektion mit deinen bisherigen Unterhaltungen und Wissenslücken.",
+        "bullet2": "Wissenstests am Ende der Lektionen festigen das Gelernte.",
+        "bullet3": "Je mehr du Deen nutzt, desto besser passt es sich dir an."
+      }
+    },
+    "ai": {
+      "eyebrow": "HINWEIS ZUR KI-NUTZUNG",
+      "title": "Wie deine Daten mit KI verwendet werden",
+      "intro": "Deine Privatsphäre ist uns wichtig. Wir möchten, dass du verstehst, wann und wie deine Daten von KI-Anbietern verarbeitet werden können. Bitte nimm dir einen Moment Zeit, die folgenden Informationen zu lesen, bevor du fortfährst.",
+      "providerTitle": "KI-Anbieter: Anthropic (Claude)",
+      "providerBody": "Deen nutzt die Claude-KI-Modelle von Anthropic für den Chat-Assistenten, das personalisierte Lernen und die Lektionseinführungen.\n\nVerwendete Modelle: Claude Sonnet 5.5 (primär) und Claude Haiku 5.5 (kleinere Aufgaben).",
+      "sentTitle": "Was an die KI gesendet wird",
+      "sentBody": "Wenn du den Chat-Assistenten oder die Erklärungen über „Deen fragen“ nutzt oder eine Lektionseinführung öffnest, wird Folgendes an Anthropic übermittelt:\n\n• Deine aktuelle Nachricht\n• Bis zu 30 kürzlich gesendete Chat-Nachrichten\n• Dein von der KI abgeleitetes Erinnerungsprofil (deine Interessen, dein Wissen und deine Vorlieben)\n• Relevante Stellen aus unserer islamischen Wissensdatenbank (Hadith, Tafsir, Sistanis Rechtsurteile)",
+      "whenTitle": "Wann Daten gesendet werden",
+      "whenBody": "Daten werden nur gesendet, wenn du aktiv eine KI-Funktion nutzt. Sie werden nie passiv im Hintergrund erfasst.",
+      "storedTitle": "Wo sie gespeichert werden",
+      "storedBody": "Dein Gesprächsverlauf und dein Erinnerungsprofil werden auf unseren sicheren Servern gespeichert. Kurzzeitiger Kontext zur Personalisierung der Antworten wird etwa 3,3 Stunden vorgehalten und dann automatisch gelöscht. Alle Daten sind bei der Übertragung (TLS) und im Ruhezustand verschlüsselt.",
+      "controlTitle": "Deine Kontrolle",
+      "controlBody": "Du kannst dein Konto und alle zugehörigen Daten jederzeit in den Einstellungen löschen. Wir verkaufen deine Daten nicht und geben sie nicht zu Werbezwecken weiter.",
+      "privacyLink": "Lies unsere vollständige Datenschutzerklärung",
+      "anthropicLink": "Datenschutzerklärung von Anthropic",
+      "consent": "Ich habe die oben beschriebenen Bedingungen zur KI-Nutzung verstanden und stimme ihnen zu."
     }
   },
   "hikmah": {

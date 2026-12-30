@@ -22,6 +22,7 @@ import { ThemedText } from "@/components/themed-text";
 import { supabase } from "@/utils/supabase";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 // ---- Screen ----
@@ -29,6 +30,7 @@ import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
@@ -135,6 +137,7 @@ export default function ForgotPasswordScreen() {
                         backgroundColor: colors.panel2,
                         borderColor: emailFocused ? colors.primary : colors.border,
                         color: colors.text,
+                        textAlign: isRTL ? "right" : "left",
                       },
                     ]}
                     placeholder={t("auth.email")}

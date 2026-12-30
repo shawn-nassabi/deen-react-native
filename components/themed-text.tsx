@@ -1,6 +1,8 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
+import { useLanguagePreference } from '@/hooks/use-language-preference';
 import { useThemeColor } from '@/hooks/use-theme-color';
+import { startTextAlign } from '@/utils/textAlign';
 import { ARABIC_SAFE_TEXT, containsArabicScript } from '@/utils/textScript';
 
 export type ThemedTextProps = TextProps & {
@@ -17,11 +19,14 @@ export function ThemedText({
   ...rest
 }: ThemedTextProps) {
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const { isRTL } = useLanguagePreference();
 
   return (
     <Text
       style={[
         { color },
+        // The default alignment follows the phone's language, not the app's.
+        isRTL ? { textAlign: startTextAlign(isRTL) } : undefined,
         type === 'default' ? styles.default : undefined,
         type === 'title' ? styles.title : undefined,
         type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,

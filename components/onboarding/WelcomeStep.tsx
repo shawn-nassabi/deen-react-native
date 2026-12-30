@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { useTranslation } from "react-i18next";
 import AnimatedWelcomeBackground from "./AnimatedWelcomeBackground";
 import CheckboxRow from "./CheckboxRow";
 import { ThemedText } from "@/components/themed-text";
@@ -33,6 +34,7 @@ export default function WelcomeStep({
   tosAccepted,
   onTosToggle,
 }: WelcomeStepProps) {
+  const { t } = useTranslation();
   const { isDesktop, contentMaxWidth, pagePadding } = useResponsiveLayout();
 
   return (
@@ -67,10 +69,10 @@ export default function WelcomeStep({
             <Animated.View entering={FadeInDown.delay(220).duration(500)} style={styles.textBlock}>
               <ThemedText style={styles.appName}>Deen</ThemedText>
               <ThemedText style={styles.slogan}>
-                Islamic learning, powered by scholarship.
+                {t("onboarding.welcome.slogan")}
               </ThemedText>
               <ThemedText style={styles.tagline}>
-                Explore jurisprudence, hadith, and Quranic guidance — guided by authentic sources and a personal AI tutor.
+                {t("onboarding.welcome.tagline")}
               </ThemedText>
             </Animated.View>
           </View>
@@ -83,10 +85,10 @@ export default function WelcomeStep({
             <CheckboxRow
               checked={tosAccepted}
               onToggle={onTosToggle}
-              label="I agree to the {link:0} and {link:1}"
+              label={t("onboarding.welcome.consent")}
               links={[
-                { label: "Terms of Use", url: EXTERNAL_URLS.TERMS_OF_USE },
-                { label: "Privacy Policy", url: EXTERNAL_URLS.PRIVACY_POLICY },
+                { label: t("settings.termsOfUse"), url: EXTERNAL_URLS.TERMS_OF_USE },
+                { label: t("settings.privacyPolicy"), url: EXTERNAL_URLS.PRIVACY_POLICY },
               ]}
               color="rgba(255,255,255,0.75)"
               accentColor="#5bc1a1"

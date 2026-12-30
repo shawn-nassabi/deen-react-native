@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import FeatureStepLayout from "./FeatureStepLayout";
 import { OnboardingActionProps } from "./onboardingActionProps";
 
@@ -11,18 +12,20 @@ interface Props extends OnboardingActionProps {
 }
 
 export default function FeatureHikmahStep(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <FeatureStepLayout
-      title="Hikmah learning trees"
-      subtitle="Structured lesson paths take you from foundational beliefs to advanced fiqh, one step at a time."
+      title={t("onboarding.features.hikmah.title")}
+      subtitle={t("onboarding.features.hikmah.subtitle")}
       images={[
         require("@/assets/images/ss_and_icon/hikmah_tree_view.png"),
         require("@/assets/images/ss_and_icon/hikmah_tree_lessons.png"),
       ]}
       bullets={[
-        "Visual tree maps show your progress through interconnected topics.",
-        "Lessons include rich text, references, and knowledge checks.",
-        "Your place is saved — pick up exactly where you left off.",
+        t("onboarding.features.hikmah.bullet1"),
+        t("onboarding.features.hikmah.bullet2"),
+        t("onboarding.features.hikmah.bullet3"),
       ]}
       {...props}
     />

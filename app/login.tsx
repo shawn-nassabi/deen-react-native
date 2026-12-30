@@ -17,11 +17,13 @@ import { ThemedText } from "@/components/themed-text";
 import { useAuth } from "@/hooks/useAuth";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
   const { t } = useTranslation();
+  const { isRTL } = useLanguagePreference();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { isDesktop, formMaxWidth, pagePadding } = useResponsiveLayout();
@@ -94,6 +96,7 @@ export default function LoginScreen() {
                     backgroundColor: colors.panel2,
                     borderColor: emailFocused ? colors.primary : colors.border,
                     color: colors.text,
+                    textAlign: isRTL ? "right" : "left",
                   },
                 ]}
                 placeholder={t("auth.email")}
@@ -121,6 +124,7 @@ export default function LoginScreen() {
                     backgroundColor: colors.panel2,
                     borderColor: passwordFocused ? colors.primary : colors.border,
                     color: colors.text,
+                    textAlign: isRTL ? "right" : "left",
                   },
                 ]}
                 placeholder={t("auth.password")}

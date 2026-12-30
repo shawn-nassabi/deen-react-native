@@ -20,7 +20,8 @@ export default function ChatMessageWebView({
   // Scale the reply with the system text size setting.
   const { fontScale } = useWindowDimensions();
   const textScale = Math.round(Math.min(Math.max(fontScale, 0.85), 2.5) * 100);
-  // Responses come back in the app language, so its direction is the content's.
+  // New replies come back in the app language. Older ones may not, so lists and
+  // tables take their direction from their own text in markArabic below.
   const { isRTL } = useLanguagePreference();
   const dir = isRTL ? "rtl" : "ltr";
   const webViewRef = useRef<WebView>(null);
@@ -180,7 +181,22 @@ export default function ChatMessageWebView({
                   if (!items[k].classList.contains("ar")) { allAr = false; break; }
                 }
                 if (allAr) { lists[j].classList.add("ar"); lists[j].setAttribute("dir", "rtl"); }
+                else { matchDirection(lists[j], items); }
               }
+              var tables = document.querySelectorAll("table");
+              for (var m = 0; m < tables.length; m++) {
+                matchDirection(tables[m], tables[m].querySelectorAll("th, td"));
+              }
+            }
+
+            // A container must run the same way as its items: otherwise its indent
+            // is on the wrong side, and the bullets and line ends get cut off.
+            function matchDirection(container, items) {
+              var rtl = 0;
+              for (var i = 0; i < items.length; i++) {
+                if (getComputedStyle(items[i]).direction === "rtl") rtl++;
+              }
+              container.setAttribute("dir", rtl * 2 > items.length ? "rtl" : "ltr");
             }
             markArabic();
 

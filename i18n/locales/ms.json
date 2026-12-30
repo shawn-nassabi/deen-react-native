@@ -154,42 +154,43 @@
       "options": {
         "twelverShia": "Syiah Dua Belas Imam (Ja'fari)",
         "sunni": "Sunni (Umum)",
-        "ismailiShia": "Syiah Ismaili",
-        "zaydiShia": "Syiah Zaidi",
-        "alawi": "Alawi",
-        "other": "Lain-lain / Masih meneroka"
+        "otherMuslim": "Muslim lain",
+        "nonMuslim": "Bukan Muslim",
+        "notSure": "Saya tidak pasti",
+        "preferNotToSay": "Tidak mahu menyatakan"
       }
     },
     "goals": {
       "title": "Apa yang membawa anda ke Deen?",
       "options": {
-        "learnFundamentals": "Pelajari asas-asas",
-        "deepenKnowledge": "Perdalam pengetahuan sedia ada",
-        "findAnswers": "Cari jawapan kepada soalan tertentu",
-        "exploreHistory": "Terokai sejarah Islam",
-        "understandFiqh": "Fahami fiqh (jurisprudensi)",
-        "other": "Lain-lain"
+        "structuredPath": "Saya mahu laluan pembelajaran berstruktur dan tidak tahu di mana hendak bermula",
+        "reliableAnswers": "Saya mahu jawapan yang boleh dipercayai beserta sumber",
+        "specificInterest": "Saya berminat dengan sesuatu yang khusus sekarang",
+        "curiosity": "Sekadar ingin tahu"
       }
     },
     "knowledge": {
       "title": "Sejauh mana anda mengenali Islam Syiah?",
       "options": {
-        "beginner": "Pemula — baru bermula",
-        "intermediate": "Pertengahan — tahu asas-asasnya",
-        "advanced": "Lanjutan — telah mengkaji secara mendalam",
-        "scholar": "Ulama / Pelajar ilmu agama"
+        "justStarting": "Baru bermula",
+        "beginner": "Pemula",
+        "advanced": "Lanjutan",
+        "notSure": "Saya tidak pasti",
+        "preferNotToSay": "Tidak mahu menyatakan"
       }
     },
     "topics": {
       "title": "Apa yang paling ingin anda pelajari?",
       "options": {
-        "theology": "Teologi (Aqeedah)",
-        "jurisprudence": "Jurisprudensi (Fiqh)",
-        "ethics": "Etika & Kerohanian",
-        "history": "Sejarah Islam",
+        "beliefs": "Akidah (Aqa'id)",
+        "history": "Sejarah (Sirah, para Imam, peristiwa)",
         "quran": "Al-Quran & Tafsir",
-        "hadith": "Hadith & Riwayat",
-        "philosophy": "Falsafah Islam & Kalam"
+        "hadith": "Hadis & Riwayat",
+        "akhlaq": "Akhlak / Pertumbuhan rohani",
+        "duas": "Doa & Ziarat",
+        "contemporary": "Persoalan semasa",
+        "hawza": "Pengajian gaya Hawza / kajian lebih mendalam",
+        "notSure": "Saya belum pasti"
       }
     },
     "done": {
@@ -199,6 +200,104 @@
       "hint1": "Tanya soalan di tab Chat",
       "hint2": "Terokai pokok pelajaran dalam Hikmah",
       "hint3": "Cari rujukan secara terus"
+    },
+    "welcome": {
+      "slogan": "Pembelajaran Islam, bersandarkan keilmuan.",
+      "tagline": "Terokai fiqh, hadis dan panduan Al-Quran — berpandukan sumber sahih dan tutor AI peribadi.",
+      "consent": "Saya bersetuju dengan {link:0} dan {link:1}"
+    },
+    "account": {
+      "createTitle": "Cipta akaun anda",
+      "createSubtitle": "Daftar untuk menyimpan kemajuan dan sejarah chat anda.",
+      "signInTitle": "Selamat kembali",
+      "signInSubtitle": "Log masuk ke akaun Deen anda.",
+      "createButton": "Cipta akaun",
+      "haveAccount": "Sudah ada akaun?",
+      "signInInstead": "Log masuk",
+      "newToDeen": "Baru di Deen?",
+      "createLink": "Cipta akaun",
+      "confirmSent": "Kami telah menghantar pautan pengesahan ke",
+      "confirmNext": "Sahkan e-mel anda, kemudian log masuk untuk meneruskan.",
+      "alreadyRegistered": "E-mel ini sudah didaftarkan. Cuba log masuk."
+    },
+    "flow": {
+      "next": "Seterusnya",
+      "enter": "Masuk ke Deen",
+      "letsGo": "Jom mula",
+      "stepLabel": "Langkah {{step}} daripada {{total}}",
+      "changeAnytime": "Anda boleh menukarnya bila-bila masa.",
+      "traditionHelper": "Ini membantu menyesuaikan sumber dan laluan pembelajaran. Anda boleh menukarnya bila-bila masa.",
+      "selectAll": "Pilih semua yang berkenaan",
+      "pickUpTo": "Pilih sehingga {{max}}",
+      "maxSelected": "Maksimum {{max}} dipilih",
+      "tooManyTopics": "Sila pilih paling banyak 3 topik.",
+      "submitFailed": "Sesuatu telah berlaku. Sila cuba lagi."
+    },
+    "about": {
+      "eyebrow": "Misi kami",
+      "title": "Ilmu yang berakar pada tradisi.",
+      "body": "Deen ialah platform pendidikan Islam berkuasa AI untuk Muslim Syiah Dua Belas Imam. Setiap jawapan bersandarkan sumber yang disahkan.",
+      "askTitle": "Tanya apa sahaja",
+      "askBody": "Tutor AI yang dilatih dengan keilmuan Islam Syiah — hadis, tafsir Al-Quran dan hukum Ayatollah Sistani.",
+      "learnTitle": "Pembelajaran berstruktur",
+      "learnBody": "Pokok pelajaran Hikmah membimbing anda langkah demi langkah daripada akidah asas hingga fiqh lanjutan.",
+      "personalTitle": "Disesuaikan untuk anda",
+      "personalBody": "Deen mengenali tahap pengetahuan anda dan menyesuaikan kandungan untuk mengisi jurang serta memenuhi minat anda."
+    },
+    "features": {
+      "chatbot": {
+        "title": "Tanya Deen apa sahaja",
+        "subtitle": "Tutor AI anda menjawab soalan tentang fiqh, hadis dan tafsir Al-Quran — dengan memetik sumber tepat yang digunakan.",
+        "bullet1": "Tanya soalan susulan secara semula jadi — Deen mengingati perbualan anda.",
+        "bullet2": "Setiap jawapan dipautkan kepada hadis, hukum atau tafsir yang menjadi asasnya.",
+        "bullet3": "Chatbot ini menyokong bahasa Inggeris, Arab, Farsi dan lain-lain."
+      },
+      "references": {
+        "title": "Carian rujukan Islam",
+        "subtitle": "Cari hadis, tafsir Al-Quran dan hukum Ayatollah Sistani secara terus — tanpa perlu bertanya.",
+        "bullet1": "Carian semantik — menemui petikan berkaitan walaupun anda tidak tahu perkataan tepatnya.",
+        "bullet2": "Lihat hasil daripada pelbagai sumber secara bersebelahan.",
+        "bullet3": "Salin dan kongsi kad rujukan dengan satu ketikan."
+      },
+      "hikmah": {
+        "title": "Pokok pembelajaran Hikmah",
+        "subtitle": "Laluan pelajaran berstruktur membawa anda daripada akidah asas ke fiqh lanjutan, selangkah demi selangkah.",
+        "bullet1": "Peta pokok visual menunjukkan kemajuan anda merentasi topik yang saling berkait.",
+        "bullet2": "Pelajaran merangkumi teks lengkap, rujukan dan ujian pengetahuan.",
+        "bullet3": "Kedudukan anda disimpan — sambung tepat di tempat anda berhenti."
+      },
+      "askDeen": {
+        "title": "Minta Deen menghuraikan",
+        "subtitle": "Semasa membaca pelajaran, ketik 'Tanya Deen' untuk mendapatkan penjelasan lebih mendalam tentang sebarang konsep — mengikut konteks.",
+        "bullet1": "Serlahkan mana-mana petikan dan minta AI menerangkannya dengan lebih lanjut.",
+        "bullet2": "Jawapan mengambil kira pelajaran yang sedang anda pelajari, jadi konteks tidak hilang.",
+        "bullet3": "Sesuai untuk istilah yang tidak dikenali atau konsep yang perlu dihuraikan."
+      },
+      "primers": {
+        "title": "Disesuaikan untuk anda",
+        "subtitle": "Setiap pelajaran bermula dengan pengenalan yang ditulis khas untuk anda — menghubungkan bahan baharu dengan apa yang anda sudah tahu.",
+        "bullet1": "Pengenalan janaan AI menghubungkan setiap pelajaran dengan perbualan terdahulu dan jurang pengetahuan anda.",
+        "bullet2": "Ujian pengetahuan di akhir pelajaran mengukuhkan apa yang anda pelajari.",
+        "bullet3": "Lebih kerap anda menggunakan Deen, lebih sesuai pengalaman anda."
+      }
+    },
+    "ai": {
+      "eyebrow": "PENDEDAHAN PENGGUNAAN AI",
+      "title": "Cara data anda digunakan dengan AI",
+      "intro": "Privasi anda penting bagi kami. Kami mahu anda memahami bila dan bagaimana data anda mungkin dikendalikan oleh penyedia AI, jadi sila luangkan masa untuk menyemak maklumat berikut sebelum meneruskan.",
+      "providerTitle": "Penyedia AI: Anthropic (Claude)",
+      "providerBody": "Deen menggunakan model AI Claude daripada Anthropic untuk pembantu chat, pembelajaran diperibadikan dan pengenalan pelajaran.\n\nModel yang digunakan: Claude Sonnet 5.5 (utama) dan Claude Haiku 5.5 (tugas ringan).",
+      "sentTitle": "Apa yang dihantar kepada AI",
+      "sentBody": "Apabila anda menggunakan pembantu chat atau huraian Tanya Deen, atau membuka pengenalan pelajaran, perkara berikut dihantar kepada Anthropic:\n\n• Mesej semasa anda\n• Sehingga 30 mesej chat terkini\n• Profil memori anda yang disimpulkan oleh AI (minat, pengetahuan dan keutamaan anda)\n• Petikan berkaitan daripada pangkalan pengetahuan Islam kami (hadis, tafsir, hukum Sistani)",
+      "whenTitle": "Bila data dihantar",
+      "whenBody": "Data hanya dihantar apabila anda menggunakan ciri AI secara aktif. Ia tidak pernah dikumpulkan secara pasif di latar belakang.",
+      "storedTitle": "Di mana ia disimpan",
+      "storedBody": "Sejarah perbualan dan profil memori anda disimpan di pelayan selamat kami. Konteks jangka pendek yang digunakan untuk memperibadikan jawapan disimpan sementara selama kira-kira 3.3 jam, kemudian dipadam secara automatik. Semua data disulitkan semasa penghantaran (TLS) dan semasa disimpan.",
+      "controlTitle": "Kawalan anda",
+      "controlBody": "Anda boleh memadamkan akaun dan semua data berkaitan pada bila-bila masa melalui Tetapan. Kami tidak menjual atau berkongsi data anda untuk pengiklanan.",
+      "privacyLink": "Baca Dasar Privasi penuh kami",
+      "anthropicLink": "Dasar Privasi Anthropic",
+      "consent": "Saya memahami dan bersetuju dengan terma penggunaan AI yang diterangkan di atas."
     }
   },
   "hikmah": {

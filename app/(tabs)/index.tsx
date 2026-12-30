@@ -41,6 +41,7 @@ import HomeSidebar from "@/components/home/HomeSidebar";
 import SupportPrompt from "@/components/support/SupportPrompt";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { dateLocale } from "@/utils/dateLocale";
+import { startTextAlign } from "@/utils/textAlign";
 import { getTabBarClearance } from "@/components/navigation/tabBarMetrics";
 import PressableScale from "@/components/ui/PressableScale";
 import ProgressPill from "@/components/ui/ProgressPill";
@@ -103,7 +104,8 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const learning = useLearningProgress();
   const theme = useDeenTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const { languageCode, isRTL } = useLanguagePreference();
+  const styles = useMemo(() => makeStyles(theme, startTextAlign(isRTL)), [theme, isRTL]);
 
   const [question, setQuestion] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -143,7 +145,6 @@ export default function HomeScreen() {
     recordQuizAnswer(letter).then(setStreak);
   };
   const hoursToNext = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 3600000));
-  const { languageCode } = useLanguagePreference();
   const todayLabel = new Date().toLocaleDateString(dateLocale(languageCode), { weekday: "long", month: "short", day: "numeric" });
   useFocusEffect(
     useCallback(() => {
@@ -275,7 +276,7 @@ export default function HomeScreen() {
             selectionColor={theme.accent}
             multiline
             textAlignVertical="top"
-            style={styles.promptInput}
+            style={[styles.promptInput, { textAlign: isRTL ? "right" : "left" }]}
             accessibilityLabel={t("homeScreen.inputLabel")}
             returnKeyType="send"
             submitBehavior="blurAndSubmit"
@@ -659,7 +660,7 @@ function learningAccent(t: DeenTheme) {
   return t.scheme === "dark" ? t.accent : "#FFFFFF";
 }
 
-function makeStyles(t: DeenTheme) {
+function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
   const dark = t.scheme === "dark";
   const onEmerald = "#F4FAF7";
   const onEmeraldSoft = "rgba(244,250,247,0.86)";
@@ -791,7 +792,7 @@ function makeStyles(t: DeenTheme) {
     },
     shortcutLabel: { ...T.meta, fontSize: 12.5, color: t.textSecondary, marginTop: 8 },
 
-    sectionTitle: { ...T.section, fontSize: 22, lineHeight: 28, color: t.text, marginBottom: 12 },
+    sectionTitle: { ...T.section, textAlign, fontSize: 22, lineHeight: 28, color: t.text, marginBottom: 12 },
     learningHeading: { marginTop: 28 },
     learningCard: {
       borderRadius: R.card,
@@ -806,8 +807,8 @@ function makeStyles(t: DeenTheme) {
     },
     // Leave room on the right for the tree only once the artwork exists.
     learningInfo: { padding: 18, paddingRight: HIKMAH_TREE_ART ? 128 : 56 },
-    learningTitle: { ...T.cardTitle, color: onEmerald },
-    learningMeta: { ...T.meta, color: onEmeraldSoft, marginTop: 4 },
+    learningTitle: { ...T.cardTitle, textAlign, color: onEmerald },
+    learningMeta: { ...T.meta, textAlign, color: onEmeraldSoft, marginTop: 4 },
     progressWrap: { marginTop: 14 },
     learningAction: {
       flexDirection: "row",
@@ -835,7 +836,7 @@ function makeStyles(t: DeenTheme) {
       shadowOpacity: dark ? 0 : 0.06,
       shadowRadius: 20,
     },
-    quizQuestion: { ...T.cardTitle, fontSize: 16.5, lineHeight: 22, color: t.text, marginBottom: 12 },
+    quizQuestion: { ...T.cardTitle, textAlign, fontSize: 16.5, lineHeight: 22, color: t.text, marginBottom: 12 },
     answers: { gap: 7 },
     answerButton: {
       flexDirection: "row",
@@ -873,8 +874,8 @@ function makeStyles(t: DeenTheme) {
       backgroundColor: t.accentSoft,
     },
     quizTopText: { flex: 1, minWidth: 0 },
-    quizEyebrow: { ...T.label, fontSize: 14, color: t.text },
-    quizDate: { ...T.meta, fontSize: 12.5, color: t.textSecondary },
+    quizEyebrow: { ...T.label, textAlign, fontSize: 14, color: t.text },
+    quizDate: { ...T.meta, textAlign, fontSize: 12.5, color: t.textSecondary },
     streakPill: {
       flexDirection: "row",
       alignItems: "center",
@@ -894,7 +895,7 @@ function makeStyles(t: DeenTheme) {
       backgroundColor: t.surfaceRaised,
     },
     bellButtonOn: { backgroundColor: t.accent },
-    reminderNote: { ...T.meta, fontSize: 13, color: t.accent, marginTop: -6, marginBottom: 10 },
+    reminderNote: { ...T.meta, textAlign, fontSize: 13, color: t.accent, marginTop: -6, marginBottom: 10 },
     quizFooter: {
       flexDirection: "row",
       alignItems: "center",
@@ -903,7 +904,7 @@ function makeStyles(t: DeenTheme) {
       marginTop: 14,
     },
     quizFooterText: { ...T.meta, fontSize: 12.5, color: t.textSecondary },
-    answerText: { ...T.body, fontSize: 15, flex: 1, color: t.text },
+    answerText: { ...T.body, textAlign, fontSize: 15, flex: 1, color: t.text },
     answerTextWrong: { color: t.danger },
     // Sits right under the chosen answer, tied to it by a coloured rule.
     quizFeedbackRow: {
@@ -917,7 +918,7 @@ function makeStyles(t: DeenTheme) {
       paddingVertical: 4,
       borderLeftWidth: 2,
     },
-    quizFeedback: { ...T.meta, fontSize: 14, fontWeight: "600", flex: 1 },
+    quizFeedback: { ...T.meta, textAlign, fontSize: 14, fontWeight: "600", flex: 1 },
     quizSource: { fontWeight: "500", color: t.textMuted },
     quizExplanation: { fontWeight: "400", color: t.textSecondary },
     retryButton: { paddingVertical: 2 },

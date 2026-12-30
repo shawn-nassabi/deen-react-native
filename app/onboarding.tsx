@@ -31,14 +31,20 @@ import {
   ViewToken,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  MAX_TOPICS,
+  ONBOARDING_OPTIONS,
+  type OnboardingQuestion,
+} from "@/constants/onboardingOptions";
 import { useAuth } from "@/hooks/useAuth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { Colors } from "@/constants/theme";
 import { saveOnboardingState, getOnboardingState } from "@/utils/onboardingStorage";
-import { submitOnboarding } from "@/utils/onboardingApi";
+import { submitOnboarding, TOO_MANY_TOPICS_ERROR } from "@/utils/onboardingApi";
 
 import OnboardingFooter from "@/components/onboarding/OnboardingFooter";
 import OnboardingWebProgressHeader, {
@@ -69,44 +75,6 @@ const FOOTER_INNER_HEIGHT = 108; // paddingTop(16) + dots(8) + gap(20) + button(
 
 // Index of the topics step — POST /onboarding fires when leaving this step
 const TOPICS_STEP_INDEX = 5;
-
-// ---- Option lists ----
-
-const TRADITION_OPTIONS = [
-  "Twelver Shia (Ja'fari)",
-  "Sunni (General)",
-  "Other Muslim",
-  "Non-Muslim",
-  "I'm not sure",
-  "Prefer not to say",
-];
-
-const GOALS_OPTIONS = [
-  "I want a structured learning path and don't know where to start",
-  "I want reliable answers with sources",
-  "I'm interested in something specific right now",
-  "Just general curiosity",
-];
-
-const KNOWLEDGE_OPTIONS = [
-  "Just starting",
-  "Beginner",
-  "Advanced",
-  "I'm not sure",
-  "Prefer not to say",
-];
-
-const TOPICS_OPTIONS = [
-  "Beliefs (Aqa'id)",
-  "History (Seerah, Imams, events)",
-  "Qur'an & Tafsir",
-  "Hadith & Narrations",
-  "Akhlaq / Spiritual growth",
-  "Duas & Ziyarat",
-  "Contemporary questions",
-  "Hawza-style study / deeper dives",
-  "I'm not sure yet",
-];
 
 // ---- Types ----
 
@@ -145,6 +113,7 @@ const STEP_KEYS: StepKey[] = [
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
   const responsive = useResponsiveLayout();
@@ -234,7 +203,7 @@ export default function OnboardingScreen() {
       if (step === 2) return tradition.length > 0;
       if (step === 3) return goals.length > 0;
       if (step === 4) return knowledge.length > 0;
-      if (step === 5) return topics.length > 0 && topics.length <= 3;
+      if (step === 5) return topics.length > 0 && topics.length <= MAX_TOPICS;
       if (step === 12) return aiAccepted;
       return true;
     },
@@ -268,7 +237,12 @@ export default function OnboardingScreen() {
         markPersonalizationComplete();
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
-        setSubmitError(msg || "Something went wrong. Please try again.");
+        console.warn("⚠️ Failed to submit onboarding answers:", msg);
+        setSubmitError(
+          msg === TOO_MANY_TOPICS_ERROR
+            ? t("onboarding.flow.tooManyTopics")
+            : t("onboarding.flow.submitFailed")
+        );
         setSubmitting(false);
         return;
       }
@@ -300,6 +274,7 @@ export default function OnboardingScreen() {
     goals,
     knowledge,
     topics,
+    t,
   ]);
 
   const handleBack = useCallback(() => {
@@ -393,7 +368,14 @@ export default function OnboardingScreen() {
   const viewabilityConfig = { viewAreaCoveragePercentThreshold: 50 };
 
   const continueLabel =
-    currentStep === TOTAL_STEPS - 1 ? "Enter Deen" : "Continue";
+    currentStep === TOTAL_STEPS - 1 ? t("onboarding.flow.enter") : t("common.continue");
+
+  // Translated labels over the fixed English values the backend expects.
+  const optionsFor = (question: OnboardingQuestion) =>
+    ONBOARDING_OPTIONS[question].map(({ value, key }) => ({
+      value,
+      label: t(`onboarding.${question}.options.${key}`),
+    }));
 
   // ---- Shared theme props for steps ----
   const themeProps = {
@@ -488,9 +470,9 @@ export default function OnboardingScreen() {
       case "tradition":
         return renderThemedStep(
             <PersonalizationStep
-              title="Which tradition do you follow?"
-              helperText="This helps tailor sources and learning paths. You can change this anytime."
-              options={TRADITION_OPTIONS}
+              title={t("onboarding.tradition.title")}
+              helperText={t("onboarding.flow.traditionHelper")}
+              options={optionsFor("tradition")}
               selected={tradition}
               onChange={handleTraditionChange}
               {...themeProps}
@@ -499,22 +481,22 @@ export default function OnboardingScreen() {
       case "goals":
         return renderThemedStep(
             <PersonalizationStep
-              title="What brings you to Deen?"
-              hint="Select all that apply"
-              options={GOALS_OPTIONS}
+              title={t("onboarding.goals.title")}
+              hint={t("onboarding.flow.selectAll")}
+              options={optionsFor("goals")}
               selected={goals}
               onChange={handleGoalsChange}
               multi
-              {...getWebNextActionProps(3, "Next")}
+              {...getWebNextActionProps(3, t("onboarding.flow.next"))}
               {...themeProps}
             />
         );
       case "knowledge":
         return renderThemedStep(
             <PersonalizationStep
-              title="How familiar are you with Shi'a Islam?"
-              helperText="You can change this anytime."
-              options={KNOWLEDGE_OPTIONS}
+              title={t("onboarding.knowledge.title")}
+              helperText={t("onboarding.flow.changeAnytime")}
+              options={optionsFor("knowledge")}
               selected={knowledge}
               onChange={handleKnowledgeChange}
               {...themeProps}
@@ -523,15 +505,15 @@ export default function OnboardingScreen() {
       case "topics":
         return renderThemedStep(
             <PersonalizationStep
-              title="What do you want to learn most?"
-              hint="Pick up to 3"
-              options={TOPICS_OPTIONS}
+              title={t("onboarding.topics.title")}
+              hint={t("onboarding.flow.pickUpTo", { max: MAX_TOPICS })}
+              options={optionsFor("topics")}
               selected={topics}
               onChange={handleTopicsChange}
               multi
-              max={3}
+              max={MAX_TOPICS}
               submitError={submitError}
-              {...getWebNextActionProps(5, "Next", { busy: submitting })}
+              {...getWebNextActionProps(5, t("onboarding.flow.next"), { busy: submitting })}
               {...themeProps}
             />
         );
@@ -541,42 +523,42 @@ export default function OnboardingScreen() {
               accentColor={themeProps.accentColor}
               textColor={themeProps.textColor}
               mutedColor={themeProps.mutedColor}
-              {...getWebActionProps(6, "Continue")}
+              {...getWebActionProps(6, t("common.continue"))}
             />
         );
       case "chatbot":
         return renderThemedStep(
             <FeatureChatbotStep
               {...themeProps}
-              {...getWebActionProps(7, "Continue")}
+              {...getWebActionProps(7, t("common.continue"))}
             />
         );
       case "references":
         return renderThemedStep(
             <FeatureReferencesStep
               {...themeProps}
-              {...getWebActionProps(8, "Continue")}
+              {...getWebActionProps(8, t("common.continue"))}
             />
         );
       case "hikmah":
         return renderThemedStep(
             <FeatureHikmahStep
               {...themeProps}
-              {...getWebActionProps(9, "Continue")}
+              {...getWebActionProps(9, t("common.continue"))}
             />
         );
       case "ask-deen":
         return renderThemedStep(
             <FeatureAskDeenStep
               {...themeProps}
-              {...getWebActionProps(10, "Continue")}
+              {...getWebActionProps(10, t("common.continue"))}
             />
         );
       case "primers":
         return renderThemedStep(
             <FeaturePrimersStep
               {...themeProps}
-              {...getWebActionProps(11, "Continue")}
+              {...getWebActionProps(11, t("common.continue"))}
             />
         );
       case "ai-usage":
@@ -593,7 +575,7 @@ export default function OnboardingScreen() {
               accentColor={themeProps.accentColor}
               textColor={themeProps.textColor}
               mutedColor={themeProps.mutedColor}
-              {...getWebActionProps(13, "Enter Deen")}
+              {...getWebActionProps(13, t("onboarding.flow.enter"))}
             />
         );
     }
