@@ -418,88 +418,88 @@ export default function HomeScreen() {
           )}
           {quiz ? (
             <>
-            <Text style={styles.quizQuestion} accessibilityRole="header">{quiz.question}</Text>
-            <View style={styles.answers} accessibilityRole="radiogroup">
-              {quiz.options.map(({ letter, text }) => {
-                const isPicked = quizResult?.selected === letter;
-                const isCorrect = letter === quizResult?.correct;
-                const showCorrect = quizAnswered && isCorrect;
-                const showWrong = isPicked && !isCorrect;
-                return (
-                  <React.Fragment key={letter}>
-                  <PressableScale
-                    accessibilityRole="radio"
-                    accessibilityLabel={`${letter}, ${text}`}
-                    accessibilityState={{
-                      checked: isPicked,
-                      disabled: quizAnswered || submitting !== null,
-                      busy: submitting === letter,
-                    }}
-                    disabled={quizAnswered || submitting !== null}
-                    onPress={() => submit(letter)}
-                    scaleTo={0.95}
-                    style={[
-                      styles.answerButton,
-                      showCorrect && styles.answerCorrect,
-                      showWrong && styles.answerWrong,
-                      quizAnswered && !showCorrect && !showWrong && styles.answerDimmed,
-                    ]}
-                  >
-                    <View
+              <Text style={styles.quizQuestion} accessibilityRole="header">{quiz.question}</Text>
+              <View style={styles.answers} accessibilityRole="radiogroup">
+                {quiz.options.map(({ letter, text }) => {
+                  const isPicked = quizResult?.selected === letter;
+                  const isCorrect = letter === quizResult?.correct;
+                  const showCorrect = quizAnswered && isCorrect;
+                  const showWrong = isPicked && !isCorrect;
+                  return (
+                    <React.Fragment key={letter}>
+                    <PressableScale
+                      accessibilityRole="radio"
+                      accessibilityLabel={`${letter}, ${text}`}
+                      accessibilityState={{
+                        checked: isPicked,
+                        disabled: quizAnswered || submitting !== null,
+                        busy: submitting === letter,
+                      }}
+                      disabled={quizAnswered || submitting !== null}
+                      onPress={() => submit(letter)}
+                      scaleTo={0.95}
                       style={[
-                        styles.answerLetterBox,
-                        showCorrect && styles.answerLetterBoxCorrect,
+                        styles.answerButton,
+                        showCorrect && styles.answerCorrect,
+                        showWrong && styles.answerWrong,
+                        quizAnswered && !showCorrect && !showWrong && styles.answerDimmed,
                       ]}
                     >
-                      <Text
+                      <View
                         style={[
-                          styles.answerLetter,
-                          showCorrect && styles.answerLetterOnAccent,
-                          showWrong && styles.answerTextWrong,
+                          styles.answerLetterBox,
+                          showCorrect && styles.answerLetterBoxCorrect,
                         ]}
                       >
-                        {letter}
+                        <Text
+                          style={[
+                            styles.answerLetter,
+                            showCorrect && styles.answerLetterOnAccent,
+                            showWrong && styles.answerTextWrong,
+                          ]}
+                        >
+                          {letter}
+                        </Text>
+                      </View>
+                      <Text
+                        style={[styles.answerText, showWrong && styles.answerTextWrong]}
+                      >
+                        {text}
                       </Text>
-                    </View>
-                    <Text
-                      style={[styles.answerText, showWrong && styles.answerTextWrong]}
-                    >
-                      {text}
-                    </Text>
-                    {submitting === letter && (
-                      <ActivityIndicator size="small" color={theme.accent} />
-                    )}
-                    {showCorrect && (
-                      <Animated.View entering={FadeIn.duration(220)}>
-                        <Ionicons name="checkmark" size={16} color={theme.accent} />
+                      {submitting === letter && (
+                        <ActivityIndicator size="small" color={theme.accent} />
+                      )}
+                      {showCorrect && (
+                        <Animated.View entering={FadeIn.duration(220)}>
+                          <Ionicons name="checkmark" size={16} color={theme.accent} />
+                        </Animated.View>
+                      )}
+                    </PressableScale>
+                    {isPicked && quizResult && (
+                      <Animated.View
+                        entering={FadeInDown.duration(260)}
+                        style={[
+                          styles.quizFeedbackRow,
+                          { borderStartColor: quizCorrect ? theme.accent : theme.danger },
+                        ]}
+                        accessibilityLiveRegion="polite"
+                      >
+                        <Text
+                          style={[
+                            styles.quizFeedback,
+                            { color: quizCorrect ? theme.accent : theme.danger },
+                          ]}
+                        >
+                          {quizCorrect ? t("homeScreen.correct") : t("homeScreen.notQuite", { answer: quizResult.correct })}
+                          <Text style={styles.quizExplanation}>{quizResult.explanation}</Text>
+                          <Text style={styles.quizSource}>{"\n"}{quiz.source}</Text>
+                        </Text>
                       </Animated.View>
                     )}
-                  </PressableScale>
-                  {isPicked && quizResult && (
-                    <Animated.View
-                      entering={FadeInDown.duration(260)}
-                      style={[
-                        styles.quizFeedbackRow,
-                        { borderLeftColor: quizCorrect ? theme.accent : theme.danger },
-                      ]}
-                      accessibilityLiveRegion="polite"
-                    >
-                      <Text
-                        style={[
-                          styles.quizFeedback,
-                          { color: quizCorrect ? theme.accent : theme.danger },
-                        ]}
-                      >
-                        {quizCorrect ? t("homeScreen.correct") : t("homeScreen.notQuite", { answer: quizResult.correct })}
-                        <Text style={styles.quizExplanation}>{quizResult.explanation}</Text>
-                        <Text style={styles.quizSource}>{"\n"}{quiz.source}</Text>
-                      </Text>
-                    </Animated.View>
-                  )}
-                  </React.Fragment>
-                );
-              })}
-            </View>
+                    </React.Fragment>
+                  );
+                })}
+              </View>
               {submitError && (
                 <Text style={styles.quizError} accessibilityLiveRegion="polite">
                   {quizErrorText(submitError)}
@@ -908,7 +908,7 @@ function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
       marginLeft: 14,
       paddingLeft: 12,
       paddingVertical: 4,
-      borderLeftWidth: 2,
+      borderStartWidth: 2,
     },
     quizFeedback: { ...T.meta, textAlign, fontSize: 14, fontWeight: "600", flex: 1 },
     quizSource: { fontWeight: "500", color: t.textMuted },

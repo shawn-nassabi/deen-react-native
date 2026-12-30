@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-14)
 Phase: —
 Plan: —
 Status: v1.0 milestone complete — archived 2026-04-14
-Last activity: 2026-12-30 - Two daily quiz questions removed on PR 11
+Last activity: 2026-12-30 - Daily quiz, streak and noon reminder moved to the backend quiz API (feat/daily-quiz-backend)
 
 Progress: [██████████] 100%
 
@@ -124,6 +124,7 @@ None yet.
 | 261230-fast-2 | fast: remaining mobile English labels moved to i18n keys (side menu, chat sources, reference cards, Hikmah cards, accessibility labels) in 6 locales; dates follow the app language via utils/dateLocale; RTL alignment in side menu, chat sources and tree cards | 2026-12-30 | (this commit) | — |
 | 261230-fast-3 | fast: onboarding, its sign-up step and the personalize screen moved to i18n keys (onboarding.*) in 6 locales, answers still stored in English (constants/onboardingOptions); RTL alignment on Home, Hikmah, onboarding and auth inputs; English chat answers keep left-to-right lists in RTL languages | 2026-12-30 | (this commit) | — |
 | 261230-fast-4 | fast: removed the Luqman and Ayyub questions from the daily quiz bank (30 → 28) | 2026-12-30 | (this commit) | — |
+| 261230-fast-5 | fast: daily quiz and streak load from the backend (hooks/useDailyQuiz), no offline answers, 12 PM reminder only on unanswered days, hardcoded question bank deleted; RTL fix for the quiz explanation bar | 2026-12-30 | (this commit) | — |
 
 ### Blockers/Concerns
 
