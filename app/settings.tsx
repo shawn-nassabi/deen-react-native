@@ -26,7 +26,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { deleteAccount } from "@/utils/api";
 import { EXTERNAL_URLS } from "@/utils/constants";
 import {
-  REMINDER_HOUR,
   disableQuizReminder,
   enableQuizReminder,
   isQuizReminderOn,
@@ -619,7 +618,7 @@ export default function SettingsScreen() {
               onValueChange={handleReminderChange}
               trackColor={{ true: "#1B7F5B", false: colors.border }}
               accessibilityLabel={t("homeScreen.reminderLabel")}
-              accessibilityHint={t("homeScreen.reminderOn", { hour: REMINDER_HOUR })}
+              accessibilityHint={t("homeScreen.reminderOn")}
             />
           </View>
           {reminderBlocked ? (

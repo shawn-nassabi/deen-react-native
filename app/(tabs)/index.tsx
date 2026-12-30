@@ -15,6 +15,7 @@ import { setStatusBarStyle } from "expo-status-bar";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Image,
   Platform,
   ScrollView,
@@ -53,17 +54,10 @@ import {
   type DeenTheme,
 } from "@/constants/deenTheme";
 import { useDeenTheme } from "@/hooks/use-deen-theme";
+import { useDailyQuiz } from "@/hooks/useDailyQuiz";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import { setPendingChatPrompt } from "@/utils/pendingChatPrompt";
 import {
-  getDailyQuiz,
-  loadQuizStreak,
-  localDayNumber,
-  recordQuizAnswer,
-  type QuizStreak,
-} from "@/utils/dailyQuiz";
-import {
-  REMINDER_HOUR,
   disableQuizReminder,
   enableQuizReminder,
   isQuizReminderOn,
@@ -109,11 +103,8 @@ export default function HomeScreen() {
 
   const [question, setQuestion] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
-  // A new sourced question each calendar day; re-checked whenever Home is shown.
-  const [quizDay, setQuizDay] = useState(() => localDayNumber());
-  const quiz = useMemo(() => getDailyQuiz(quizDay), [quizDay]);
-  const [streak, setStreak] = useState<QuizStreak | null>(null);
+  const { quiz, loadError, submitError, submitting, submit, reload } = useDailyQuiz();
+  const streak = quiz?.streak;
   const [reminderOn, setReminderOn] = useState(false);
   const [reminderNote, setReminderNote] = useState<string | null>(null);
   useEffect(() => {
@@ -134,31 +125,14 @@ export default function HomeScreen() {
     }
     const ok = await enableQuizReminder();
     setReminderOn(ok);
-    setReminderNote(
-      ok
-        ? t("homeScreen.reminderOn", { hour: REMINDER_HOUR })
-        : t("homeScreen.reminderDenied")
-    );
-  };
-  const answerQuiz = (letter: string) => {
-    setQuizAnswer(letter);
-    recordQuizAnswer(letter).then(setStreak);
+    setReminderNote(ok ? t("homeScreen.reminderOn") : t("homeScreen.reminderDenied"));
   };
   const hoursToNext = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 3600000));
   const todayLabel = new Date().toLocaleDateString(dateLocale(languageCode), { weekday: "long", month: "short", day: "numeric" });
   useFocusEffect(
     useCallback(() => {
-      const today = localDayNumber();
-      setQuizDay((prev) => {
-        if (prev !== today) setQuizAnswer(null);
-        return today;
-      });
       // Re-read so a change made in Settings shows on the quiz bell.
       isQuizReminderOn().then(setReminderOn);
-      loadQuizStreak(today).then((st) => {
-        setStreak(st);
-        if (st.todayAnswer) setQuizAnswer(st.todayAnswer);
-      });
     }, [])
   );
   const [showVoiceHint, setShowVoiceHint] = useState(false);
@@ -217,8 +191,11 @@ export default function HomeScreen() {
     AccessibilityInfo.announceForAccessibility(t("homeScreen.voiceSoon"));
   };
 
-  const quizAnswered = quizAnswer !== null;
-  const quizCorrect = quizAnswer === quiz.correct;
+  const quizResult = quiz?.answer ?? null;
+  const quizAnswered = quizResult !== null;
+  const quizCorrect = quizResult?.is_correct ?? false;
+  const quizErrorText = (kind: "offline" | "failed") =>
+    kind === "offline" ? t("homeScreen.quizOffline") : t("homeScreen.quizFailed");
 
   return (
     <View style={styles.screen}>
@@ -439,91 +416,106 @@ export default function HomeScreen() {
               {reminderNote}
             </Animated.Text>
           )}
-          <Text style={styles.quizQuestion} accessibilityRole="header">{quiz.question}</Text>
-          <View style={styles.answers} accessibilityRole="radiogroup">
-            {quiz.answers.map(({ letter, text }) => {
-              const isPicked = quizAnswer === letter;
-              const isCorrect = letter === quiz.correct;
-              const showCorrect = quizAnswered && isCorrect;
-              const showWrong = isPicked && !isCorrect;
-              return (
-                <React.Fragment key={letter}>
-                <PressableScale
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${letter}, ${text}`}
-                  accessibilityState={{ checked: isPicked, disabled: quizAnswered }}
-                  disabled={quizAnswered}
-                  onPress={() => answerQuiz(letter)}
-                  scaleTo={0.95}
-                  style={[
-                    styles.answerButton,
-                    showCorrect && styles.answerCorrect,
-                    showWrong && styles.answerWrong,
-                    quizAnswered && !showCorrect && !showWrong && styles.answerDimmed,
-                  ]}
-                >
-                  <View
+          {quiz ? (
+            <>
+            <Text style={styles.quizQuestion} accessibilityRole="header">{quiz.question}</Text>
+            <View style={styles.answers} accessibilityRole="radiogroup">
+              {quiz.options.map(({ letter, text }) => {
+                const isPicked = quizResult?.selected === letter;
+                const isCorrect = letter === quizResult?.correct;
+                const showCorrect = quizAnswered && isCorrect;
+                const showWrong = isPicked && !isCorrect;
+                return (
+                  <React.Fragment key={letter}>
+                  <PressableScale
+                    accessibilityRole="radio"
+                    accessibilityLabel={`${letter}, ${text}`}
+                    accessibilityState={{
+                      checked: isPicked,
+                      disabled: quizAnswered || submitting !== null,
+                      busy: submitting === letter,
+                    }}
+                    disabled={quizAnswered || submitting !== null}
+                    onPress={() => submit(letter)}
+                    scaleTo={0.95}
                     style={[
-                      styles.answerLetterBox,
-                      showCorrect && styles.answerLetterBoxCorrect,
+                      styles.answerButton,
+                      showCorrect && styles.answerCorrect,
+                      showWrong && styles.answerWrong,
+                      quizAnswered && !showCorrect && !showWrong && styles.answerDimmed,
                     ]}
                   >
-                    <Text
+                    <View
                       style={[
-                        styles.answerLetter,
-                        showCorrect && styles.answerLetterOnAccent,
-                        showWrong && styles.answerTextWrong,
+                        styles.answerLetterBox,
+                        showCorrect && styles.answerLetterBoxCorrect,
                       ]}
                     >
-                      {letter}
+                      <Text
+                        style={[
+                          styles.answerLetter,
+                          showCorrect && styles.answerLetterOnAccent,
+                          showWrong && styles.answerTextWrong,
+                        ]}
+                      >
+                        {letter}
+                      </Text>
+                    </View>
+                    <Text
+                      style={[styles.answerText, showWrong && styles.answerTextWrong]}
+                    >
+                      {text}
                     </Text>
-                  </View>
-                  <Text
-                    style={[styles.answerText, showWrong && styles.answerTextWrong]}
-                    numberOfLines={1}
-                  >
-                    {text}
-                  </Text>
-                  {showCorrect && (
-                    <Animated.View entering={FadeIn.duration(220)}>
-                      <Ionicons name="checkmark" size={16} color={theme.accent} />
+                    {submitting === letter && (
+                      <ActivityIndicator size="small" color={theme.accent} />
+                    )}
+                    {showCorrect && (
+                      <Animated.View entering={FadeIn.duration(220)}>
+                        <Ionicons name="checkmark" size={16} color={theme.accent} />
+                      </Animated.View>
+                    )}
+                  </PressableScale>
+                  {isPicked && quizResult && (
+                    <Animated.View
+                      entering={FadeInDown.duration(260)}
+                      style={[
+                        styles.quizFeedbackRow,
+                        { borderLeftColor: quizCorrect ? theme.accent : theme.danger },
+                      ]}
+                      accessibilityLiveRegion="polite"
+                    >
+                      <Text
+                        style={[
+                          styles.quizFeedback,
+                          { color: quizCorrect ? theme.accent : theme.danger },
+                        ]}
+                      >
+                        {quizCorrect ? t("homeScreen.correct") : t("homeScreen.notQuite", { answer: quizResult.correct })}
+                        <Text style={styles.quizExplanation}>{quizResult.explanation}</Text>
+                        <Text style={styles.quizSource}>{"\n"}{quiz.source}</Text>
+                      </Text>
                     </Animated.View>
                   )}
-                </PressableScale>
-                {isPicked && (
-                  <Animated.View
-                    entering={FadeInDown.duration(260)}
-                    style={[
-                      styles.quizFeedbackRow,
-                      { borderLeftColor: quizCorrect ? theme.accent : theme.danger },
-                    ]}
-                    accessibilityLiveRegion="polite"
-                  >
-                    <Text
-                      style={[
-                        styles.quizFeedback,
-                        { color: quizCorrect ? theme.accent : theme.danger },
-                      ]}
-                    >
-                      {quizCorrect ? t("homeScreen.correct") : t("homeScreen.notQuite", { answer: quiz.correct })}
-                      <Text style={styles.quizExplanation}>{quiz.explanation}</Text>
-                      <Text style={styles.quizSource}>{"\n"}{quiz.source}</Text>
-                    </Text>
-                    <PressableScale
-                      accessibilityRole="button"
-                      accessibilityLabel={t("homeScreen.tryAgainLabel")}
-                      onPress={() => setQuizAnswer(null)}
-                      hitSlop={8}
-                      style={styles.retryButton}
-                    >
-                      <Text style={styles.retryText}>{t("homeScreen.tryAgain")}</Text>
-                    </PressableScale>
-                  </Animated.View>
-                )}
-                </React.Fragment>
-              );
-            })}
-          </View>
+                  </React.Fragment>
+                );
+              })}
+            </View>
+              {submitError && (
+                <Text style={styles.quizError} accessibilityLiveRegion="polite">
+                  {quizErrorText(submitError)}
+                </Text>
+              )}
+            </>
+          ) : loadError ? (
+            <View style={styles.quizUnavailable}>
+              <Text style={styles.quizUnavailableText}>{quizErrorText(loadError)}</Text>
+              <PressableScale accessibilityRole="button" onPress={reload} hitSlop={8} style={styles.retryButton}>
+                <Text style={styles.retryText}>{t("homeScreen.tryAgain")}</Text>
+              </PressableScale>
+            </View>
+          ) : (
+            <ActivityIndicator style={styles.quizLoading} color={theme.accent} />
+          )}
           <View style={styles.quizFooter}>
             <Ionicons name="time-outline" size={13} color={theme.textSecondary} />
             <Text style={styles.quizFooterText}>
@@ -921,6 +913,10 @@ function makeStyles(t: DeenTheme, textAlign: "left" | "right") {
     quizFeedback: { ...T.meta, textAlign, fontSize: 14, fontWeight: "600", flex: 1 },
     quizSource: { fontWeight: "500", color: t.textMuted },
     quizExplanation: { fontWeight: "400", color: t.textSecondary },
+    quizLoading: { marginVertical: 40 },
+    quizUnavailable: { alignItems: "center", gap: 8, paddingVertical: 24, paddingHorizontal: 12 },
+    quizUnavailableText: { ...T.meta, fontSize: 14, textAlign: "center", color: t.textSecondary },
+    quizError: { ...T.meta, textAlign, fontSize: 14, color: t.danger, marginTop: 10 },
     retryButton: { paddingVertical: 2 },
     retryText: { ...T.meta, fontSize: 14, fontWeight: "600", color: t.accent },
   });

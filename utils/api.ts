@@ -1149,6 +1149,84 @@ export async function submitLessonPageQuizAnswer(
 }
 
 // ---------------------------
+// Daily quiz API helpers
+// ---------------------------
+
+export type DailyQuizLetter = "A" | "B" | "C" | "D";
+
+export interface DailyQuizAnswer {
+  selected: DailyQuizLetter;
+  correct: DailyQuizLetter;
+  is_correct: boolean;
+  explanation: string;
+}
+
+export interface DailyQuiz {
+  /** YYYY-MM-DD, the date this question is scheduled for. */
+  quiz_date: string;
+  question_id: number;
+  question: string;
+  options: { letter: DailyQuizLetter; text: string }[];
+  source: string;
+  /** Null until the user answers; the correct letter is not sent before then. */
+  answer: DailyQuizAnswer | null;
+  streak: { count: number; answered_today: boolean };
+}
+
+export interface SubmitDailyQuizAnswerRequest {
+  local_date: string;
+  question_id: number;
+  selected: DailyQuizLetter;
+  language: string;
+}
+
+/** The server answered, but not with a 2xx. */
+export class ApiStatusError extends Error {
+  status: number;
+  constructor(status: number, detail: string) {
+    super(`HTTP ${status}: ${detail}`);
+    this.name = "ApiStatusError";
+    this.status = status;
+  }
+}
+
+const DAILY_QUIZ_TIMEOUT_MS = 15000;
+
+async function dailyQuizRequest(path: string, init: RequestInit): Promise<DailyQuiz> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DAILY_QUIZ_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${API_BASE_URL}/daily-quiz/${path}`, {
+      ...init,
+      headers: await withAuthHeaders({ "Content-Type": "application/json" }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      throw new ApiStatusError(response.status, text || response.statusText);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** GET /daily-quiz/today */
+export async function getDailyQuiz(params: {
+  local_date: string;
+  language: string;
+}): Promise<DailyQuiz> {
+  return dailyQuizRequest(`today${buildQuery(params)}`, { method: "GET" });
+}
+
+/** POST /daily-quiz/answer. The first answer for a date is final. */
+export async function submitDailyQuizAnswer(
+  payload: SubmitDailyQuizAnswerRequest
+): Promise<DailyQuiz> {
+  return dailyQuizRequest("answer", { method: "POST", body: JSON.stringify(payload) });
+}
+
+// ---------------------------
 // User Progress API helpers
 // ---------------------------
 
